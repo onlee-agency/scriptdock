@@ -1,0 +1,433 @@
+# Handoff v2: ScriptDock WordPress plugin admin UI
+
+This replaces the earlier handoff. Read this file first. `reference/ORIGINAL HANDOFF README.md` still holds the full token tables, the accessibility rules and the original screen specs. **Where the two disagree, this file wins.**
+
+---
+
+## 1. What to build from
+
+| Priority | File | What it is |
+|---|---|---|
+| **1. Source of truth** | `ScriptDock App.dc.html` | A clickable prototype of the whole plugin, with every screen, overlay and state wired to shared data. Open it in a browser and click through. |
+| 2 | `ScriptDock S22 Pages.dc.html` | The standalone final Pages screen. It has the same row design as the App, plus a v1/v2 switch that was kept for history. Build **v2 with the 3a rows**. |
+| 3 | `ScriptDock S04b Editor Simple Targeting.dc.html` | The snippet editor with the simple "Where it runs" panel, and Addon Modules. |
+| 4 | `ScriptDock Foundations.dc.html`, `ScriptDock Components.dc.html` | Tokens, icons, logo, and component states. |
+| Reference only (S08 is superseded, see §5.6) | `reference/*.dc.html` | The original S01–S21 artboards. Use them for states the App doesn't show (mobile 390/1024 variants, RTL, dark editor theme, skeletons, the S05 advanced-rules wizard). |
+| Decision record | `reference/ScriptDock S22 Pages Calm Blocks.dc.html` | Rounds 1–3 of the Pages row exploration. **3a was chosen.** |
+
+The `.dc.html` files are **design references in HTML**, not production code. Recreate them in the plugin's own stack (WordPress admin, React via `@wordpress/element`, PHP). Open the files in a browser with `support.js` next to them.
+
+When you build:
+- **Don't build the fake WordPress frame:** the 32px toolbar, the 160px sidebar, and the "Prototype map" dropdown. These exist only in the prototype. WordPress provides the real chrome.
+- **Don't build the dark "Prototype map" toolbar menu.** It's a navigation aid for reviewers.
+- **Use a real stylesheet.** Inline styles are a side effect of the prototyping tool. Ship CSS custom properties scoped under `.sd-app` (tokens in §8).
+
+**Fidelity: high.** Colours, type, spacing, radii and copy are final. Use the copy verbatim.
+
+---
+
+## 2. Global rules (unchanged, must not break)
+
+1. **The WordPress frame isn't ours.** The content area background is `#F9F8F6`.
+2. **Leave a notice zone** under the ScriptDock top bar.
+3. **Orange is an accent.**
+   - Orange fills (`#FF6400`) take ink text (`#111111`) only.
+   - Orange *text* on white is `#C2410C`.
+   - Never put white text on orange.
+4. **WCAG 2.2 AA.**
+   - Text ≥ 4.5:1, controls ≥ 3:1.
+   - Focus ring is `0 0 0 2px #111111, 0 0 0 4px #FFCDA8` on every interactive element.
+   - Colour is never the only signal.
+5. **Never dim with `opacity`.** Show disabled and skipped states with gray tokens and a dashed border.
+6. **WordPress-owned surfaces** (Gutenberg sidebar, admin list tables, Plugins screen, admin bar) use WordPress styling: system font, `#DDDDDD`/`#E0E0E0` borders, 2–4px radii, 13px text. They take only our dot, type chips and switches.
+7. **Minimum desktop width is 1180px** for ScriptDock's own screens. Below that, use the 1024 and 390 variants in `reference/`.
+
+---
+
+## 3. Navigation map
+
+**ScriptDock top bar:** a white pill, 64px tall, radius 999px, shadow `0 8px 24px rgba(17,17,17,.06)`.
+- Logo (the "scriptdock" wordmark, with the gradient dot as the "o").
+- Tabs: **Overview · Snippets · Pages · Header & Footer · Library · More ▾**.
+  - More ▾ holds Site files · Import & Export · Addon Modules · Settings, each with a one-line subtitle.
+  - The active tab is 700 weight, ink, with a 5px gradient dot underneath.
+- ⌘K search pill.
+- **New snippet**: the primary button, an ink pill with a gradient-dot circle holding a dark "+".
+
+**WordPress submenu** under ScriptDock, in this order:
+Overview · Snippets · Pages · Header & Footer · Library · Site files · Import & Export · Addon Modules · Settings.
+
+**Entry points outside ScriptDock** (all built in the App):
+- **Pages / Posts / Products list tables:** a "Code" column, plus a **Page code** row action that opens the Page code modal.
+- **Block editor:**
+  - A ScriptDock toggle in the header opens a sidebar with stats and the load-order list.
+  - A **"ScriptDock: page code" box under the content area** holds the per-page code editor.
+- **Plugins screen:**
+  - ScriptDock row actions: Open ScriptDock · Settings · Open safe mode link · Deactivate.
+  - WPCode row notice: "ScriptDock found 6 snippets in WPCode. Copy them over".
+- **Admin bar on the live site:** a "ScriptDock N" menu that lists every block on the current URL with its status. It also has "Open in ScriptDock Pages" and a safe-mode toggle.
+- **Safe mode landing:** shown after opening the secret link.
+- **Alert email:** a fatal error triggers it; Settings has "Send a test".
+
+---
+
+## 4. Screens: final specifications
+
+Each screen below lists what changed since v1. Anything not listed matches `reference/ORIGINAL HANDOFF README.md`.
+
+### 4.1 Overview
+Contents, top to bottom:
+- **Greeting:** a 40/44 800-weight display line with the gradient-headline span on "in control".
+- **Attention line:** a status dot plus a sentence.
+- **Issue cards:** danger cards with "Fix it" / "Review changes" and Dismiss.
+- **Four stat tiles**, each linking to a filtered Snippets list: Running, Inactive, Errors, Page scripts.
+  - Only the Errors tile turns red, and only when the count is above 0.
+- **Recently edited table:** 5 rows with type chip, name, badge, where, updated and switch.
+- **Safe mode card:** switch plus the secret link with Copy.
+- **Quick actions list.**
+
+### 4.2 Snippets
+- **Status pills:** All · Active · Inactive · Needs review · Errors · Trash.
+  - Needs review and Errors turn red when their count is above 0.
+- **Toolbar:** search over name, description, tags and code · type segmented control (All types / HTML / CSS / JS / PHP) · tag filter chip · sort (Last modified / Name / Priority).
+- **Table columns:** checkbox · status switch · snippet (name, sub-line, tag chips) · type · where it runs · badges · priority · updated · ⋯ menu.
+- **Row menu:**
+  - Edit · Duplicate · See it on <first page> · Move to trash.
+  - In Trash it becomes Restore · Delete permanently, with a confirm dialog.
+- **Bulk bar:** an ink pill reading "N selected" with Turn on / Turn off / Move to trash, or Restore when in Trash, plus Clear.
+- **Switch behaviour:**
+  - Toggling a snippet in error or review state opens the editor instead.
+  - Every toggle shows a toast with **Undo**.
+- **Manage tags dialog:** filter by tag, delete a tag, add a tag.
+
+### 4.3 Snippet editor (S04b is final, S04 is reference)
+- **Editor bar:** back · inline name field · type select (the coloured pill) · Active switch · status text · trash · **Save snippet**.
+  - The status text reads "Unsaved changes" (ember), "Can't save: …" (red), or "Saved …".
+- **Banners:**
+  - Fatal-error (danger).
+  - Paused-for-review (warning), with **Approve and turn on** · **Remove the added line** · Keep paused.
+  - Test mode (gray).
+  - **Library group:** "Part of Google Tag Manager" with buttons to jump between the linked parts.
+  - **Unfilled placeholder** (warning): "Fill in the highlighted values. Replace %%CONTAINER_ID%% …".
+- **Code card:**
+  - Toolbar: file name, lint status, `{ } Smart tags` popover, History.
+  - The gutter is gray-700 on gray-50. The error line has red text in the gutter and a `#FCF0F1` wash.
+- **Where it runs card:**
+  - Placement on the left (230–270px): radio cards, then "More placements…", then Priority, then the hook line.
+  - Pages & content on the right: Everywhere / Only these / All except.
+  - The list has Pages · Posts · Products · Categories tabs with picked counts, search, tick rows, and the selected pages as chips with Clear all.
+  - With modules on, it gains tabs: Audience, Devices, Schedule, URL rules.
+- **Details card:** description, tags input, test mode switch.
+- **Right rail (310px):**
+  - **In plain language:** a sentence with bold parts, plus "N pages match today" and "See in Pages".
+  - Modules on.
+  - History.
+- **History drawer:** 720px, from the right. Revision list on the left, highlighted code on the right, **Restore this version**.
+- **Leaving with unsaved changes:** a confirm dialog with "Discard changes" (destructive) and "Keep editing".
+
+### 4.4 Pages: final (3a column table)
+**Layout:** the code map is on the left (flex). The content picker is on the right, 370px.
+
+**Picker**
+- **Stats header:** a 4-up grid of Running / Conditional / Skipped / Editable counts.
+- **Type tabs** as pills, then search, then the "Only with code" switch with an "N of M" count.
+- **Rows:** title plus mono path, Draft chip, and a code label such as "2 page · 3 snippets".
+  - Selected row: `#FFF4EC` fill with a `#FF6400` border.
+
+**Header**
+- Crumb · title (28/34, 800) · type chip · mono path.
+- Buttons: **Edit in WordPress**, **View page ↗**.
+- Jump pills: Head · Body open · Content · Footer, each with its count. The active pill is ink, and a dot shows unsaved changes.
+- Switches: **Show skipped** (on by default) · **Show code** (off = compact rows).
+
+**Sections.** No gray panels and no black labels.
+- **Section header:** mono index `01` (11px `#8F8E8A`) · LABEL (13px 800, +0.06em, uppercase) · mono tag (12px `#6B6C69`) · "N blocks" on the right.
+- **Body:** one white card, `1px solid #E7E5E1`, radius 16px.
+  - **Header row:** 34px tall, background `#F9F8F6`, 10px 700 uppercase +0.08em `#6B6C69` labels, bottom border `#E7E5E1`, top radius 16px.
+  - **Columns:** `26px | minmax(0,1fr) | 96px | 92px | 112px | 14px`, gap 12px, padding 0 16px.
+  - **Labels:** # · BLOCK · TYPE · SOURCE · STATUS · (chevron).
+
+**Block row** (min-height 48px, divider `1px solid #F3F2EF`, the last row gets bottom radius 16px)
+- **#:** mono 11px `#8F8E8A`.
+- **Name:** 14px 600 ink, or `#8F8E8A` if skipped.
+  - Single line, with `overflow: hidden; text-overflow: ellipsis; white-space: nowrap`.
+  - **On hover, and only when truncated** (`scrollWidth > clientWidth`), show a tooltip with the full name:
+    - `#111111` background, white 12px 600, padding 7px 10px, radius 8px, max-width 420px.
+    - Shadow `0 8px 24px rgba(17,17,17,.18)`, 8px above the name, `role="tooltip"`.
+  - Unsaved edits add a 7px `#FF6400` dot after the name.
+- **Type:** the only coloured element. A pill 20px tall, 10px 700, padding 0 8px:
+  - HTML: `#BE2D48` on `#FDECEF`
+  - CSS: `#1B63B0` on `#E8F2FC`
+  - JavaScript: `#8A6A00` on `#FFF6D6`
+  - PHP: `#5B4BC4` on `#EFEDFB`
+- **Source:** 12px plain text: Global / Snippet in `#6B6C69` 500, or **This page** in `#C2410C` 700.
+- **Status:** a 7px dot plus 12px 600 text:
+  - Runs: `#00A32A` dot, `#4F504D` text
+  - Conditional: `#DBA617` dot, `#8A6100` text
+  - Skipped: `#D9D8D4` dot, `#6B6C69` text
+- **Chevron:** 12px `#8F8E8A`, rotates 180° when open.
+- **Clicking the row toggles it open.** The row stays open while it has unsaved changes or a lint error.
+
+**Open row** (background `#F9F8F6`, padding `6px 16px 16px 54px`, gap 10px, so there's space between the row and the code)
+1. **Meta line (12px `#6B6C69`):** mono hook · priority · scope. A shared snippet's scope is a link reading "Used on N more pages ▾" that expands to page chips.
+2. A **skip reason** ("Not running here: <reason>." in bold, then detail), or a **condition** ("Runs only for: …" in `#8A6100`).
+3. **Code**, in one of two forms:
+   - **Editable** (page code, or a snippet used only on this page): a white box, radius 10px, 40px gutter, mono 12/22 textarea. The border is `#E7E5E1`, `#FF6400` when dirty, `#D63638` on error.
+   - **Read-only:** a highlighted view in a white box with a `#E7E5E1` border.
+4. **Lint error:** 12px 600 `#B32D2E`.
+5. **Footer:** a note ("Saves with this page." / "Edit it in the snippet." / "Edit it in Header & Footer.") plus a 30px outline button (Edit code / Edit snippet / Edit in Header & Footer).
+
+**Empty slot** (replaces the old orange dashed card)
+- A row inside the table, with margin 6px, min-height 44px, a `1px dashed #D9D8D4` border and radius 10px.
+- It holds an 8px hollow ring (`1.5px #FF6400`), "No body open code for this page" (13px `#4F504D`), the mono hook (11px `#8F8E8A`), and **+ Add code** on the right (13px 700 `#C2410C`).
+- **Clicking Add code turns it into an open, editable block with the textarea focused.**
+
+**Content marker:** a 36px striped bar reading "Page content renders here", between before-content and after-content blocks.
+
+**Content slot position:** when the open block is this page's **Content code**, a **Position** row appears above the meta line:
+- "Position" (12px 700) and a segmented control (`#F3F2EF` track, 28px buttons, selected = ink fill, white text) with **Before content** and **After content**.
+- Switching moves the block to that side of the content marker straight away.
+- The hook changes to `the_content · before · 10` or `the_content · after · 10`.
+- The default for new Content code is **After content**.
+
+**Save bar:** the sticky pill described in the original handoff.
+- States: All page code saved / N unsaved changes + Discard / Fix N problems before saving.
+- On the right: ⌘S hint · Test as me · **Save page code**.
+
+### 4.5 Header & Footer
+Three code cards: Header (`wp_head`), Body opening (`wp_body_open`), Footer (`wp_footer`).
+- Each card has an Unsaved tag and its own lint check.
+- The sticky save bar has Discard and **Save global code**.
+- "See it in Pages" goes to Pages → Home.
+
+### 4.6 Library: final setup modal (replaces "preview, then editor")
+**Cards**
+- Type chip and category, name, description, then a footer with placement and **Use**.
+- Clicking the card or Use opens the same modal.
+
+**Empty search:** "Nothing matches "<q>"" with **New snippet** and **Clear search**.
+
+**Modal** (1120px wide, max 94vw / 90vh, radius 24px)
+- **Header (76px):** name, then type chip · "From the library · <category>", then close.
+- **Left column (flex):**
+  - "THE CODE IT ADDS" overline and a "Read-only preview" padlock.
+  - One code block per part. Placeholder tokens are highlighted: `#913C05` 700 text on `#FFE6D5`.
+    - Unfilled tokens show as `%%CONTAINER_ID%%`.
+    - As the user types a valid value, the value replaces the token in place.
+  - Hint text under the code.
+  - **The "Where it runs" card sits under the code:**
+    - **Collapsed:** a summary such as "Site header + After opening body, entire site", with "The recommended setup" (or "Customized") and **Customize**.
+    - **Customize:** opens the **same layout as the snippet editor's Where it runs**:
+      - Placement radio cards plus More placements on the left.
+      - Pages & content segmented control plus the tabbed checklist on the right.
+      - Multi-part templates show **part tabs** above, such as "Tag Manager (head) · Site header", so each part gets its own placement. The page scope is shared by both parts.
+      - The content-type tabs wrap, and search sits on its own full-width line.
+      - "Use recommended" resets everything; **Done** collapses the card.
+- **Right column (340px):**
+  - Multi-part summary: "This adds 2 snippets:" plus the rows and a note.
+  - Required fields, each with:
+    - A label and a red `*`.
+    - A mono input whose border is gray, then `#00A32A` once valid, or `#D63638` on error.
+    - An error line and a hint.
+  - **Wait for cookie consent** select: Not required / Statistics / Marketing, with a hint sentence.
+  - **Activate now** switch, with a sub-line.
+- **Footer (76px, `#F9F8F6`):**
+  - "This adds N snippet(s)."
+  - **Open in the editor instead.** For multi-part templates this reads "Open both in the editor instead": it creates both linked snippets switched off and opens the first.
+  - Cancel.
+  - **Add snippet / Add 2 snippets**, disabled (gray) until every field is valid.
+- **Adding** creates the snippet(s) with the chosen placement, scope, consent and active state, then shows a toast with Undo.
+- **Field validation:**
+
+| Template | Field | Rule |
+|---|---|---|
+| GA4 | Measurement ID | `^G-[A-Z0-9]{6,12}$` |
+| GTM | Container ID | `^GTM-[A-Z0-9]{4,9}$` |
+| Clarity | Project ID | `^[a-z0-9]{8,12}$` |
+| Meta Pixel | Pixel ID | `^\d{15,16}$` |
+| LinkedIn | Partner ID | `^\d{5,8}$` |
+| Org schema | Company name | non-empty |
+| Org schema | Website address | `^https://\S+\.\S+$` |
+
+### 4.7 Site files · Import & Export · Settings · Addon Modules
+- **Site files:** a list on the left (Live/Off status, unsaved dot), and an editor on the right with a "Serve this file" switch, Discard and Save file.
+- **Import & Export:**
+  - **Import:** a drop zone (reads ScriptDock or WPCode JSON), "Copy them over" from WPCode, and a sample.
+    - The results modal lists rows as ready / needs review / skipped (duplicate).
+    - Imported snippets always arrive **switched off** and tagged `imported`.
+  - **Export:** a checklist, an "Include settings" switch, and Download (JSON).
+- **Settings:** sections for Safety, Editor, Access and Data, with a sticky Save/Discard bar.
+  - Safety holds the safe mode switch, the secret link (Try the link / Copy link), auto-disable on fatal, and email alerts (with Send a test).
+  - Editor holds test mode by default, wrap long lines, and code size.
+  - Access holds Editors (never PHP) and Shop managers.
+  - Data holds keep data on uninstall and restart the tour.
+- **Addon Modules:** cards for Audience, Devices, Schedule and URL rules, all off by default. Turning one on adds its tab to the editor straight away.
+
+### 4.8 WordPress-side surfaces
+- **List table "Code" column:**
+  - A gradient dot plus a label such as "1 page code · 2 snippets", or "—".
+  - Row actions: Edit | **Page code** (`#C2410C`, 600) | View.
+- **Page code modal:**
+  - 1000px wide, 600px tall, radius 24px.
+  - Slot pills (**Head / Body open / Content / Footer**, with a dot when a slot has code). On Content, a **Position** row (Before content / After content) appears above the editor, with "Prints above or below the page content."
+  - Editor, lint status, hook, "See everything that runs here", and Cancel / Save page code.
+- **Block editor:**
+  - **Header toggle:** a 36px button with a gradient dot. It opens a 340px sidebar with the 4 stats, a "Runs on this page, in order" list (the dot is ember for page code, gray otherwise), and "Full code map in ScriptDock".
+  - **Bottom meta box: "ScriptDock: page code".** A collapsible header bar shows "Runs on <title> only" and an unsaved count.
+    - It has WordPress-style tabs (**Head / Body open / Content / Footer**) plus the hook, the editor, and "Larger editor". The Content tab adds the same Before content / After content switch above the editor.
+    - **The code saves with the post's Update button.**
+- **Live site with the admin bar:** the snippets' real effects show on the page (promo bar, trust badges, chat bubble, cookie banner, reading-progress bar), and they disappear when a snippet is turned off or safe mode is on.
+  - Admin bar menu (400px, dark): a header reading "Code on /path/", the summary, rows with a status dot that link to the editor, "Open in ScriptDock Pages", and the safe-mode toggle.
+- **Safe mode landing:** a 600px card with a warning box, "Go to ScriptDock" and "Turn off safe mode".
+- **Alert email:** a 520px card with the error block and **Fix it in ScriptDock**. There's also a weekly-summary variant.
+
+### 4.9 Global overlays
+- **⌘K command palette:** 640px, grouped into Go to / Actions / Snippets / Pages. ↑↓ moves and ↵ opens.
+- **Onboarding:** 720px, 4 steps: Welcome · Save your safe mode link · Bring your snippets (WPCode / file / fresh) · You're ready. It shows on first run and can be restarted from Settings.
+- **Toast:** an ink pill, bottom-centre, 4s, with an optional **Undo**, `role="status"`.
+- **Confirm dialog:** 460px. The destructive button is `#B32D2E`.
+- **Esc** closes the top-most overlay. **⌘S** saves the current screen.
+
+---
+
+## 5. Decisions made in this round
+
+1. **Pages rows use 3a, the column table.** Code type is the only coloured label. The old blue, purple and ember source strips, the coloured block borders and the gray section panels are **removed**.
+2. **Empty slots are quiet dashed rows** with a "+ Add code" link, not the orange dashed card.
+3. **Long names truncate** with an ellipsis and show a full-name tooltip only when truncated.
+4. **Block editor:** the per-page code editor is a **bottom meta box**. The sidebar only summarises.
+5. **Library:** cards open a **setup modal** (fields, placement, consent, activate) instead of dropping straight into the editor. Customizing uses the editor's Where-it-runs layout. Multi-part templates create **linked snippets** (`group` id), which the editor shows as "Part of …".
+6. **Page code has 4 slots, one per section.** This is final and replaces both the earlier 4-slot list (which had "Body closing") and S08's 7 slots.
+
+   | Slot | Section | Hook · priority | Notes |
+   |---|---|---|---|
+   | Head | Head | `wp_head` · 50 | CSS and JS can go here as `<style>` / `<script>` |
+   | Body open | Body open | `wp_body_open` · 20 | |
+   | Content | Content | `the_content` · before or after · 10 | One slot with a **Before content / After content** switch (default After) |
+   | Footer | Footer | `wp_footer` · 15 | Late scripts go here. There's no separate "Body closing" slot |
+
+   The same 4 slots and the same Content switch appear in every place page code is edited: the Pages screen, the block editor's bottom box, the Page code modal and the list-table row action. S08's separate CSS and JS slots are dropped.
+
+---
+
+## 6. State model (as implemented in the App prototype)
+
+```ts
+Snippet {
+  id; name; desc; type: 'HTML'|'CSS'|'JavaScript'|'PHP';
+  place: 'head'|'body'|'footer'|'before'|'after'|'everywhere'|'front'|'admin';
+  scope: 'all'|'pick'|'except'; pages: string[]; prio: number;
+  active: boolean; test: boolean;
+  status: 'ok'|'error'|'review'; errLine?; errMsg?; errWhere?; reviewLine?;
+  tags: string[]; code: string; consent?: 'Statistics'|'Marketing'|null;
+  group?: string; groupName?: string;            // linked library parts
+  aud?; devices?; sched?; days?; url?;           // module rules
+  revs: { when, by, note, code }[]; trashed?: boolean; upd: number;
+}
+PageCode = Record<itemId, Partial<Record<'header'|'body'|'content'|'footer', string>>>
+PagePos  = Record<itemId, 'before'|'after'>        // Content slot position, default 'after'
+Globals  = { header, body, footer }
+Settings = { safeMode, autoDisable, emailAlerts, email, testDefault, lineWrap, fontSize, roleEditor, roleShop, keepData }
+Modules  = { audience, devices, schedule, url }
+SiteFile = { id, name, path, on, code }
+```
+
+Resolved page plan, one block per row in Pages:
+`{ source: 'global'|'snippet'|'page', id, name, type, section, hook, priority, status: 'runs'|'conditional'|'skipped', reason?, condition?, scopeText, sharedWith[], editable, code }`.
+Sort by section (head → body → content → footer), then by priority.
+
+Skip reasons, in order of precedence:
+1. safe mode on
+2. excluded by an "All except" rule
+3. paused for review
+4. snippet turned off
+
+**Lint rules used in the prototype:** HTML checks `<script>`/`<style>` open/close balance. CSS, JS and PHP check bracket balance, ignoring strings and `//` comments. The real build should use proper parsers (server-side `php -l`).
+
+---
+
+## 7. Sample data
+
+**Lumen Coffee Roasters** (WooCommerce), with admin Maya Chen. Keep it, so states read the same as the designs.
+
+**Snippets:**
+
+| Snippet | Type | State and rules |
+|---|---|---|
+| GA4 tag | HTML | head, all |
+| Returning-customer discount | PHP | **error** on line 12 |
+| Hotjar (old) | HTML | **review**; line 12 loads cdn-stats-collect.xyz |
+| Reading progress bar | HTML | body, 4 posts, test mode |
+| Chat widget (Crisp) | JS | footer, except cart/checkout |
+| Pricing page tweaks | CSS | |
+| Cookie consent | JS | |
+| Meta Pixel | JS | |
+| Trust badges | HTML | after content, 4 pages |
+| Autumn sale promo bar | HTML | before content, off |
+| Pricing FAQ schema | HTML | |
+| Plan comparison styles | CSS | |
+
+**Pages with their own page code:** Pricing, About, Contact, Wholesale, Order received, Cold brew post, Ethiopia Yirgacheffe, Coffee beans category.
+
+---
+
+## 8. Design tokens (quick reference)
+
+Full tables are in `reference/ORIGINAL HANDOFF README.md`.
+
+```css
+.sd-app {
+  --sd-ember-50:#FFF4EC; --sd-ember-100:#FFE6D5; --sd-ember-200:#FFCDA8; --sd-ember-500:#FF6400; --sd-ember-600:#E25300; --sd-ember-700:#C2410C; --sd-ember-800:#913C05;
+  --sd-ink-900:#111111; --sd-gray-700:#4F504D; --sd-gray-600:#6B6C69; --sd-gray-400:#8F8E8A; --sd-gray-300:#D9D8D4; --sd-gray-200:#E7E5E1; --sd-gray-100:#F3F2EF; --sd-gray-50:#F9F8F6; --sd-white:#FFFFFF;
+  --sd-success:#00A32A; --sd-success-text:#007017; --sd-success-bg:#EDFAEF;
+  --sd-warning:#DBA617; --sd-warning-text:#8A6100; --sd-warning-bg:#FCF9E8;
+  --sd-danger:#D63638;  --sd-danger-text:#B32D2E;  --sd-danger-bg:#FCF0F1;
+  --sd-gradient-dot: linear-gradient(135deg,#FB8E01 0%,#FF6400 55%,#FE6100 100%);
+  --sd-gradient-headline: linear-gradient(90deg,#1E160F 0%,#562B0C 20%,#913C05 40%,#DD5701 65%,#FD6B00 82%,#F79C02 100%);
+  --sd-font-sans:'Plus Jakarta Sans',system-ui,sans-serif; --sd-font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --sd-radius-pill:999px; --sd-radius-card:20px; --sd-radius-modal:24px; --sd-radius-editor:16px; --sd-radius-input:12px;
+  --sd-shadow-sm:0 1px 2px rgba(17,17,17,.06); --sd-shadow-md:0 8px 24px rgba(17,17,17,.06); --sd-shadow-lg:0 24px 48px rgba(17,17,17,.10);
+}
+```
+
+- **Type chips:** HTML `#BE2D48`/`#FDECEF` · CSS `#1B63B0`/`#E8F2FC` · JS `#8A6A00`/`#FFF6D6` · PHP `#5B4BC4`/`#EFEDFB`.
+- **Code syntax (light):**
+  - comment `#6B6C69` italic
+  - string `#C2410C`
+  - tag `#BE2D48`
+  - keyword/number `#5B4BC4`
+  - text `#111111`
+- **Type scale:** 40/44 800 · 28/34 800 · 20/28 700 · 16/24 700 · 14/22 · 13/20 · 12/16 · 11/16 700 +0.08em uppercase · mono 12–13/22.
+- **Spacing:** 4px base. Cards pad 18–22px. Table rows are 48px (Pages) and 64px (Snippets).
+- **Motion:** 120 / 200 / 300ms, `cubic-bezier(.2,.8,.2,1)`. Card hover is `translateY(-2px)` with a stronger shadow. The toast enters over 180ms.
+- **Colours outside the token set are allowed only on WordPress-owned surfaces:**
+  - `#1E1E1E`, `#2C3338`, `#3C434A`
+  - `#F0F0F1`, `#C3C4C7`, `#A7AAAD`, `#50575E`
+  - `#2271B1`, `#72AEE6`, `#3858E9`
+  - `#DDDDDD`, `#E0E0E0`, `#1D2327`
+  - The live-site mock palette.
+
+---
+
+## 9. Implementation checklist for Claude Code
+
+- [ ] Tokens as CSS custom properties under `.sd-app`. Fonts bundled locally.
+- [ ] Top bar, More menu, WordPress submenu order (§3).
+- [ ] Shared `Switch`, `TypeChip`, `PrimaryButton`, `CodeEditor` (with lint gutter), `Toast` (with Undo), `ConfirmDialog`.
+- [ ] Snippets list with filters, bulk actions, row menu and trash.
+- [ ] Snippet editor (S04b) with Where it runs, module tabs, history, review flow, library-group bar and placeholder warning.
+- [ ] **Pages screen with 3a rows** (§4.4), including truncation tooltip, auto-open plus focus on Add code, and one save for all changes.
+- [ ] Library setup modal (§4.6), with validation, Customize, multi-part linked snippets and consent.
+- [ ] Header & Footer, Site files, Import & Export, Settings, Addon Modules.
+- [ ] WordPress surfaces: list column plus row action, Page code modal, block editor sidebar plus bottom meta box, Plugins row, admin bar menu.
+- [ ] Safe mode (link landing, banner, admin bar pill), alert email.
+- [ ] ⌘K palette, ⌘S save, Esc closes overlays, unsaved-changes guard on every editor screen.
+- [ ] A11y pass: focus ring, roles (`switch`, `tablist`, `dialog`, `tooltip`, `alert`, `status`), and `aria-label` on icon buttons.
+
+## 10. Open questions (carried over)
+
+1. ~~Slot list~~ **Decided:** 4 slots (Head, Body open, Content with Before/After, Footer). See §5.6.
+2. Per-page on/off switch for site-wide snippets inside Pages?
+3. Visitor-dependent conditions in the admin: always show "Conditional", or add "Preview as…"?
+4. Storage for term-archive page code (term meta)?
+5. Load-order resolution: simulate from our data, or render and record?

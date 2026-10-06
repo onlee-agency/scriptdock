@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+<style>
+  body { margin: 0; background: #E7E5E1; -webkit-font-smoothing: antialiased; }
+  a { color: #C2410C; text-decoration: none; }
+  a:hover { color: #913C05; text-decoration: underline; }
+  .sd-app button:focus-visible, .sd-app input:focus-visible, .sd-app select:focus-visible { outline: none; box-shadow: 0 0 0 2px #111111, 0 0 0 4px #FFCDA8; }
+</style>
+</helmet>
+
+<div class="sd-app" style="--sd-ember-50:#FFF4EC; --sd-ember-200:#FFCDA8; --sd-ember-500:#FF6400; --sd-ember-700:#C2410C; --sd-ink-900:#111111; --sd-gray-700:#4F504D; --sd-gray-600:#6B6C69; --sd-gray-400:#8F8E8A; --sd-gray-300:#D9D8D4; --sd-gray-200:#E7E5E1; --sd-gray-100:#F3F2EF; --sd-gray-50:#F9F8F6; --sd-white:#FFFFFF; --sd-success-text:#007017; --sd-warning:#DBA617; --sd-warning-text:#8A6100; --sd-warning-bg:#FCF9E8; --sd-info-bg:#F3F2EF; --sd-gradient-dot:linear-gradient(135deg,#FB8E01 0%,#FF6400 55%,#FE6100 100%); --sd-font-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --sd-font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; --sd-radius-pill:999px; --sd-radius-card:20px; --sd-radius-input:12px; --sd-radius-editor:16px; --sd-radius-sm:8px; --sd-shadow-sm:0 1px 2px rgba(17,17,17,.06); --sd-shadow-md:0 8px 24px rgba(17,17,17,.06); --sd-shadow-lg:0 24px 48px rgba(17,17,17,.10); font-family: var(--sd-font-sans); color: var(--sd-ink-900); padding: 48px; display: flex; flex-direction: column; gap: 56px; box-sizing: border-box;">
+
+  <!-- ══════════ A · EDITOR ══════════ -->
+  <section style="display: flex; flex-direction: column; gap: 14px; width: 1440px;">
+    <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+      <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); color: var(--sd-white); font-size: 12px; font-weight: 700; letter-spacing: .04em;">S04b · A</span>
+      <span style="font-size: 15px; font-weight: 700;">Editor with inline targeting</span>
+      <span style="font-size: 13px; color: var(--sd-gray-700);">No wizard. Placement and pages sit under the code. Switch modules on in <a href="#modules">B</a> and their tabs appear here.</span>
+    </div>
+
+    <div data-screen-label="S04b Editor 1440" style="width: 1440px; min-height: 900px; display: flex; flex-direction: column; background: var(--sd-gray-50); box-shadow: var(--sd-shadow-lg); overflow: hidden; border-radius: 6px;">
+      <div style="height: 32px; flex-shrink: 0; background: #1E1E1E; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #F0F0F1; font-size: 13px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3C4C7" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 9l4.5 11L12 12l2.5 8L19 9" /></svg>
+        <span>Lumen Coffee Roasters</span>
+        <span style="color: #C3C4C7;">+ New</span>
+        <span style="margin-left: auto;">Howdy, Maya Chen</span>
+      </div>
+      <div style="flex: 1; display: flex;">
+        <nav aria-label="WordPress admin" style="width: 160px; flex-shrink: 0; background: #1E1E1E; display: flex; flex-direction: column; padding-top: 8px; font-size: 14px; color: #F0F0F1;">
+          <span style="padding: 8px 12px;">Dashboard</span>
+          <span style="padding: 8px 12px;">Posts</span>
+          <span style="padding: 8px 12px;">Media</span>
+          <span style="padding: 8px 12px;">Pages</span>
+          <span style="padding: 8px 12px;">WooCommerce</span>
+          <span style="padding: 8px 12px;">Products</span>
+          <span style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #3858E9; color: #FFFFFF;"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 10 6 16" /><path d="M14 4l3.5 6-3.5 6" /><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none" /></svg>ScriptDock</span>
+          <div style="background: #2C3338; display: flex; flex-direction: column; padding: 6px 0; font-size: 13px;">
+            <span style="padding: 5px 12px; color: #C3C4C7;">Overview</span>
+            <span style="padding: 5px 12px; color: #FFFFFF; font-weight: 600;">Snippets</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Pages</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Header &amp; Footer</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Library</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Addon Modules</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Settings</span>
+          </div>
+          <span style="padding: 8px 12px;">Appearance</span>
+          <span style="padding: 8px 12px;">Plugins</span>
+          <span style="padding: 8px 12px;">Settings</span>
+        </nav>
+
+        <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 28px; gap: 18px;">
+          <div style="display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 12px 0 18px; background: var(--sd-white); border-radius: var(--sd-radius-pill); box-shadow: var(--sd-shadow-md);">
+            <a href="#" aria-label="Back to snippets" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--sd-gray-300); border-radius: 50%; color: var(--sd-ink-900);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg></a>
+            <h1 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em;">GA4 tag</h1>
+            <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--sd-radius-pill); background: #FDECEF; color: #BE2D48; font-size: 11px; font-weight: 700;">HTML</span>
+            <button type="button" role="switch" aria-checked="true" style="display: inline-flex; align-items: center; gap: 9px; margin-left: 6px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;"><span style="display: inline-flex; align-items: center; justify-content: flex-end; width: 40px; height: 22px; padding: 2px; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); box-sizing: border-box;"><span style="width: 18px; height: 18px; border-radius: 50%; background: var(--sd-gradient-dot);"></span></span>Active</button>
+            <span style="margin-left: auto; font-size: 12px; color: var(--sd-gray-600);">Saved 2 min ago · ⌘S</span>
+            <button type="button" style="display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 5px 0 18px; border: 0; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); color: var(--sd-white); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Save snippet<span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sd-gradient-dot);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></button>
+          </div>
+
+          <div style="display: flex; gap: 20px; align-items: flex-start;">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px;">
+
+              <div style="display: flex; flex-direction: column; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-editor); background: var(--sd-white); overflow: hidden; box-shadow: var(--sd-shadow-sm);">
+                <div style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--sd-gray-200);">
+                  <span style="font-family: var(--sd-font-mono); font-size: 13px; color: var(--sd-gray-700);">ga4-tag.html</span>
+                  <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sd-success-text);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>No problems</span>
+                </div>
+                <div style="display: flex; height: 230px; overflow: auto;">
+                  <div aria-hidden="true" style="flex-shrink: 0; min-width: 52px; padding: 14px 12px 14px 0; background: var(--sd-gray-50); border-right: 1px solid var(--sd-gray-200); box-sizing: border-box; text-align: right; font-family: var(--sd-font-mono); font-size: 13px; line-height: 22px; color: var(--sd-gray-700);">
+                    <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="8"><div>{{ ln.n }}</div></sc-for>
+                  </div>
+                  <div style="flex: 1; min-width: 0; padding: 14px 18px; font-family: var(--sd-font-mono); font-size: 13px; line-height: 22px;">
+                    <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="8"><div style="white-space: pre; min-height: 22px;"><sc-for list="{{ ln.segs }}" as="sg"><span style="color: {{ sg.c }}; font-style: {{ sg.i }};">{{ sg.t }}</span></sc-for></div></sc-for>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-card); background: var(--sd-white); box-shadow: var(--sd-shadow-sm);">
+
+                <sc-if value="{{ hasMods }}" hint-placeholder-val="{{ false }}">
+                  <div role="tablist" aria-label="Targeting" style="display: flex; align-items: center; gap: 22px; padding: 0 22px; border-bottom: 1px solid var(--sd-gray-200);">
+                    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+                      <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.onClick }}" style="position: relative; display: inline-flex; align-items: center; gap: 7px; height: 52px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: {{ t.weight }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}<sc-if value="{{ t.set }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="has a rule" style="width: 6px; height: 6px; border-radius: 50%; background: var(--sd-gradient-dot);"></span></sc-if><span style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: {{ t.bar }};"></span></button>
+                    </sc-for>
+                    <a href="#modules" style="margin-left: auto; font-size: 13px; font-weight: 600;">Manage modules</a>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ noMods }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; align-items: center; gap: 12px; padding: 18px 22px 0;">
+                    <h2 style="margin: 0; font-size: 16px; font-weight: 700;">Where it runs</h2>
+                    <a href="#modules" style="margin-left: auto; font-size: 13px; font-weight: 600;">More targeting in Addon Modules</a>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showWhere }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: 280px minmax(0, 1fr);">
+                    <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 22px 22px; border-right: 1px solid var(--sd-gray-200);">
+                      <div style="display: flex; flex-direction: column; gap: 2px;">
+                        <span style="font-size: 14px; font-weight: 700;">Placement</span>
+                        <span style="font-size: 13px; color: var(--sd-gray-600);">Where in the page the code goes</span>
+                      </div>
+                      <div role="radiogroup" aria-label="Placement" style="display: flex; flex-direction: column; gap: 6px;">
+                        <sc-for list="{{ placements }}" as="p" hint-placeholder-count="4">
+                          <button type="button" role="radio" aria-checked="{{ p.selected }}" onClick="{{ p.onClick }}" style="display: flex; width: 100%; align-items: center; gap: 10px; height: 42px; padding: 0 14px 0 12px; border: {{ p.border }}; border-radius: var(--sd-radius-input); text-align: start; background: {{ p.bg }}; font-family: inherit; font-size: 14px; font-weight: {{ p.weight }}; color: var(--sd-ink-900); cursor: pointer; box-sizing: border-box;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid {{ p.ring }}; box-sizing: border-box;"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ p.dot }};"></span></span>{{ p.label }}</button>
+                        </sc-for>
+                        <select aria-label="More placements" onChange="{{ onMore }}" value="{{ moreVal }}" style="width: 100%; height: 42px; padding: 0 34px 0 14px; border: {{ moreBorder }}; border-radius: var(--sd-radius-input); background: {{ moreBg }}; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--sd-ink-900); appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%222.4%22><path d=%22M6 10l6 6 6-6%22/></svg>'); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer;">
+                          <option value="">More placements…</option>
+                          <optgroup label="Inside content"><option value="before">Before post content</option><option value="after">After post content</option><option value="shortcode">Shortcode or block only</option></optgroup>
+                          <optgroup label="WooCommerce"><option value="cart">Before add-to-cart form</option><option value="checkout">Before checkout form</option><option value="thanks">Order received page</option></optgroup>
+                        </select>
+                        <label style="display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--sd-gray-700);">Priority<input type="text" value="10" aria-label="Priority" style="width: 56px; height: 36px; padding: 0 10px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: var(--sd-font-mono); font-size: 13px; text-align: center; box-sizing: border-box;" /></label>
+                      </div>
+                      <span style="font-family: var(--sd-font-mono); font-size: 12px; line-height: 18px; color: var(--sd-gray-600);">{{ placeHook }}</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 22px 22px; min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-size: 14px; font-weight: 700;">Pages &amp; content</span>
+                        <div role="radiogroup" aria-label="Scope" style="margin-left: auto; display: inline-flex; padding: 3px; border-radius: var(--sd-radius-pill); background: var(--sd-gray-100); gap: 2px;">
+                          <sc-for list="{{ scopes }}" as="s" hint-placeholder-count="3">
+                            <button type="button" role="radio" aria-checked="{{ s.selected }}" onClick="{{ s.onClick }}" style="height: 34px; padding: 0 14px; border: 0; border-radius: var(--sd-radius-pill); background: {{ s.bg }}; color: {{ s.fg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ s.label }}</button>
+                          </sc-for>
+                        </div>
+                      </div>
+
+                      <sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: var(--sd-radius-input); background: var(--sd-info-bg); font-size: 13px; color: var(--sd-gray-700);">Runs on every page of the site, including pages you add later.</div>
+                      </sc-if>
+
+                      <sc-if value="{{ scopePick }}" hint-placeholder-val="{{ true }}">
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                          <div style="display: flex; flex-direction: column; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-input); overflow: hidden;">
+                            <div style="display: flex; align-items: center; gap: 14px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--sd-gray-200); background: var(--sd-gray-50);">
+                              <div role="tablist" aria-label="Content type" style="display: flex; gap: 18px;">
+                              <sc-for list="{{ ctabs }}" as="t" hint-placeholder-count="4">
+                                <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.onClick }}" style="position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: {{ t.weight }}; color: {{ t.fg }}; cursor: pointer;">{{ t.label }}<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--sd-radius-pill); background: {{ t.badgeBg }}; color: {{ t.badgeFg }}; font-size: 11px; font-weight: 700; box-sizing: border-box;">{{ t.picked }}</span><span style="position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: {{ t.bar }};"></span></button>
+                              </sc-for>
+                            </div>
+                              <div style="margin-left: auto; position: relative; display: flex; width: 220px; flex-shrink: 1; min-width: 140px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6C69" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 12px; top: 10px;"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></svg>
+                                <input type="text" value="{{ query }}" onChange="{{ onQuery }}" placeholder="{{ searchPh }}" aria-label="Search content" style="flex: 1; min-width: 0; height: 34px; padding: 0 12px 0 32px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-pill); background: var(--sd-white); font-family: inherit; font-size: 13px; box-sizing: border-box;" />
+                              </div>
+                            </div>
+                            <div role="group" aria-label="{{ ctypeLabel }}" style="height: 288px; overflow-y: auto; padding: 4px 8px 8px; background: var(--sd-white);">
+                              <button type="button" role="checkbox" aria-checked="{{ allRow.checked }}" onClick="{{ allRow.onClick }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; margin-top: 4px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--sd-gray-200); background: transparent; font-family: inherit; text-align: start; cursor: pointer;">
+                                <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid {{ allRow.boxBorder }}; background: {{ allRow.boxBg }}; box-sizing: border-box; flex-shrink: 0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                                <span style="font-size: 14px; font-weight: 700;">{{ allRow.title }}</span>
+                                <span style="margin-left: auto; font-size: 12px; color: var(--sd-gray-600);">Includes ones you add later</span>
+                              </button>
+                              <sc-for list="{{ cgroups }}" as="g" hint-placeholder-count="2">
+                                <div style="display: flex; flex-direction: column;">
+                                  <span style="padding: 12px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-gray-600);">{{ g.name }}</span>
+                                  <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+                                    <button type="button" role="checkbox" aria-checked="{{ it.checked }}" aria-disabled="{{ it.locked }}" onClick="{{ it.onClick }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 10px 0 {{ it.indent }}; border: 0; border-bottom: 1px solid var(--sd-gray-100); background: {{ it.bg }}; font-family: inherit; text-align: start; cursor: pointer; opacity: {{ it.opacity }};" style-hover="background: #F9F8F6;">
+                                      <span style="display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid {{ it.boxBorder }}; background: {{ it.boxBg }}; box-sizing: border-box; flex-shrink: 0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                                      <span style="font-size: 14px; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.title }}</span>
+                                      <sc-if value="{{ it.draft }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--sd-radius-pill); background: var(--sd-warning-bg); border: 1px solid var(--sd-warning); color: var(--sd-warning-text); font-size: 10px; font-weight: 700; flex-shrink: 0;">Draft</span></sc-if>
+                                      <span style="margin-left: auto; flex-shrink: 0; font-family: var(--sd-font-mono); font-size: 12px; color: var(--sd-gray-600);">{{ it.path }}</span>
+                                    </button>
+                                  </sc-for>
+                                </div>
+                              </sc-for>
+                              <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}"><span style="display: block; padding: 18px 10px; font-size: 13px; color: var(--sd-gray-700);">Nothing matches that search.</span></sc-if>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 52px; padding: 9px 14px; border-top: 1px solid var(--sd-gray-200); background: var(--sd-gray-50); box-sizing: border-box;">
+                              <span style="font-size: 13px; font-weight: 700; margin-right: 4px;">{{ selLabel }}</span>
+                              <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 5px 0 11px; border-radius: var(--sd-radius-pill); background: var(--sd-white); border: 1px solid var(--sd-gray-300); font-size: 12px; font-weight: 600;"><span style="color: var(--sd-gray-600); font-weight: 500;">{{ c.kind }}</span>{{ c.title }}<button type="button" aria-label="{{ c.removeLabel }}" onClick="{{ c.onRemove }}" style="display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--sd-gray-100); cursor: pointer;"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></span></sc-for>
+                              <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ clearSel }}" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--sd-ember-700); cursor: pointer;">Clear all</button></sc-if>
+                            </div>
+                          </div>
+
+                        </div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showAudience }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 22px;">
+                    <div style="display: flex; flex-direction: column; gap: 9px;">
+                      <span style="font-size: 14px; font-weight: 700;">Who sees it</span>
+                      <div role="radiogroup" aria-label="Visitors" style="display: inline-flex; align-self: flex-start; padding: 3px; border-radius: var(--sd-radius-pill); background: var(--sd-gray-100); gap: 2px;">
+                        <sc-for list="{{ audOpts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.selected }}" onClick="{{ o.onClick }}" style="height: 34px; padding: 0 16px; border: 0; border-radius: var(--sd-radius-pill); background: {{ o.bg }}; color: {{ o.fg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ o.label }}</button></sc-for>
+                      </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 9px;">
+                      <span style="font-size: 14px; font-weight: 700;">Only these roles <span style="font-weight: 500; color: var(--sd-gray-600);">(optional)</span></span>
+                      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <sc-for list="{{ roles }}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{ o.selected }}" onClick="{{ o.onClick }}" style="display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 1px solid {{ o.border }}; border-radius: var(--sd-radius-pill); background: {{ o.bg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ o.mark }}{{ o.label }}</button></sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showDevices }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 22px;">
+                    <span style="font-size: 14px; font-weight: 700;">Devices</span>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                      <sc-for list="{{ devOpts }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.selected }}" onClick="{{ o.onClick }}" style="display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border: 1px solid {{ o.border }}; border-radius: var(--sd-radius-pill); background: {{ o.bg }}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">{{ o.mark }}{{ o.label }}</button></sc-for>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: var(--sd-radius-input); background: var(--sd-warning-bg); border: 1px solid var(--sd-warning); font-size: 13px; line-height: 20px; color: var(--sd-gray-700);"><strong style="font-weight: 700; color: var(--sd-warning-text);">Caching:</strong>device rules may not work if your site uses full-page caching.</div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showSchedule }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px;">
+                    <div role="radiogroup" aria-label="Schedule" style="display: inline-flex; align-self: flex-start; padding: 3px; border-radius: var(--sd-radius-pill); background: var(--sd-gray-100); gap: 2px;">
+                      <sc-for list="{{ schedOpts }}" as="o" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ o.selected }}" onClick="{{ o.onClick }}" style="height: 34px; padding: 0 16px; border: 0; border-radius: var(--sd-radius-pill); background: {{ o.bg }}; color: {{ o.fg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ o.label }}</button></sc-for>
+                    </div>
+                    <sc-if value="{{ schedCustom }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button type="button" aria-pressed="{{ d.selected }}" onClick="{{ d.onClick }}" style="min-width: 50px; height: 36px; padding: 0 12px; border: 1px solid {{ d.border }}; border-radius: var(--sd-radius-pill); background: {{ d.bg }}; color: {{ d.fg }}; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;">{{ d.label }}</button></sc-for>
+                        </div>
+                        <div style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;">
+                          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">From<input type="text" value="09:00" style="width: 96px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" /></label>
+                          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">To<input type="text" value="17:00" style="width: 96px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" /></label>
+                          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">End date <span style="font-weight: 500; color: var(--sd-gray-600);">(optional)</span><input type="text" placeholder="None" style="width: 150px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: inherit; font-size: 13px; box-sizing: border-box;" /></label>
+                          <span style="padding-bottom: 11px; font-size: 12px; color: var(--sd-gray-600);">Site timezone: America/New_York</span>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showWoo }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 22px;">
+                    <span style="font-size: 14px; font-weight: 700;">Cart total</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <input type="text" value="$25" aria-label="Minimum" style="width: 100px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" />
+                      <span style="font-size: 13px; color: var(--sd-gray-700);">to</span>
+                      <input type="text" placeholder="No limit" aria-label="Maximum" style="width: 100px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" />
+                    </div>
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700;">Cart contains <span style="font-weight: 500; font-size: 13px; color: var(--sd-gray-600);">Products or product categories</span><input type="text" placeholder="Search products…" style="max-width: 420px; height: 40px; padding: 0 14px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-input); font-family: inherit; font-size: 14px; box-sizing: border-box;" /></label>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showUrl }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 22px;">
+                    <span style="font-size: 14px; font-weight: 700;">Also match these URLs</span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                      <select aria-label="Match type" style="height: 40px; padding: 0 12px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: inherit; font-size: 13px; background: var(--sd-white);"><option>Starts with</option><option>Contains</option><option>Is exactly</option><option>Regex</option></select>
+                      <input type="text" value="/brewing-guides/" aria-label="URL" style="flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" />
+                    </div>
+                    <button type="button" style="align-self: flex-start; height: 34px; padding: 0 13px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); background: var(--sd-white); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">+ Add URL rule</button>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showRules }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 22px;">
+                    <span style="font-size: 14px; font-weight: 700;">Custom rules <span style="font-weight: 500; color: var(--sd-gray-600);">· all must be true</span></span>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                      <select aria-label="Condition" style="height: 40px; padding: 0 12px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: inherit; font-size: 13px; background: var(--sd-white);"><option>Custom field</option><option>Query string</option><option>Referrer</option><option>Cookie</option></select>
+                      <input type="text" value="_wholesale_approved" aria-label="Field" style="flex: 1 1 160px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" />
+                      <span style="font-size: 13px; color: var(--sd-gray-700);">is</span>
+                      <input type="text" value="yes" aria-label="Value" style="width: 90px; height: 40px; padding: 0 12px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-sm); font-family: var(--sd-font-mono); font-size: 13px; box-sizing: border-box;" />
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                      <button type="button" style="height: 34px; padding: 0 13px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); background: var(--sd-white); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">+ And</button>
+                      <button type="button" style="height: 34px; padding: 0 13px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); background: var(--sd-white); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">+ Or group</button>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+
+            <aside style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0;">
+              <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-card); background: var(--sd-white); box-shadow: var(--sd-shadow-sm);">
+                <span style="font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-gray-600);">In plain language</span>
+                <p style="margin: 0; font-size: 16px; line-height: 27px; font-weight: 500; color: var(--sd-gray-700); text-wrap: pretty;"><sc-for list="{{ summary }}" as="s" hint-placeholder-count="5"><span style="font-weight: {{ s.w }}; color: {{ s.c }};">{{ s.t }}</span></sc-for></p>
+                <div style="display: flex; align-items: baseline; gap: 10px; padding-top: 12px; border-top: 1px solid var(--sd-gray-200);">
+                  <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.02em;">{{ matchCount }}</span>
+                  <span style="font-size: 13px; color: var(--sd-gray-700);">pages match today</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-card); background: var(--sd-white);">
+                <span style="font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-gray-600);">Modules on</span>
+                <span style="font-size: 13px; line-height: 20px; color: var(--sd-gray-700);">{{ modsLabel }}</span>
+                <a href="#modules" style="font-size: 13px; font-weight: 600;">Addon Modules</a>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ B · ADDON MODULES ══════════ -->
+  <section id="modules" style="display: flex; flex-direction: column; gap: 14px; width: 1440px;">
+    <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+      <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); color: var(--sd-white); font-size: 12px; font-weight: 700; letter-spacing: .04em;">S23 · B</span>
+      <span style="font-size: 15px; font-weight: 700;">Addon Modules</span>
+      <span style="font-size: 13px; color: var(--sd-gray-700);">All off by default. Toggles here are live: they add or remove tabs in <a href="#">A</a>.</span>
+    </div>
+
+    <div data-screen-label="S23 Addon Modules 1440" style="width: 1440px; height: 900px; display: flex; flex-direction: column; background: var(--sd-gray-50); box-shadow: var(--sd-shadow-lg); overflow: hidden; border-radius: 6px;">
+      <div style="height: 32px; flex-shrink: 0; background: #1E1E1E; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #F0F0F1; font-size: 13px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3C4C7" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 9l4.5 11L12 12l2.5 8L19 9" /></svg>
+        <span>Lumen Coffee Roasters</span>
+        <span style="margin-left: auto;">Howdy, Maya Chen</span>
+      </div>
+      <div style="flex: 1; display: flex; min-height: 0;">
+        <nav aria-label="WordPress admin" style="width: 160px; flex-shrink: 0; background: #1E1E1E; display: flex; flex-direction: column; padding-top: 8px; font-size: 14px; color: #F0F0F1;">
+          <span style="padding: 8px 12px;">Dashboard</span>
+          <span style="padding: 8px 12px;">Posts</span>
+          <span style="padding: 8px 12px;">Pages</span>
+          <span style="padding: 8px 12px;">WooCommerce</span>
+          <span style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #3858E9; color: #FFFFFF;"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 10 6 16" /><path d="M14 4l3.5 6-3.5 6" /><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none" /></svg>ScriptDock</span>
+          <div style="background: #2C3338; display: flex; flex-direction: column; padding: 6px 0; font-size: 13px;">
+            <span style="padding: 5px 12px; color: #C3C4C7;">Overview</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Snippets</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Pages</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Header &amp; Footer</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Library</span>
+            <span style="padding: 5px 12px; color: #FFFFFF; font-weight: 600;">Addon Modules</span>
+            <span style="padding: 5px 12px; color: #C3C4C7;">Settings</span>
+          </div>
+          <span style="padding: 8px 12px;">Appearance</span>
+          <span style="padding: 8px 12px;">Plugins</span>
+        </nav>
+
+        <main style="flex: 1; min-width: 0; padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto;">
+          <div style="display: flex; align-items: center; gap: 20px; height: 64px; padding: 0 12px 0 22px; flex-shrink: 0; background: var(--sd-white); border-radius: var(--sd-radius-pill); box-shadow: var(--sd-shadow-md);">
+            <span style="display: inline-flex; align-items: center; font-size: 19px; font-weight: 800; letter-spacing: -0.04em;">scriptd<span style="display: inline-block; width: 11px; height: 11px; margin: 3px 1px 0; border-radius: 50%; background: var(--sd-gradient-dot);"></span>ck</span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Overview</span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Snippets</span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Pages</span>
+            <span aria-current="page" style="position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700;">Addon Modules<span style="position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--sd-gradient-dot);"></span></span>
+          </div>
+
+          <div style="display: flex; align-items: flex-end; gap: 20px; padding: 4px 4px 0;">
+            <div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px;">
+              <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em;">Addon Modules</h1>
+              <p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--sd-gray-700);">Placement and Pages &amp; content are always there. Turn on a module to add its tab under the code editor on every snippet.</p>
+            </div>
+            <span style="margin-left: auto; font-size: 13px; font-weight: 600; color: var(--sd-gray-700);">{{ modsCount }}</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+            <sc-for list="{{ modCards }}" as="m" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; border: {{ m.border }}; border-radius: var(--sd-radius-card); background: var(--sd-white); box-shadow: var(--sd-shadow-sm); box-sizing: border-box;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--sd-gray-100);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ m.icon }}" /></svg><span style="position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: {{ m.dot }};"></span></span>
+                  <span style="font-size: 16px; font-weight: 700;">{{ m.name }}</span>
+                  <button type="button" role="switch" aria-checked="{{ m.on }}" aria-label="{{ m.toggleLabel }}" onClick="{{ m.onToggle }}" style="margin-left: auto; display: inline-flex; align-items: center; justify-content: {{ m.justify }}; width: 44px; height: 24px; padding: 2px; border: 1px solid {{ m.trackBorder }}; border-radius: var(--sd-radius-pill); background: {{ m.track }}; box-sizing: border-box; cursor: pointer;"><span style="width: 18px; height: 18px; border-radius: 50%; background: {{ m.knob }}; box-shadow: var(--sd-shadow-sm);"></span></button>
+                </div>
+                <p style="margin: 0; font-size: 14px; line-height: 22px; color: var(--sd-gray-700); text-wrap: pretty;">{{ m.desc }}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <sc-for list="{{ m.adds }}" as="a" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--sd-radius-pill); background: var(--sd-gray-100); font-size: 12px; font-weight: 600; color: var(--sd-gray-700);">{{ a }}</span></sc-for>
+                </div>
+                <span style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sd-gray-200); font-size: 12px; font-weight: 600; color: var(--sd-gray-700);">{{ m.status }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--sd-radius-input); background: var(--sd-info-bg); font-size: 13px; line-height: 20px; color: var(--sd-gray-700);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4F504D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0;"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".9" fill="#4F504D" stroke="none" /></svg>
+            Turning a module off never deletes rules. Snippets that use it keep running with those rules, and their editor shows a notice with a one-click switch to turn the module back on.
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;preset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Default (no modules)&quot;,&quot;Audience + Schedule on&quot;],&quot;default&quot;:&quot;Default (no modules)&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const S = '\x3cscript', SE = '\x3c/script>';
+const CODE = [
+  '<!-- Google Analytics 4 -->',
+  S + ' async src="https://www.googletagmanager.com/gtag/js?id=G-LUMEN42">' + SE,
+  S + '>',
+  '  window.dataLayer = window.dataLayer || [];',
+  '  function gtag(){ dataLayer.push(arguments); }',
+  "  gtag('js', new Date());",
+  "  gtag('config', 'G-LUMEN42');",
+  SE
+];
+const COL = { comment: '#6B6C69', string: '#C2410C', tag: '#BE2D48', num: '#5B4BC4', kw: '#5B4BC4', text: '#111111' };
+const RE = /(<!--.*?-->|\/\/.*$)|("[^"]*"|'[^']*')|(<\/?[a-zA-Z][\w-]*|\/?>)|\b(\d+(?:\.\d+)?)\b|\b(function|const|let|var|return|true|false|null|new)\b/g;
+function highlight(line) {
+  const segs = []; let last = 0; let m; RE.lastIndex = 0;
+  while ((m = RE.exec(line))) {
+    if (m.index > last) segs.push({ t: line.slice(last, m.index), c: COL.text, i: 'normal' });
+    const c = m[1] ? COL.comment : m[2] ? COL.string : m[3] ? COL.tag : m[4] ? COL.num : COL.kw;
+    segs.push({ t: m[0], c, i: m[1] ? 'italic' : 'normal' });
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) segs.push({ t: line.slice(last), c: COL.text, i: 'normal' });
+  if (!segs.length) segs.push({ t: ' ', c: COL.text, i: 'normal' });
+  return segs;
+}
+
+const PLACE = [
+  { key: 'header', label: 'Header', hook: 'wp_head · inside <head>', short: 'header' },
+  { key: 'body', label: 'Body opening', hook: 'wp_body_open · right after <body>', short: 'body opening' },
+  { key: 'close', label: 'Body closing', hook: 'wp_footer · priority 999 · right before </body>', short: 'body closing' },
+  { key: 'footer', label: 'Footer', hook: 'wp_footer · in the footer', short: 'footer' }
+];
+const MORE = {
+  before: ['Before post content', 'the_content · above the text'],
+  after: ['After post content', 'the_content · below the text'],
+  shortcode: ['Shortcode or block only', '[scriptdock id="12"] · placed by hand'],
+  cart: ['Before add-to-cart form', 'woocommerce_before_add_to_cart_form'],
+  checkout: ['Before checkout form', 'woocommerce_before_checkout_form'],
+  thanks: ['Order received page', 'woocommerce_thankyou']
+};
+
+const CONTENT = [
+  { id: 'home', title: 'Home', path: '/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'shop', title: 'Shop', path: '/shop/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'about', title: 'About us', path: '/about/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'story', title: 'Our story', path: '/about/our-story/', kind: 'Page', type: 'pages', group: 'Top level', child: true },
+  { id: 'team', title: 'Team', path: '/about/team/', kind: 'Page', type: 'pages', group: 'Top level', child: true },
+  { id: 'pricing', title: 'Pricing', path: '/pricing/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'contact', title: 'Contact', path: '/contact/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'brewing', title: 'Brewing guides', path: '/brewing-guides/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'wholesale', title: 'Wholesale', path: '/wholesale/', kind: 'Page', type: 'pages', group: 'Top level' },
+  { id: 'careers', title: 'Careers', path: '/careers/', kind: 'Page', type: 'pages', group: 'Top level', draft: true },
+  { id: 'cart', title: 'Cart', path: '/cart/', kind: 'Page', type: 'pages', group: 'WooCommerce' },
+  { id: 'checkout', title: 'Checkout', path: '/checkout/', kind: 'Page', type: 'pages', group: 'WooCommerce' },
+  { id: 'thanks', title: 'Order received', path: '/checkout/order-received/', kind: 'Page', type: 'pages', group: 'WooCommerce' },
+  { id: 'harvest', title: 'The autumn harvest has arrived', path: '/news/autumn-harvest/', kind: 'Post', type: 'posts', group: 'News' },
+  { id: 'roastery', title: 'Our new roastery opens in May', path: '/news/new-roastery/', kind: 'Post', type: 'posts', group: 'News' },
+  { id: 'coldbrew', title: 'Cold brew at home, step by step', path: '/brewing/cold-brew/', kind: 'Post', type: 'posts', group: 'Brewing' },
+  { id: 'v60', title: 'A beginner\u2019s guide to the V60', path: '/brewing/v60-guide/', kind: 'Post', type: 'posts', group: 'Brewing' },
+  { id: 'grind', title: 'Why grind size matters', path: '/brewing/grind-size/', kind: 'Post', type: 'posts', group: 'Brewing', draft: true },
+  { id: 'yirg', title: 'Ethiopia Yirgacheffe', path: '/product/ethiopia-yirgacheffe/', kind: 'Product', type: 'products', group: 'Coffee beans' },
+  { id: 'huila', title: 'Colombia Huila', path: '/product/colombia-huila/', kind: 'Product', type: 'products', group: 'Coffee beans' },
+  { id: 'espresso', title: 'House espresso blend', path: '/product/house-espresso/', kind: 'Product', type: 'products', group: 'Coffee beans' },
+  { id: 'sub', title: 'Monthly subscription', path: '/product/monthly-subscription/', kind: 'Product', type: 'products', group: 'Subscriptions' },
+  { id: 'kettle', title: 'Pour-over kettle', path: '/product/pour-over-kettle/', kind: 'Product', type: 'products', group: 'Equipment' },
+  { id: 'grinder', title: 'Hand grinder', path: '/product/hand-grinder/', kind: 'Product', type: 'products', group: 'Equipment' },
+  { id: 'cat-news', title: 'News', path: '/category/news/', kind: 'Category', type: 'categories', group: 'Post categories' },
+  { id: 'cat-brewing', title: 'Brewing', path: '/category/brewing/', kind: 'Category', type: 'categories', group: 'Post categories' },
+  { id: 'pc-beans', title: 'Coffee beans', path: '/product-category/coffee-beans/', kind: 'Category', type: 'categories', group: 'Product categories' },
+  { id: 'pc-equip', title: 'Equipment', path: '/product-category/equipment/', kind: 'Category', type: 'categories', group: 'Product categories' },
+  { id: 'tag-decaf', title: 'Decaf', path: '/tag/decaf/', kind: 'Tag', type: 'categories', group: 'Tags' },
+  { id: 'all-cats', title: 'All categories & tags', path: '', kind: 'Group', n: 0 },
+  { id: 'all-pages', title: 'All pages', path: '24 pages', kind: 'Group', n: 24 },
+  { id: 'all-posts', title: 'All posts', path: '38 posts', kind: 'Group', n: 38 },
+  { id: 'all-products', title: 'All products', path: '46 products', kind: 'Group', n: 46 }
+];
+const COUNTS = { 'cat-news': 9, 'pc-beans': 18 };
+
+const MODS = [
+  { key: 'audience', name: 'Audience', tab: 'Audience', desc: 'Show code only to logged-in or logged-out visitors, or to certain user roles.', adds: ['Logged in / out', 'User roles'], icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0' },
+  { key: 'devices', name: 'Devices', tab: 'Devices', desc: 'Run code only on desktop, tablet or mobile.', adds: ['Desktop', 'Tablet', 'Mobile'], icon: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2' },
+  { key: 'schedule', name: 'Schedule', tab: 'Schedule', desc: 'Run code on certain days and hours, or between a start and end date.', adds: ['Days', 'Hours', 'End date'], icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2' },
+  { key: 'woo', name: 'WooCommerce conditions', tab: 'WooCommerce', desc: 'Run code based on the cart: its total, or the products in it.', adds: ['Cart total', 'Cart contains'], icon: 'M3 4h3l2.5 11h10L21 7H7M9.5 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17.5 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2z' },
+  { key: 'url', name: 'URL rules', tab: 'URL rules', desc: 'Match pages by their address: starts with, contains, exact or regex.', adds: ['Starts with', 'Contains', 'Regex'], icon: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' },
+  { key: 'rules', name: 'Custom rules', tab: 'Custom rules', desc: 'Combine conditions with AND / OR: custom fields, cookies, query strings, referrer.', adds: ['AND / OR', 'Custom fields', 'Cookies'], icon: 'M4 6h16M4 12h10M4 18h6M18 15v6M15 18h6' }
+];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const B = (t) => ({ t, w: 700, c: '#111111' });
+const P = (t) => ({ t, w: 500, c: '#4F504D' });
+
+class Component extends DCLogic {
+  state = {
+    mods: this.props.preset === 'Audience + Schedule on'
+      ? { audience: true, schedule: true } : {},
+    tab: 'where', place: 'footer', scope: 'only',
+    sel: ['about', 'pricing', 'contact', 'cat-news'], query: '', ctype: 'pages',
+    aud: 'out', roles: [], devices: ['tablet', 'mobile'],
+    sched: 'custom', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+  };
+
+  componentDidUpdate(prev) {
+    if (prev.preset !== this.props.preset) {
+      this.setState({ mods: this.props.preset === 'Audience + Schedule on' ? { audience: true, schedule: true } : {}, tab: 'where' });
+    }
+  }
+
+  seg(opts, cur, set) {
+    return opts.map(([k, label]) => ({
+      label, selected: k === cur, bg: k === cur ? '#111111' : 'transparent', fg: k === cur ? '#FFFFFF' : '#4F504D',
+      onClick: () => set(k)
+    }));
+  }
+  multi(opts, cur, set) {
+    return opts.map(([k, label]) => {
+      const on = cur.includes(k);
+      return {
+        label, selected: on, mark: on ? '✓ ' : '', bg: on ? '#FFF4EC' : '#FFFFFF', border: on ? '#FF6400' : '#D9D8D4',
+        onClick: () => set(on ? cur.filter(x => x !== k) : [...cur, k])
+      };
+    });
+  }
+
+  renderVals() {
+    const st = this.state;
+    const on = MODS.filter(m => st.mods[m.key]);
+    const hasMods = on.length > 0;
+    const tab = hasMods && (st.tab === 'where' || st.mods[st.tab]) ? st.tab : 'where';
+
+    const setFor = { audience: true, devices: st.devices.length > 0, schedule: st.sched === 'custom', woo: true, url: true, rules: true };
+    const tabs = [{ key: 'where', label: 'Placement & pages', set: false }, ...on.map(m => ({ key: m.key, label: m.tab, set: setFor[m.key] }))]
+      .map(t => ({ ...t, selected: t.key === tab, weight: t.key === tab ? 700 : 500, fg: t.key === tab ? '#111111' : '#4F504D', bar: t.key === tab ? '#111111' : 'transparent', onClick: () => this.setState({ tab: t.key }) }));
+
+    const isMore = !!MORE[st.place];
+    const placements = PLACE.map(p => {
+      const s = p.key === st.place;
+      return { label: p.label, selected: s, border: s ? '2px solid #FF6400' : '1px solid #D9D8D4', bg: s ? '#FFF4EC' : '#FFFFFF', weight: s ? 700 : 600, ring: s ? '#111111' : '#8F8E8A', dot: s ? 'linear-gradient(135deg,#FB8E01,#FF6400)' : 'transparent', onClick: () => this.setState({ place: p.key }) };
+    });
+    const pl = PLACE.find(p => p.key === st.place);
+    const placeHook = isMore ? MORE[st.place][1] : pl.hook;
+    const placeName = isMore ? MORE[st.place][0].toLowerCase() : pl.short;
+
+    const scopes = this.seg([['all', 'Entire site'], ['only', 'Only on'], ['except', 'Everywhere except']], st.scope, k => this.setState({ scope: k }));
+    const selItems = st.sel.map(id => CONTENT.find(c => c.id === id)).filter(Boolean);
+    const chips = selItems.map(c => ({ kind: c.kind === 'Group' ? '' : c.kind, title: c.title, removeLabel: 'Remove ' + c.title, onRemove: () => this.setState({ sel: st.sel.filter(x => x !== c.id) }) }));
+    const q = st.query.trim().toLowerCase();
+    const CT = [['pages', 'Pages', 'all-pages'], ['posts', 'Posts', 'all-posts'], ['products', 'Products', 'all-products'], ['categories', 'Categories', 'all-cats']];
+    const ct = CT.find(c => c[0] === st.ctype);
+    const toggle = id => this.setState({ sel: st.sel.includes(id) ? st.sel.filter(x => x !== id) : [...st.sel, id] });
+    const ctabs = CT.map(([k, label, allId]) => {
+      const picked = st.sel.includes(allId) ? 'All' : CONTENT.filter(c => c.type === k && st.sel.includes(c.id)).length;
+      const s = k === st.ctype;
+      return { label, picked, selected: s, weight: s ? 700 : 500, fg: s ? '#111111' : '#4F504D', bar: s ? '#111111' : 'transparent',
+        badgeBg: picked ? '#111111' : '#E7E5E1', badgeFg: picked ? '#FFFFFF' : '#4F504D', onClick: () => this.setState({ ctype: k }) };
+    });
+    const allOn = st.sel.includes(ct[2]);
+    const box = on => ({ boxBorder: on ? '#111111' : '#8F8E8A', boxBg: on ? '#111111' : '#FFFFFF' });
+    const allRow = { title: CONTENT.find(c => c.id === ct[2]).title, checked: allOn, ...box(allOn), onClick: () => toggle(ct[2]) };
+    const cgroups = [];
+    CONTENT.filter(c => c.type === st.ctype && (!q || c.title.toLowerCase().includes(q) || c.path.includes(q))).forEach(c => {
+      let g = cgroups.find(x => x.name === c.group);
+      if (!g) { g = { name: c.group, items: [] }; cgroups.push(g); }
+      const on = allOn || st.sel.includes(c.id);
+      g.items.push({ title: c.title, path: c.path, draft: !!c.draft, checked: on, locked: allOn, ...box(on),
+        bg: on ? '#FFF4EC' : 'transparent', opacity: allOn ? 0.6 : 1, indent: c.child ? '34px' : '10px',
+        onClick: () => { if (!allOn) toggle(c.id); } });
+    });
+    const results = [];
+    const quick = ['all-pages', 'all-posts', 'all-products'].filter(id => !st.sel.includes(id)).map(id => {
+      const c = CONTENT.find(x => x.id === id);
+      return { title: c.title, onClick: () => this.setState({ sel: [...st.sel, id] }) };
+    });
+
+    let count = selItems.reduce((n, c) => n + (c.n || COUNTS[c.id] || 1), 0);
+    if (st.scope === 'all') count = 312; else if (st.scope === 'except') count = Math.max(0, 312 - count);
+
+    let where;
+    if (st.scope === 'all') where = [B('every page')];
+    else if (!selItems.length) where = [P(st.scope === 'except' ? 'every page' : 'no pages yet')];
+    else {
+      const names = selItems.length <= 2 ? selItems.map(c => c.title).join(' and ') : selItems.length + ' items';
+      where = st.scope === 'except' ? [B('every page'), P(' except '), B(names)] : [B(names)];
+    }
+    const summary = [P('Runs in the '), B(placeName), P(' on '), ...where];
+    if (st.mods.audience) summary.push(P(', for '), B(st.aud === 'all' ? 'everyone' : st.aud === 'out' ? 'logged-out visitors' : 'logged-in users'));
+    if (st.mods.devices && st.devices.length && st.devices.length < 3) summary.push(P(' on '), B(st.devices.join(' & ')));
+    if (st.mods.schedule && st.sched === 'custom') {
+      const wk = st.days.length === 5 && !st.days.includes('Sat') && !st.days.includes('Sun');
+      summary.push(P(', '), B((wk ? 'weekdays' : st.days.join(', ') || 'no days') + ' 09:00–17:00'));
+    }
+    if (st.mods.woo) summary.push(P(', when the cart is '), B('$25 or more'));
+    summary.push(P('.'));
+
+    const modCards = MODS.map(m => {
+      const o = !!st.mods[m.key];
+      return {
+        ...m, on: o, toggleLabel: m.name + ' module',
+        border: o ? '2px solid #FF6400' : '1px solid #E7E5E1',
+        dot: o ? 'linear-gradient(135deg,#FB8E01,#FF6400)' : 'transparent',
+        justify: o ? 'flex-end' : 'flex-start', track: o ? '#111111' : '#E7E5E1', trackBorder: o ? '#111111' : '#8F8E8A',
+        knob: o ? 'linear-gradient(135deg,#FB8E01,#FF6400)' : '#FFFFFF',
+        status: o ? 'On · adds a "' + m.tab + '" tab to the editor' : 'Off',
+        onToggle: () => this.setState({ mods: { ...st.mods, [m.key]: !o } })
+      };
+    });
+
+    return {
+      lines: CODE.map((l, i) => ({ n: i + 1, segs: highlight(l) })),
+      hasMods, noMods: !hasMods, tabs,
+      showWhere: tab === 'where', showAudience: tab === 'audience', showDevices: tab === 'devices',
+      showSchedule: tab === 'schedule', showWoo: tab === 'woo', showUrl: tab === 'url', showRules: tab === 'rules',
+      placements, placeHook,
+      moreVal: isMore ? st.place : '', moreBorder: isMore ? '2px solid #FF6400' : '1px solid #D9D8D4', moreBg: isMore ? '#FFF4EC' : '#FFFFFF',
+      onMore: e => e.target.value && this.setState({ place: e.target.value }),
+      scopes, scopeAll: st.scope === 'all', scopePick: st.scope !== 'all',
+      chips, query: st.query, onQuery: e => this.setState({ query: e.target.value }),
+      selLabel: selItems.length ? selItems.length + ' selected' : 'Nothing selected yet', hasSel: selItems.length > 0, clearSel: () => this.setState({ sel: [] }),
+      quick, ctabs, allRow, cgroups, listEmpty: cgroups.length === 0, ctypeLabel: ct[1],
+      searchPh: 'Search ' + ct[1].toLowerCase() + '…',
+      audOpts: this.seg([['all', 'Everyone'], ['out', 'Logged out'], ['in', 'Logged in']], st.aud, k => this.setState({ aud: k })),
+      roles: this.multi([['customer', 'Customer'], ['wholesale', 'Wholesale customer'], ['subscriber', 'Subscriber'], ['admin', 'Administrator']], st.roles, v => this.setState({ roles: v })),
+      devOpts: this.multi([['desktop', 'Desktop'], ['tablet', 'Tablet'], ['mobile', 'Mobile']], st.devices, v => this.setState({ devices: v })),
+      schedOpts: this.seg([['always', 'Always'], ['custom', 'Custom schedule']], st.sched, k => this.setState({ sched: k })),
+      schedCustom: st.sched === 'custom',
+      days: DAYS.map(d => { const o = st.days.includes(d); return { label: d, selected: o, bg: o ? '#111111' : '#FFFFFF', fg: o ? '#FFFFFF' : '#4F504D', border: o ? '#111111' : '#D9D8D4', onClick: () => this.setState({ days: o ? st.days.filter(x => x !== d) : [...st.days, d] }) }; }),
+      summary, matchCount: '≈ ' + count,
+      modsLabel: hasMods ? on.map(m => m.name).join(', ') : 'None. Only Placement and Pages & content are shown.',
+      modCards, modsCount: on.length + ' of ' + MODS.length + ' on'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+<style>
+  html, body { margin: 0; background: #ECEAE6; -webkit-font-smoothing: antialiased; }
+  a { color: #C2410C; text-decoration: none; }
+  a:hover { color: #913C05; text-decoration: underline; }
+</style>
+</helmet>
+
+<section style="display: flex; flex-direction: column; gap: 24px; padding: 48px 48px 24px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #111111;">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px;">
+    <span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C2410C;">S22 Pages · page-code slots · round 4</span>
+    <h1 style="margin: 0; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em;">Option A: one Content slot with Before / After</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4F504D; text-wrap: pretty;">Four slots, one per section: Head, Body open, Content, Footer. The Content slot has a small Before content / After content switch, and the block moves to that side of the "Page content renders here" marker. Click the switch to see it move. Below the table is the same slot in the block editor box.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+  <div id="4a" style="width: 760px; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">4a</span><strong style="font-size: 17px;">Pages · Content section</strong></div>
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+      <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">03</span><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">Content</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">around the page content</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">3 blocks</span></div>
+      <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF;">
+        <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 112px 14px; gap: 12px; align-items: center; height: 34px; padding: 0 16px; background: #F9F8F6; border-bottom: 1px solid #E7E5E1; border-radius: 16px 16px 0 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B6C69;"><span>#</span><span>Block</span><span>Type</span><span>Source</span><span>Status</span><span></span></div>
+        <sc-for list="{{ ca.rows }}" as="r" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; border-top: {{ r.divider }}; background: {{ r.bg }};">
+            <sc-if value="{{ r.isMarker }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: center; height: 36px; margin: 6px; border-radius: 10px; background: repeating-linear-gradient(135deg, #F9F8F6 0 8px, #F3F2EF 8px 16px); font-size: 12px; font-weight: 600; color: #4F504D;">Page content renders here</div></sc-if>
+            <sc-if value="{{ r.isRow }}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 112px 14px; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ r.n }}</span>
+                <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                <span style="display: flex;"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: #FDECEF; color: #BE2D48; font-size: 10px; font-weight: 700;">HTML</span></span>
+                <span style="font-size: 12px; color: {{ r.srcFg }}; font-weight: {{ r.srcFw }};">{{ r.src }}</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ r.stFg }};"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.stDot }};"></span>{{ r.st }}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }};"><path d="M6 10l6 6 6-6" /></svg>
+              </div>
+              <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 16px 54px;">
+                  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span style="font-size: 12px; font-weight: 700;">Position</span>
+                    <div role="radiogroup" aria-label="Position" style="display: inline-flex; padding: 3px; border-radius: 999px; background: #F3F2EF; gap: 2px;">
+                      <sc-for list="{{ ca.pos }}" as="p" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ p.on }}" onClick="{{ p.onClick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: {{ p.bg }}; color: {{ p.fg }}; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">{{ p.label }}</button></sc-for>
+                    </div>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6B6C69;">{{ ca.hook }}</span>
+                  </div>
+                  <div style="padding: 10px 12px; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre;"><div>&lt;div class="plan-banner"&gt;</div><div>  Free shipping on every subscription</div><div>&lt;/div&gt;</div></div>
+                  <span style="font-size: 12px; color: #6B6C69;">{{ ca.note }}</span>
+                </div>
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div id="4b" style="width: 640px; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">4b</span><strong style="font-size: 17px;">Same slot in the block editor box</strong></div>
+    <div style="display: flex; flex-direction: column; border: 1px solid #E0E0E0; border-radius: 4px; background: #FFFFFF;">
+      <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-bottom: 1px solid #E0E0E0; background: #F9F8F6;"><span style="width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg,#FB8E01,#FF6400);"></span><strong style="font-size: 13px;">ScriptDock: page code</strong><span style="font-size: 12px; color: #6B6C69;">Runs on Pricing only</span></div>
+      <div style="display: flex; align-items: flex-end; gap: 2px; padding: 10px 20px 0; border-bottom: 1px solid #DDDDDD;">
+        <sc-for list="{{ ca.tabs }}" as="t" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-bottom: -1px; padding: 0 14px; border: 1px solid {{ t.b }}; border-bottom: 1px solid {{ t.bb }}; border-radius: 4px 4px 0 0; background: {{ t.bg }}; font-size: 13px; font-weight: {{ t.fw }};">{{ t.label }}<sc-if value="{{ t.has }}" hint-placeholder-val="{{ false }}"><span style="width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg,#FB8E01,#FF6400);"></span></sc-if></span></sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 20px 0;">
+        <div role="radiogroup" aria-label="Position" style="display: inline-flex; padding: 3px; border-radius: 999px; background: #F3F2EF; gap: 2px;">
+          <sc-for list="{{ ca.pos }}" as="p" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ p.on }}" onClick="{{ p.onClick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: {{ p.bg }}; color: {{ p.fg }}; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">{{ p.label }}</button></sc-for>
+        </div>
+        <span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ ca.hook }}</span>
+      </div>
+      <div style="margin: 12px 20px 0; padding: 10px 14px; border: 1px solid #D9D8D4; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 22px; white-space: pre;"><div>&lt;div class="plan-banner"&gt;</div><div>  Free shipping on every subscription</div><div>&lt;/div&gt;</div></div>
+      <span style="padding: 10px 20px 14px; font-size: 12px; color: #6B6C69;">{{ ca.note }}</span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 24px; padding: 48px 48px 24px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #111111;">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px;">
+    <span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C2410C;">S22 Pages · calmer blocks · round 3</span>
+    <h1 style="margin: 0; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em;">Final: column table</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4F504D; text-wrap: pretty;">Based on <a href="#2c">2c</a>. The open code box now has space above it, and long names end in "…" with the full name shown on hover. Click any row to open or close it.</p>
+  </div>
+  <div id="3a" style="width: 760px; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">3a</span><strong style="font-size: 17px;">Column table, final</strong></div>
+    <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+      <sc-for list="{{ fsecs }}" as="sec" hint-placeholder-count="2">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+          <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF;">
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 104px 14px; gap: 12px; align-items: center; height: 34px; padding: 0 16px; background: #F9F8F6; border-bottom: 1px solid #E7E5E1; border-radius: 16px 16px 0 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B6C69;"><span>#</span><span>Block</span><span>Type</span><span>Source</span><span>Status</span><span></span></div>
+            <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; border-top: {{ r.divider }}; background: {{ r.openBg }}; border-radius: {{ r.radius }};">
+                <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div role="button" tabIndex="0" aria-expanded="{{ r.open }}" onClick="{{ r.onToggle }}" style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 104px 14px; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; cursor: pointer; border-radius: {{ r.radius }};" style-hover="background: #F9F8F6;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ r.n }}</span>
+                    <span style="position: relative; min-width: 0; display: flex;">
+                      <span onMouseEnter="{{ r.onEnter }}" onMouseLeave="{{ hideTip }}" aria-label="{{ r.name }}" style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                      <sc-if value="{{ r.tip }}" hint-placeholder-val="{{ false }}">
+                        <span role="tooltip" style="position: absolute; left: -8px; bottom: calc(100% + 8px); z-index: 10; max-width: 420px; width: max-content; padding: 7px 10px; border-radius: 8px; background: #111111; color: #FFFFFF; font-size: 12px; font-weight: 600; line-height: 17px; white-space: normal; box-shadow: 0 8px 24px rgba(17,17,17,.18); pointer-events: none;">{{ r.name }}</span>
+                      </sc-if>
+                    </span>
+                    <span style="display: flex;"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: {{ r.tbg }}; color: {{ r.tfg }}; font-size: 10px; font-weight: 700;">{{ r.type }}</span></span>
+                    <span style="font-size: 12px; color: {{ r.srcFg }}; font-weight: {{ r.srcFw }}; white-space: nowrap;">{{ r.src }}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ r.stFg }};"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.stDot }};"></span>{{ r.st }}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }};"><path d="M6 10l6 6 6-6" /></svg>
+                  </div>
+                  <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 16px 54px;">
+                      <span style="font-size: 12px; color: #6B6C69;">{{ r.meta }}</span>
+                      <div style="padding: 12px 14px; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow-x: auto;"><sc-for list="{{ r.code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                      <div style="display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #6B6C69;">{{ r.note }}</span><button type="button" style="margin-left: auto; height: 30px; padding: 0 12px; border: 1px solid #D9D8D4; border-radius: 999px; background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">{{ r.act }}</button></div>
+                    </div>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                    <span style="width: 26px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                    <button type="button" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 28px; padding: 48px 48px 24px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #111111;">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px;">
+    <span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C2410C;">S22 Pages · calmer blocks · round 2</span>
+    <h1 style="margin: 0; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em;">Calm rows with colored code-type labels</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4F504D; text-wrap: pretty;">The code type is the only colored label: HTML red, CSS blue, JavaScript yellow, PHP purple. Everything else stays neutral, apart from the orange accents for this page's own code. All three use the empty slot from <a href="#1a">1a</a>.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+
+    <div id="2a" style="width: 620px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">2a</span><strong style="font-size: 17px;">Quiet list + type pill</strong></div>
+      <span style="font-size: 14px; line-height: 22px; color: #4F504D;">Based on <a href="#1a">1a</a>, with a soft colored pill for the code type next to the name. Source stays as gray text on the right, and status only shows when it isn't "Runs".</span>
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+        <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+            <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF; overflow: hidden;">
+              <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; border-top: {{ r.divider }};">
+                <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; background: {{ r.openBg }}; cursor: pointer;" style-hover="background: #F9F8F6;">
+                    <span style="width: 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A; flex-shrink: 0;">{{ r.n }}</span>
+                    <span style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                    <span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: {{ r.tbg }}; color: {{ r.tfg }}; font-size: 10px; font-weight: 700; flex-shrink: 0;">{{ r.type }}</span>
+                    <span style="margin-left: auto; font-size: 12px; color: {{ r.srcFg }}; font-weight: {{ r.srcFw }}; white-space: nowrap;">{{ r.srcSt }}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }}; flex-shrink: 0;"><path d="M6 10l6 6 6-6" /></svg>
+                  </div>
+                  <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px 44px;">
+                      <div style="padding: 10px 12px; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow: hidden;"><sc-for list="{{ code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                      <span style="font-size: 12px; color: #6B6C69;">Saves with this page · <span style="font-family: 'JetBrains Mono', monospace;">{{ r.hook }}</span></span>
+                    </div>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                    <span style="width: 18px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                    <button type="button" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="2b" style="width: 620px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">2b</span><strong style="font-size: 17px;">Type tile</strong></div>
+      <span style="font-size: 14px; line-height: 22px; color: #4F504D;">Based on <a href="#1b">1b</a>, but the icon tile shows the code type in its color, so you can spot types down the list. Source and status sit underneath the name in gray. "This page" blocks get a small orange "Editable" label.</span>
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+        <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #F0EEEA;">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+            <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; padding-top: 2px;">
+                <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; border-radius: 12px; background: {{ r.cardBg }}; border: 1px solid {{ r.cardBorder }}; overflow: hidden;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px 0 10px; cursor: pointer;">
+                      <span style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 32px; border-radius: 9px; background: {{ r.tbg }}; color: {{ r.tfg }}; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; flex-shrink: 0;">{{ r.tAbbr }}</span>
+                      <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span><span style="font-size: 11px; color: #6B6C69;">{{ r.srcSt }}</span></span>
+                      <sc-if value="{{ r.mine }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: #FFF4EC; color: #C2410C; font-size: 10px; font-weight: 700;">Editable</span></sc-if>
+                      <span style="margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: {{ r.stDot }}; flex-shrink: 0;" title="{{ r.st }}"></span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }}; flex-shrink: 0;"><path d="M6 10l6 6 6-6" /></svg>
+                    </div>
+                    <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 14px 14px 60px;">
+                      <div style="padding: 10px 12px; border: 1px solid #FFCDA8; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow: hidden;"><sc-for list="{{ code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                      <span style="font-size: 12px; color: #6B6C69;">Saves with this page · <span style="font-family: 'JetBrains Mono', monospace;">{{ r.hook }}</span></span>
+                    </div>
+                  </sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                    <span style="width: 38px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                    <button type="button" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="2c" style="width: 660px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">2c</span><strong style="font-size: 17px;">Column table</strong></div>
+      <span style="font-size: 14px; line-height: 22px; color: #4F504D;">A table with fixed columns: order, name, type, source, status. The type pill and status sit in the same place on every row, so you can scan straight down a column. The header row is shown once per section.</span>
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+        <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+            <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF; overflow: hidden;">
+              <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 104px 14px; gap: 10px; align-items: center; height: 34px; padding: 0 16px; background: #F9F8F6; border-bottom: 1px solid #E7E5E1; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B6C69;"><span>#</span><span>Block</span><span>Type</span><span>Source</span><span>Status</span><span></span></div>
+              <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; border-top: {{ r.divider }};">
+                <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 104px 14px; gap: 10px; align-items: center; min-height: 46px; padding: 0 16px; background: {{ r.openBg }}; cursor: pointer;" style-hover="background: #F9F8F6;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ r.n }}</span>
+                    <span style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                    <span style="display: flex;"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: {{ r.tbg }}; color: {{ r.tfg }}; font-size: 10px; font-weight: 700; flex-shrink: 0;">{{ r.type }}</span></span>
+                    <span style="font-size: 12px; color: {{ r.srcFg }}; font-weight: {{ r.srcFw }};">{{ r.src }}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ r.stFg }}; flex-shrink: 0;"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.stDot }};"></span>{{ r.st }}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }}; flex-shrink: 0;"><path d="M6 10l6 6 6-6" /></svg>
+                  </div>
+                  <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px 52px;">
+                      <div style="padding: 10px 12px; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow: hidden;"><sc-for list="{{ code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                      <span style="font-size: 12px; color: #6B6C69;">Saves with this page · <span style="font-family: 'JetBrains Mono', monospace;">{{ r.hook }}</span></span>
+                    </div>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                    <span style="width: 26px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                    <button type="button" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 28px; padding: 48px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #111111;">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px;">
+    <span style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #C2410C;">S22 Pages · calmer blocks · round 1</span>
+    <h1 style="margin: 0; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -0.03em;">Fewer colors, quieter empty slots</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4F504D; text-wrap: pretty;">Same Pricing page data in each option. Each option shows the Head section (with one block open) and the end of the Footer section, where the empty "Body closing" slot sits. Pick one and it goes into the final Pages screen and the app prototype.</p>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+
+    <!-- 1a -->
+    <div id="1a" style="width: 620px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">1a</span><strong style="font-size: 17px;">Quiet list</strong></div>
+      <span style="font-size: 14px; line-height: 22px; color: #4F504D;">One white card per section, rows divided by hairlines. Source and type become small gray text. Color is kept for status only, and only when it isn't "Runs". The empty slot is a single dashed row with an ember "Add" link.</span>
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+        <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+            <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF; overflow: hidden;">
+              <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; border-top: {{ r.divider }};">
+                  <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; background: {{ r.openBg }}; cursor: pointer;" style-hover="background: #F9F8F6;">
+                      <span style="width: 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ r.n }}</span>
+                      <span style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                      <span style="font-size: 12px; color: #6B6C69; white-space: nowrap;">{{ r.src }} · {{ r.type }}</span>
+                      <sc-if value="{{ r.mine }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; color: #C2410C;">Editable</span></sc-if>
+                      <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ r.stFg }};"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.stDot }};"></span>{{ r.stQuiet }}</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }};"><path d="M6 10l6 6 6-6" /></svg>
+                    </div>
+                    <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 16px 14px 46px; background: #F9F8F6;">
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6B6C69;">{{ r.hook }} · Only this page</span>
+                        <div style="padding: 10px 12px; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow: hidden;"><sc-for list="{{ code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                  <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                      <span style="width: 18px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                      <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                      <button type="button" style="margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- 1b -->
+    <div id="1b" style="width: 620px; display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 800;">1b</span><strong style="font-size: 17px;">Icon chips</strong></div>
+      <span style="font-size: 14px; line-height: 22px; color: #4F504D;">Separate white rows on one gray section, each with a small gray icon for its source. Only "This page" rows get an ember icon, since those are the ones you edit here. The empty slot now uses the dashed row from 1a.</span>
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #F9F8F6;">
+        <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: #F0EEEA;">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 2px 6px 6px;"><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.count }}</span></div>
+            <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column;">
+                <sc-if value="{{ r.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-direction: column; border-radius: 12px; background: {{ r.cardBg }}; border: 1px solid {{ r.cardBorder }}; overflow: hidden;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px 0 10px; cursor: pointer;">
+                      <span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: {{ r.icBg }}; color: {{ r.icFg }}; flex-shrink: 0;">
+                        <sc-if value="{{ r.isGlobal }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></svg></sc-if>
+                        <sc-if value="{{ r.isSnippet }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3.5 12 8 17M16 7l4.5 5-4.5 5" /></svg></sc-if>
+                        <sc-if value="{{ r.mine }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg></sc-if>
+                      </span>
+                      <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0;"><span style="font-size: 14px; font-weight: 600; color: {{ r.nameFg }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span><span style="font-size: 11px; color: #6B6C69;">{{ r.src }} · {{ r.type }}</span></span>
+                      <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ r.stFg }};"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ r.stDot }};"></span>{{ r.st }}</span>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ r.chev }};"><path d="M6 10l6 6 6-6" /></svg>
+                    </div>
+                    <sc-if value="{{ r.open }}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 14px 14px 52px;">
+                        <div style="padding: 10px 12px; border: 1px solid #FFCDA8; border-radius: 10px; background: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px; white-space: pre; overflow: hidden;"><sc-for list="{{ code }}" as="l"><div>{{ l }}</div></sc-for></div>
+                        <span style="font-size: 12px; color: #6B6C69;">Saves with this page · <span style="font-family: 'JetBrains Mono', monospace;">{{ r.hook }}</span></span>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 12px;">
+                    <span style="width: 30px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">No {{ r.slot }} code for this page</span>
+                    <button type="button" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SC = '\x3cscript', SCE = '\x3c/script>';
+class Component extends DCLogic {
+  state = { open: { 8: true }, tip: null, cpos: 'before' };
+  hideTip = () => { if (this.state.tip !== null) this.setState({ tip: null }); };
+  finalSecs(map) {
+    const TC = { HTML: ['#BE2D48', '#FDECEF'], CSS: ['#1B63B0', '#E8F2FC'], JavaScript: ['#8A6A00', '#FFF6D6'], PHP: ['#5B4BC4', '#EFEDFB'] };
+    const C = {
+      def: ['<!-- Product schema for the subscription plans -->', SC + ' type="application/ld+json">', '{ "@type": "Product", "name": "Lumen Coffee Subscription" }', SCE],
+      css: ['.plan-card.is-featured {', '  border: 2px solid #FF6400;', '}'],
+      js: ["fbq('init', '804211937');", "fbq('track', 'PageView');"]
+    };
+    const R = (n, name, src, type, st, hook) => ({ n, name, src, type, st, hook });
+    const head = [R(1, 'Global header', 'Global', 'HTML', 'Runs', 'wp_head · 1'), R(2, 'Cookie consent', 'Snippet', 'JavaScript', 'Runs', 'wp_head · 1'), R(3, 'GA4 tag', 'Snippet', 'HTML', 'Runs', 'wp_head · 5'), R(4, 'Hotjar (old)', 'Snippet', 'HTML', 'Skipped', 'wp_head · 10'), R(5, 'Returning-customer pricing banner for subscription plans (autumn campaign)', 'Snippet', 'HTML', 'Runs', 'wp_head · 15'), R(6, 'Plan comparison styles', 'Snippet', 'CSS', 'Runs', 'wp_head · 20'), R(7, 'Pricing FAQ schema', 'Snippet', 'HTML', 'Runs', 'wp_head · 30'), R(8, 'Header code', 'This page', 'HTML', 'Runs', 'wp_head · 50')];
+    const foot = [R(13, 'Footer code', 'This page', 'HTML', 'Runs', 'wp_footer · 15'), R(14, 'Chat widget (Crisp)', 'Snippet', 'JavaScript', 'Runs', 'wp_footer · 20'), R(15, 'Meta Pixel', 'Snippet', 'JavaScript', 'Conditional', 'wp_footer · 40'), { empty: true, slot: 'body closing' }, R(16, 'Global footer', 'Global', 'HTML', 'Runs', 'wp_footer · last')];
+    const mapF = rows => rows.map((r, i) => {
+      const last = i === rows.length - 1, radius = last ? '0 0 16px 16px' : '0';
+      if (r.empty) return { isEmpty: true, isBlock: false, slot: r.slot, divider: '1px solid #F3F2EF', openBg: 'transparent', radius };
+      const skip = r.st === 'Skipped', cond = r.st === 'Conditional', mine = r.src === 'This page', open = !!this.state.open[r.n];
+      return { ...r, isBlock: true, isEmpty: false, open, radius,
+        divider: i ? '1px solid #F3F2EF' : '0', openBg: open ? '#F9F8F6' : 'transparent', chev: open ? 'rotate(180deg)' : 'none',
+        tfg: TC[r.type][0], tbg: TC[r.type][1], nameFg: skip ? '#8F8E8A' : '#111111',
+        srcFg: mine ? '#C2410C' : '#6B6C69', srcFw: mine ? 700 : 500,
+        stDot: skip ? '#D9D8D4' : cond ? '#DBA617' : '#00A32A', stFg: skip ? '#6B6C69' : cond ? '#8A6100' : '#4F504D',
+        code: r.type === 'CSS' ? C.css : r.type === 'JavaScript' ? C.js : C.def,
+        meta: r.hook + ' · ' + (mine ? 'Only this page' : r.src === 'Global' ? 'Every page' : skip ? 'Not running here: the snippet is turned off' : 'Shared snippet'),
+        note: mine ? 'Saves with this page.' : r.src === 'Global' ? 'Edit it in Header & Footer.' : 'Edit it in the snippet.',
+        act: mine ? 'Edit code' : r.src === 'Global' ? 'Edit in Header & Footer' : 'Edit snippet',
+        tip: this.state.tip === r.n,
+        onToggle: () => this.setState(s => ({ open: { ...s.open, [r.n]: !s.open[r.n] } })),
+        onEnter: ev => { const el = ev.currentTarget; if (el.scrollWidth > el.clientWidth + 1) this.setState({ tip: r.n }); } };
+    });
+    return [{ label: 'Head', tag: '<head> … </head>', count: '8 blocks', rows: mapF(head) }, { label: 'Footer', tag: 'before </body>', count: '4 blocks', rows: mapF(foot) }];
+  }
+  renderVals() {
+    const B = (n, name, src, type, st, extra) => ({ n, name, src, type, st, ...(extra || {}) });
+    const head = [
+      B(1, 'Global header', 'Global', 'HTML', 'Runs'),
+      B(2, 'Cookie consent', 'Snippet', 'JavaScript', 'Runs'),
+      B(3, 'GA4 tag', 'Snippet', 'HTML', 'Runs'),
+      B(4, 'Hotjar (old)', 'Snippet', 'HTML', 'Skipped'),
+      B(5, 'Plan comparison styles', 'Snippet', 'CSS', 'Runs'),
+      B(6, 'Pricing page tweaks', 'Snippet', 'CSS', 'Runs'),
+      B(7, 'Pricing FAQ schema', 'Snippet', 'HTML', 'Runs'),
+      B(8, 'Header code', 'This page', 'HTML', 'Runs', { open: true, hook: 'wp_head · 50' })
+    ];
+    const foot = [
+      B(13, 'Footer code', 'This page', 'HTML', 'Runs'),
+      B(14, 'Chat widget (Crisp)', 'Snippet', 'JavaScript', 'Runs'),
+      B(15, 'Meta Pixel', 'Snippet', 'JavaScript', 'Conditional'),
+      { empty: true, slot: 'body closing' },
+      B(16, 'Global footer', 'Global', 'HTML', 'Runs')
+    ];
+    const map = rows => rows.map((r, i) => {
+      if (r.empty) return { isEmpty: true, isBlock: false, slot: r.slot, addLabel: '+ Add ' + r.slot + ' code', slotCap: r.slot[0].toUpperCase() + r.slot.slice(1), divider: i ? '1px solid #F3F2EF' : '0', node: '#FFFFFF', nodeRing: '#FF6400' };
+      const skip = r.st === 'Skipped', cond = r.st === 'Conditional', mine = r.src === 'This page';
+      return {
+        ...r, isBlock: true, isEmpty: false, mine, isGlobal: r.src === 'Global', isSnippet: r.src === 'Snippet',
+        ...({ HTML: { tfg: '#BE2D48', tbg: '#FDECEF', tAbbr: 'HTML' }, CSS: { tfg: '#1B63B0', tbg: '#E8F2FC', tAbbr: 'CSS' }, JavaScript: { tfg: '#8A6A00', tbg: '#FFF6D6', tAbbr: 'JS' }, PHP: { tfg: '#5B4BC4', tbg: '#EFEDFB', tAbbr: 'PHP' } })[r.type],
+        divider: i ? '1px solid #F3F2EF' : '0', open: !!r.open, chev: r.open ? 'rotate(180deg)' : 'none', openBg: r.open ? '#F9F8F6' : 'transparent',
+        nameFg: skip ? '#8F8E8A' : '#111111',
+        stDot: skip ? '#D9D8D4' : cond ? '#DBA617' : '#00A32A', stFg: skip ? '#6B6C69' : cond ? '#8A6100' : '#4F504D',
+        stQuiet: r.st === 'Runs' ? '' : r.st, flag: r.st !== 'Runs', srcSt: r.st === 'Runs' ? r.src : r.src + ' · ' + r.st,
+        cardBg: skip ? 'transparent' : '#FFFFFF', cardBorder: skip ? '#D9D8D4' : r.open ? '#FFCDA8' : '#FFFFFF',
+        icBg: mine ? '#FFF4EC' : '#F3F2EF', icFg: mine ? '#C2410C' : '#4F504D',
+        srcFg: mine ? '#C2410C' : '#6B6C69', srcFw: mine ? 700 : 500,
+        node: skip ? '#FFFFFF' : '#111111', nodeRing: skip ? '#D9D8D4' : '#111111'
+      };
+    });
+    return {
+      ca: (() => {
+        const before = this.state.cpos === 'before';
+        const mine = { isRow: true, name: 'Content code', src: 'This page', srcFg: '#C2410C', srcFw: 700, st: 'Runs', stFg: '#4F504D', stDot: '#00A32A', open: true, chev: 'rotate(180deg)', bg: '#F9F8F6' };
+        const promo = { isRow: true, name: 'Autumn sale promo bar', src: 'Snippet', srcFg: '#6B6C69', srcFw: 500, st: 'Skipped', stFg: '#6B6C69', stDot: '#D9D8D4', open: false, chev: 'none', bg: 'transparent' };
+        const trust = { isRow: true, name: 'Trust badges', src: 'Snippet', srcFg: '#6B6C69', srcFw: 500, st: 'Runs', stFg: '#4F504D', stDot: '#00A32A', open: false, chev: 'none', bg: 'transparent' };
+        const marker = { isMarker: true, isRow: false, bg: 'transparent' };
+        const list = before ? [promo, mine, marker, trust] : [promo, marker, mine, trust];
+        let n = 10;
+        return {
+          rows: list.map((r, i) => ({ ...r, n: r.isRow ? ++n : '', divider: i ? '1px solid #F3F2EF' : '0' })),
+          pos: [['before', 'Before content'], ['after', 'After content']].map(([k, l]) => { const on = this.state.cpos === k; return { label: l, on, bg: on ? '#111111' : 'transparent', fg: on ? '#FFFFFF' : '#111111', onClick: () => this.setState({ cpos: k }) }; }),
+          hook: before ? 'the_content · before · 10' : 'the_content · after · 10',
+          note: before ? 'Prints just above the page content, on Pricing only.' : 'Prints just below the page content, on Pricing only.',
+          tabs: [['Head', true, false], ['Body open', false, false], ['Content', true, true], ['Footer', true, false]].map(([l, has, on]) => ({ label: l, has, b: on ? '#DDDDDD' : 'transparent', bb: on ? '#FFFFFF' : '#DDDDDD', bg: on ? '#FFFFFF' : 'transparent', fw: on ? 700 : 500 }))
+        };
+      })(),
+      fsecs: this.finalSecs(), hideTip: this.hideTip,
+      code: ['<!-- Product schema for the subscription plans -->', SC + ' type="application/ld+json">', '{ "@type": "Product", "name": "Lumen Coffee Subscription" }', SCE],
+      secs: [
+        { label: 'Head', tag: '<head> … </head>', count: '8 blocks', rows: map(head) },
+        { label: 'Footer', tag: 'before </body>', count: '4 blocks', rows: map(foot) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

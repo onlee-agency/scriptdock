@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200..800&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+<style>
+  body { margin: 0; background: #E7E5E1; -webkit-font-smoothing: antialiased; }
+  a { color: #C2410C; text-decoration: none; }
+  a:hover { color: #913C05; text-decoration: underline; }
+  .sd-app button:focus-visible, .sd-app input:focus-visible { outline: none; box-shadow: 0 0 0 2px #111111, 0 0 0 4px #FFCDA8; }
+</style>
+</helmet>
+
+<div class="sd-app" style="--sd-ember-50:#FFF4EC; --sd-ember-200:#FFCDA8; --sd-ember-500:#FF6400; --sd-ember-700:#C2410C; --sd-ink-900:#111111; --sd-gray-700:#4F504D; --sd-gray-600:#6B6C69; --sd-gray-400:#8F8E8A; --sd-gray-300:#D9D8D4; --sd-gray-200:#E7E5E1; --sd-gray-100:#F3F2EF; --sd-gray-50:#F9F8F6; --sd-white:#FFFFFF; --sd-success-text:#007017; --sd-warning:#DBA617; --sd-warning-text:#8A6100; --sd-warning-bg:#FCF9E8; --sd-gradient-dot:linear-gradient(135deg,#FB8E01 0%,#FF6400 55%,#FE6100 100%); --sd-font-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --sd-font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; --sd-radius-pill:999px; --sd-radius-card:20px; --sd-radius-input:12px; --sd-radius-editor:16px; --sd-shadow-sm:0 1px 2px rgba(17,17,17,.06); --sd-shadow-md:0 8px 24px rgba(17,17,17,.06); --sd-shadow-lg:0 24px 48px rgba(17,17,17,.10); font-family: var(--sd-font-sans); color: var(--sd-ink-900); padding: 48px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;">
+
+  <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+    <span style="display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); color: var(--sd-white); font-size: 12px; font-weight: 700; letter-spacing: .04em;">S22</span>
+    <span style="font-size: 15px; font-weight: 700;">Pages: page code workspace</span>
+    <span style="flex-basis: 100%; font-size: 13px; line-height: 20px; color: var(--sd-gray-700); max-width: 1440px;">Pick any page, post, product or category on the right to see everything that runs on it, in load order. Turn on Show code to see every block with its code, or click a block to open it. Page code is editable here; global code and shared snippets are read-only.</span>
+  </div>
+
+  <div data-screen-label="S22 Pages 1440" style="width: 1440px; height: 900px; display: flex; flex-direction: column; background: var(--sd-gray-50); box-shadow: var(--sd-shadow-lg); overflow: hidden; border-radius: 6px;">
+
+    <div style="height: 32px; flex-shrink: 0; background: #1E1E1E; display: flex; align-items: center; gap: 18px; padding: 0 12px; color: #F0F0F1; font-size: 13px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C3C4C7" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 9l4.5 11L12 12l2.5 8L19 9" /></svg>
+      <span>Lumen Coffee Roasters</span>
+      <span style="color: #C3C4C7;">+ New</span>
+      <span style="margin-left: auto;">Howdy, Maya Chen</span>
+    </div>
+
+    <div style="flex: 1; display: flex; min-height: 0;">
+      <nav aria-label="WordPress admin" style="width: 160px; flex-shrink: 0; background: #1E1E1E; display: flex; flex-direction: column; padding-top: 8px; font-size: 14px; color: #F0F0F1;">
+        <span style="padding: 8px 12px;">Dashboard</span>
+        <span style="padding: 8px 12px;">Posts</span>
+        <span style="padding: 8px 12px;">Media</span>
+        <span style="padding: 8px 12px;">Pages</span>
+        <span style="padding: 8px 12px;">WooCommerce</span>
+        <span style="padding: 8px 12px;">Products</span>
+        <span style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #3858E9; color: #FFFFFF;"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4 2.5 10 6 16" /><path d="M14 4l3.5 6-3.5 6" /><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none" /></svg>ScriptDock</span>
+        <div style="background: #2C3338; display: flex; flex-direction: column; padding: 6px 0; font-size: 13px;">
+          <span style="padding: 5px 12px; color: #C3C4C7;">Overview</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Snippets</span>
+          <span style="padding: 5px 12px; color: #FFFFFF; font-weight: 600;">Pages</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Header &amp; Footer</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Library</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Site files</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Import &amp; Export</span>
+          <span style="padding: 5px 12px; color: #C3C4C7;">Settings</span>
+        </div>
+        <span style="padding: 8px 12px;">Appearance</span>
+        <span style="padding: 8px 12px;">Plugins</span>
+        <span style="padding: 8px 12px;">Users</span>
+        <span style="padding: 8px 12px;">Settings</span>
+      </nav>
+
+      <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 20px; gap: 16px;">
+
+        <div style="display: flex; align-items: center; gap: 20px; height: 64px; padding: 0 12px 0 22px; flex-shrink: 0; background: var(--sd-white); border-radius: var(--sd-radius-pill); box-shadow: var(--sd-shadow-md);">
+          <span style="display: inline-flex; align-items: center; font-size: 19px; font-weight: 800; letter-spacing: -0.04em;">scriptd<span style="display: inline-block; width: 11px; height: 11px; margin: 3px 1px 0; border-radius: 50%; background: var(--sd-gradient-dot);"></span>ck</span>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Overview</span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Snippets</span>
+            <span aria-current="page" style="position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700;">Pages<span style="position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--sd-gradient-dot);"></span></span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Header &amp; Footer</span>
+            <span style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">Library</span>
+            <span style="display: inline-flex; align-items: center; gap: 5px; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; color: var(--sd-gray-700);">More <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6" /></svg></span>
+          </div>
+          <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 16px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); color: var(--sd-gray-600); font-size: 13px; min-width: 200px; box-sizing: border-box;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6C69" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></svg>Search<span style="margin-left: auto; font-family: var(--sd-font-mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--sd-gray-100); color: var(--sd-gray-700);">⌘K</span></span>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 5px 0 18px; border: 0; border-radius: var(--sd-radius-pill); background: var(--sd-ink-900); color: var(--sd-white); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">New snippet<span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sd-gradient-dot);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span></button>
+        </div>
+
+        <div style="flex: 1; min-height: 0; display: flex; gap: 20px;">
+
+          <section aria-label="Everything that runs on this page" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: flex-end; gap: 16px; padding: 4px 4px 0;">
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--sd-gray-600);">{{ sel.crumb }}</span>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                  <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em;">{{ sel.title }}</h1>
+                  <span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--sd-radius-pill); background: var(--sd-gray-100); font-size: 12px; font-weight: 600; color: var(--sd-gray-700);">{{ sel.kind }}</span>
+                  <span style="font-family: var(--sd-font-mono); font-size: 13px; color: var(--sd-gray-700);">{{ sel.path }}</span>
+                </div>
+              </div>
+              <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+              <a href="#" style="margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); background: var(--sd-white); color: var(--sd-ink-900); font-size: 14px; font-weight: 600; text-decoration: none; flex-shrink: 0; box-sizing: border-box;">View page<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8" /><path d="M9 8h7v7" /></svg></a>
+              </div>
+            </div>
+
+            
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <div role="tablist" aria-label="Jump to position" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <sc-for list="{{ jumps }}" as="j" hint-placeholder-count="4">
+                  <button type="button" role="tab" aria-selected="{{ j.selected }}" onClick="{{ j.onClick }}" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid {{ j.border }}; border-radius: var(--sd-radius-pill); background: {{ j.bg }}; color: {{ j.fg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ j.label }}<span style="font-size: 12px; font-weight: 600; opacity: .8;">{{ j.count }}</span><sc-if value="{{ j.dirty }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unsaved changes" style="width: 8px; height: 8px; border-radius: 50%; background: var(--sd-ember-500); box-shadow: 0 0 0 2px #FFFFFF;"></span></sc-if></button>
+                </sc-for>
+              </div>
+              <button type="button" role="switch" aria-checked="{{ showSkipped }}" onClick="{{ toggleSkipped }}" style="margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--sd-gray-700); cursor: pointer;">
+                <span style="display: inline-flex; align-items: center; justify-content: {{ sw2.justify }}; width: 34px; height: 18px; padding: 2px; border-radius: var(--sd-radius-pill); background: {{ sw2.track }}; border: 1px solid {{ sw2.border }}; box-sizing: border-box;"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ sw2.knob }};"></span></span>
+                Show skipped
+              </button>
+              
+                <button type="button" role="switch" aria-checked="{{ codeOn }}" onClick="{{ toggleCode }}" style="display: flex; align-items: center; gap: 10px; margin-left: 18px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--sd-gray-700); cursor: pointer;">
+                  <span style="display: inline-flex; align-items: center; justify-content: {{ sw3.justify }}; width: 34px; height: 18px; padding: 2px; border-radius: var(--sd-radius-pill); background: {{ sw3.track }}; border: 1px solid {{ sw3.border }}; box-sizing: border-box;"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ sw3.knob }};"></span></span>
+                  Show code
+                </button>
+            </div>
+
+            <div ref="{{ setScroller }}" onScroll="{{ onScroll }}" style="position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 2px 4px 24px;">
+              <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="2">
+        <div ref="{{ sec.ref }}" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: baseline; gap: 10px; padding: 0 4px;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #8F8E8A;">{{ sec.num }}</span><span style="font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;">{{ sec.label }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #6B6C69;">{{ sec.tag }}</span><span style="margin-left: auto; font-size: 12px; color: #6B6C69;">{{ sec.countLabel }}</span></div>
+          <div style="display: flex; flex-direction: column; border: 1px solid #E7E5E1; border-radius: 16px; background: #FFFFFF;">
+            <div style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 112px 14px; gap: 12px; align-items: center; height: 34px; padding: 0 16px; background: #F9F8F6; border-bottom: 1px solid #E7E5E1; border-radius: 16px 16px 0 0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6B6C69;"><span>#</span><span>Block</span><span>Type</span><span>Source</span><span>Status</span><span></span></div>
+            <sc-for list="{{ sec.rows3 }}" as="b" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; border-top: {{ b.divider }}; background: {{ b.rowBg }}; border-radius: {{ b.radius }};">
+                <sc-if value="{{ b.isMarker }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; justify-content: center; height: 36px; margin: 6px; border-radius: 10px; background: repeating-linear-gradient(135deg, #F9F8F6 0 8px, #F3F2EF 8px 16px); font-size: 12px; font-weight: 600; color: #4F504D;">Page content renders here</div>
+                </sc-if>
+                <sc-if value="{{ b.isAdd }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 6px; padding: 0 10px; border: 1px dashed #D9D8D4; border-radius: 10px;">
+                    <span style="width: 26px; display: inline-flex; justify-content: center;"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FF6400; box-sizing: border-box;"></span></span>
+                    <span style="font-size: 13px; color: #4F504D;">{{ b.emptyText }}</span>
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ b.hook }}</span>
+                    <button type="button" onClick="{{ b.onAdd }}" style="margin-left: auto; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #C2410C; cursor: pointer;">+ Add code</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ b.isBlock }}" hint-placeholder-val="{{ true }}">
+                  <div role="button" tabIndex="0" aria-expanded="{{ b.rowOpen }}" onClick="{{ b.onHead }}" style="display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 92px 112px 14px; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; cursor: {{ b.headCursor }}; border-radius: {{ b.radius }};" style-hover="background: #F9F8F6;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8F8E8A;">{{ b.num }}</span>
+                    <span style="position: relative; min-width: 0; display: flex; align-items: center; gap: 8px;">
+                      <span onMouseEnter="{{ b.onEnter }}" onMouseLeave="{{ b.onLeave }}" style="font-size: 14px; font-weight: 600; color: {{ b.nameFg }}; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ b.name }}</span>
+                      <sc-if value="{{ b.dirty }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unsaved" style="width: 7px; height: 7px; border-radius: 50%; background: #FF6400; flex-shrink: 0;"></span></sc-if>
+                      <sc-if value="{{ b.tip }}" hint-placeholder-val="{{ false }}"><span role="tooltip" style="position: absolute; left: -8px; bottom: calc(100% + 8px); z-index: 10; max-width: 420px; width: max-content; padding: 7px 10px; border-radius: 8px; background: #111111; color: #FFFFFF; font-size: 12px; font-weight: 600; line-height: 17px; white-space: normal; box-shadow: 0 8px 24px rgba(17,17,17,.18); pointer-events: none;">{{ b.name }}</span></sc-if>
+                    </span>
+                    <span style="display: flex;"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: {{ b.typeBg }}; color: {{ b.typeFg }}; font-size: 10px; font-weight: 700;">{{ b.type }}</span></span>
+                    <span style="font-size: 12px; color: {{ b.srcFg3 }}; font-weight: {{ b.srcFw3 }}; white-space: nowrap;">{{ b.srcShort }}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{ b.stFg3 }};"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ b.stDot }};"></span>{{ b.stLabel }}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8F8E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ b.rowChev }};"><path d="M6 10l6 6 6-6" /></svg>
+                  </div>
+                  <sc-if value="{{ b.rowOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 16px 54px;">
+                      <sc-if value="{{ b.hasPos }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; font-weight: 700;">Position</span><div role="radiogroup" aria-label="Position" style="display: inline-flex; padding: 3px; border-radius: 999px; background: #F3F2EF; gap: 2px;"><sc-for list="{{ b.posOpts }}" as="po" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ po.on }}" onClick="{{ po.onClick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: {{ po.bg }}; color: {{ po.fg }}; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">{{ po.label }}</button></sc-for></div></div></sc-if>
+                      <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #6B6C69;"><span style="font-family: 'JetBrains Mono', monospace;">{{ b.hook }}</span><span aria-hidden="true">·</span>
+                        <sc-if value="{{ b.shared }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ b.onShared }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 12px; font-weight: 700; color: #C2410C; cursor: pointer;">{{ b.scopeText }}<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ b.chev }};"><path d="M6 10l6 6 6-6" /></svg></button></sc-if>
+                        <sc-if value="{{ b.notShared }}" hint-placeholder-val="{{ true }}"><span>{{ b.scopeText }}</span></sc-if>
+                      </span>
+                      <sc-if value="{{ b.sharedOpen }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 6px;"><sc-for list="{{ b.sharedList }}" as="p"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: #F3F2EF; font-size: 12px; font-weight: 600; color: #4F504D;">{{ p.t }}</span></sc-for></div></sc-if>
+                      <sc-if value="{{ b.isSkipped }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #4F504D;"><strong style="color: #111111;">Not running here: {{ b.reason }}.</strong> {{ b.reasonDetail }}</span></sc-if>
+                      <sc-if value="{{ b.isCond }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8A6100;"><strong>Runs only for:</strong> {{ b.cond }}</span></sc-if>
+                      <sc-if value="{{ b.editable }}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; border: 1px solid {{ b.edBorder }}; border-radius: 10px; overflow: hidden; background: #FFFFFF;">
+                          <div aria-hidden="true" style="flex-shrink: 0; min-width: 40px; padding: 10px 0; background: #F9F8F6; border-right: 1px solid #E7E5E1; box-sizing: border-box; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 22px;"><sc-for list="{{ b.lnums }}" as="ln"><div style="padding: 0 10px 0 6px; color: {{ ln.c }}; font-weight: {{ ln.w }};">{{ ln.n }}</div></sc-for></div>
+                          <textarea aria-label="{{ b.name }}" value="{{ b.value }}" onChange="{{ b.onChange }}" onClick="{{ b.stop }}" autoFocus="{{ b.autoFocus }}" spellCheck="false" wrap="off" placeholder="{{ b.placeholder }}" style="flex: 1; min-width: 0; height: {{ b.taHeight }}; padding: 10px 14px; border: 0; outline: none; resize: none; overflow-x: auto; overflow-y: hidden; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 22px; color: #111111; background: transparent; box-sizing: border-box; white-space: pre;"></textarea>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ b.hasError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12px; font-weight: 600; color: #B32D2E;">{{ b.errorText }}</span></sc-if>
+                      <sc-if value="{{ b.readView }}" hint-placeholder-val="{{ true }}">
+                        <div style="padding: 10px 0; border: 1px solid #E7E5E1; border-radius: 10px; background: #FFFFFF; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 20px;"><sc-for list="{{ b.lines }}" as="ln" hint-placeholder-count="3"><div style="display: flex; white-space: pre; min-height: 20px;"><span aria-hidden="true" style="flex-shrink: 0; width: 36px; padding-right: 10px; text-align: right; color: #8F8E8A; box-sizing: border-box;">{{ ln.n }}</span><span><sc-for list="{{ ln.segs }}" as="sg"><span style="color: {{ sg.c }}; font-style: {{ sg.i }};">{{ sg.t }}</span></sc-for></span></div></sc-for></div>
+                      </sc-if>
+                      <div style="display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #6B6C69;">{{ b.note }}</span><sc-if value="{{ b.hasAct3 }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ b.onAct3 }}" style="margin-left: auto; height: 30px; padding: 0 12px; border: 1px solid #D9D8D4; border-radius: 999px; background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 600; color: #111111; cursor: pointer;">{{ b.act3 }}</button></sc-if></div>
+                    </div>
+                  </sc-if>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px 12px 18px; border-radius: var(--sd-radius-pill); background: var(--sd-white); border: 1px solid var(--sd-gray-200); box-shadow: var(--sd-shadow-md);">
+              <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: {{ bar.fg }};"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ bar.dot }};"></span>{{ bar.text }}</span>
+              <sc-if value="{{ bar.canDiscard }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ discard }}" style="padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--sd-ink-900); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;">Discard</button>
+              </sc-if>
+              <span style="margin-left: auto; font-size: 12px; color: var(--sd-gray-600);">⌘S to save</span>
+              <button type="button" style="height: 40px; padding: 0 18px; border: 1px solid var(--sd-gray-300); border-radius: var(--sd-radius-pill); background: var(--sd-white); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Test as me</button>
+              <button type="button" onClick="{{ save }}" aria-disabled="{{ bar.disabled }}" style="display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 5px 0 18px; border: 0; border-radius: var(--sd-radius-pill); background: {{ bar.btnBg }}; color: {{ bar.btnFg }}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: {{ bar.cursor }};">Save page code<span style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: {{ bar.dotBg }};"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span></button>
+            </div>
+          </section>
+
+          <div style="width: 380px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+          <aside aria-label="Choose content" style="flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--sd-gray-200); border-radius: var(--sd-radius-card); background: var(--sd-white); overflow: hidden; box-shadow: var(--sd-shadow-sm);">
+            
+              <div aria-label="On this page" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--sd-gray-200); background: var(--sd-gray-50); flex-shrink: 0;">
+                <span style="font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;">On {{ sel.title }}</span>
+                <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;">
+                  <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4">
+                    <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 8px; border-radius: 12px; background: var(--sd-white); border: 1px solid var(--sd-gray-200);"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 18px; line-height: 24px; font-weight: 800;"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ st.dot }}; flex-shrink: 0;"></span>{{ st.n }}</span><span style="font-size: 11px; font-weight: 600; color: var(--sd-gray-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ st.short }}</span></div>
+                  </sc-for>
+                </div>
+              </div>
+              <div role="tablist" aria-label="Content type" style="display: flex; flex-wrap: nowrap; gap: 4px; padding: 14px 18px 0; flex-shrink: 0;">
+                <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+                  <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.onClick }}" style="flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 9px; border: 1px solid {{ t.pBorder }}; white-space: nowrap; border-radius: var(--sd-radius-pill); background: {{ t.pBg }}; color: {{ t.pFg }}; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">{{ t.label }}<span style="font-size: 12px; font-weight: 600; opacity: .8;">{{ t.count }}</span></button>
+                </sc-for>
+              </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 10px; flex-shrink: 0;">
+              <div style="position: relative; display: flex;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6C69" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 14px; top: 12px;"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20 20" /></svg>
+                <input type="text" value="{{ query }}" onChange="{{ onQuery }}" placeholder="{{ searchPh }}" aria-label="Search content" style="flex: 1; min-width: 0; height: 40px; padding: 0 14px 0 38px; border: 1px solid var(--sd-gray-400); border-radius: var(--sd-radius-pill); font-family: inherit; font-size: 14px; background: var(--sd-white); box-sizing: border-box;" />
+              </div>
+              <button type="button" role="switch" aria-checked="{{ onlyCode }}" onClick="{{ toggleOnly }}" style="display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--sd-gray-700); cursor: pointer;">
+                <span style="display: inline-flex; align-items: center; justify-content: {{ sw.justify }}; width: 34px; height: 18px; padding: 2px; border-radius: var(--sd-radius-pill); background: {{ sw.track }}; border: 1px solid {{ sw.border }}; box-sizing: border-box;"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{ sw.knob }};"></span></span>
+                Only with code
+                <span style="margin-left: auto; font-weight: 500; color: var(--sd-gray-600);">{{ withCodeLabel }}</span>
+              </button>
+              <span style="font-size: 12px; line-height: 18px; color: var(--sd-gray-600);">Counts page code and targeted snippets. Global and site-wide code runs everywhere, so it isn't counted.</span>
+            </div>
+
+            <div role="listbox" aria-label="{{ tabLabel }}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 12px;">
+              <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; padding-top: 14px;">
+                  <span style="padding: 4px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-gray-600);">{{ g.name }}</span>
+                  <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+                    <div style="padding: 3px 0; border-bottom: 1px solid var(--sd-gray-100);">
+                    <button type="button" role="option" aria-selected="{{ it.selected }}" onClick="{{ it.onClick }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 7px 12px 7px {{ it.indent }}; border: 1px solid {{ it.border }}; border-radius: var(--sd-radius-input); background: {{ it.bg }}; font-family: inherit; text-align: start; cursor: pointer; box-sizing: border-box;">
+                      <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1;">
+                        <span style="font-size: 14px; font-weight: {{ it.weight }}; color: var(--sd-ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.title }}</span>
+                        <span style="font-family: var(--sd-font-mono); font-size: 11px; color: var(--sd-gray-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ it.path }}</span>
+                      </span>
+                      <sc-if value="{{ it.draft }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--sd-radius-pill); background: var(--sd-warning-bg); border: 1px solid var(--sd-warning); color: var(--sd-warning-text); font-size: 10px; font-weight: 700; flex-shrink: 0;">Draft</span></sc-if>
+                      <sc-if value="{{ it.hasCode }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--sd-gray-700);"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--sd-gradient-dot);"></span>{{ it.codeLabel }}</span></sc-if>
+                    </button>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 24px 12px;">
+                  <span style="font-size: 14px; font-weight: 700;">Nothing matches</span>
+                  <span style="font-size: 13px; line-height: 20px; color: var(--sd-gray-700);">Try another word, or turn off "Only with code".</span>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 18px; border-top: 1px solid var(--sd-gray-200); background: var(--sd-gray-50); flex-shrink: 0; font-size: 12px; color: var(--sd-gray-600);">
+              <span><span style="font-family: var(--sd-font-mono); color: var(--sd-gray-700);">↑ ↓</span> move</span>
+              <span><span style="font-family: var(--sd-font-mono); color: var(--sd-gray-700);">↵</span> open</span>
+              <span><span style="font-family: var(--sd-font-mono); color: var(--sd-gray-700);">/</span> search</span>
+            </div>
+          </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const S = '\x3cscript', SE = '\x3c/script>';
+const ITEMS = {
+  pages: [
+    { id: 'home', title: 'Home', path: '/', group: 'Top level' },
+    { id: 'shop', title: 'Shop', path: '/shop/', group: 'Top level' },
+    { id: 'about', title: 'About us', path: '/about/', group: 'Top level' },
+    { id: 'story', title: 'Our story', path: '/about/our-story/', group: 'Top level', parent: 'About us' },
+    { id: 'team', title: 'Team', path: '/about/team/', group: 'Top level', parent: 'About us' },
+    { id: 'pricing', title: 'Pricing', path: '/pricing/', group: 'Top level' },
+    { id: 'contact', title: 'Contact', path: '/contact/', group: 'Top level' },
+    { id: 'brewing', title: 'Brewing guides', path: '/brewing-guides/', group: 'Top level' },
+    { id: 'wholesale', title: 'Wholesale', path: '/wholesale/', group: 'Top level' },
+    { id: 'careers', title: 'Careers', path: '/careers/', group: 'Top level', draft: true },
+    { id: 'cart', title: 'Cart', path: '/cart/', group: 'WooCommerce' },
+    { id: 'checkout', title: 'Checkout', path: '/checkout/', group: 'WooCommerce' },
+    { id: 'thanks', title: 'Order received', path: '/checkout/order-received/', group: 'WooCommerce' }
+  ],
+  posts: [
+    { id: 'harvest', title: 'The autumn harvest has arrived', path: '/news/autumn-harvest/', group: 'News' },
+    { id: 'roastery', title: 'Our new roastery opens in May', path: '/news/new-roastery/', group: 'News' },
+    { id: 'coldbrew', title: 'Cold brew at home, step by step', path: '/brewing/cold-brew/', group: 'Brewing' },
+    { id: 'v60', title: 'A beginner\u2019s guide to the V60', path: '/brewing/v60-guide/', group: 'Brewing' },
+    { id: 'grind', title: 'Why grind size matters', path: '/brewing/grind-size/', group: 'Brewing', draft: true }
+  ],
+  products: [
+    { id: 'yirg', title: 'Ethiopia Yirgacheffe', path: '/product/ethiopia-yirgacheffe/', group: 'Coffee beans' },
+    { id: 'huila', title: 'Colombia Huila', path: '/product/colombia-huila/', group: 'Coffee beans' },
+    { id: 'espresso', title: 'House espresso blend', path: '/product/house-espresso/', group: 'Coffee beans' },
+    { id: 'sub', title: 'Monthly subscription', path: '/product/monthly-subscription/', group: 'Subscriptions' },
+    { id: 'kettle', title: 'Pour-over kettle', path: '/product/pour-over-kettle/', group: 'Equipment' },
+    { id: 'grinder', title: 'Hand grinder', path: '/product/hand-grinder/', group: 'Equipment' }
+  ],
+  categories: [
+    { id: 'cat-news', title: 'News', path: '/category/news/', group: 'Post categories' },
+    { id: 'cat-brewing', title: 'Brewing', path: '/category/brewing/', group: 'Post categories' },
+    { id: 'pc-beans', title: 'Coffee beans', path: '/product-category/coffee-beans/', group: 'Product categories' },
+    { id: 'pc-equip', title: 'Equipment', path: '/product-category/equipment/', group: 'Product categories' },
+    { id: 'tag-decaf', title: 'Decaf', path: '/tag/decaf/', group: 'Tags' }
+  ]
+};
+const KIND = { pages: 'Page', posts: 'Post', products: 'Product', categories: 'Archive' };
+const TAB_LABEL = { pages: 'Pages', posts: 'Posts', products: 'Products', categories: 'Categories' };
+
+const CODE = {
+  pricing: {
+    content: ['<div class="plan-banner">', '  Free shipping on every subscription', '</div>'].join('\n'),
+    header: [
+      '<!-- Product schema for the subscription plans -->',
+      S + ' type="application/ld+json">',
+      '{',
+      '  "@context": "https://schema.org",',
+      '  "@type": "Product",',
+      '  "name": "Lumen Coffee Subscription",',
+      '  "offers": {',
+      '    "@type": "Offer",',
+      '    "price": "18.00",',
+      '    "priceCurrency": "USD"',
+      '  }',
+      '}',
+      SE
+    ].join('\n'),
+    footer: [
+      S + '>',
+      '  // Track which plan people pick',
+      "  document.querySelectorAll('.plan-cta').forEach(function (btn) {",
+      "    btn.addEventListener('click', function () {",
+      "      gtag('event', 'select_plan', { plan: btn.dataset.plan });",
+      '    });',
+      '  });',
+      SE
+    ].join('\n'),
+    body: '<div class="plan-banner">Free shipping on every subscription</div>'
+  },
+  about: {
+    header: '<link rel="preload" as="image" href="/wp-content/uploads/team-hero.webp">'
+  },
+  contact: {
+    footer: [
+      S + ' src="https://maps.googleapis.com/maps/api/js?key=MAPS_KEY&callback=initMap" async>' + SE,
+      S + '>',
+      '  function initMap() {',
+      "    new google.maps.Map(document.getElementById('roastery-map'), {",
+      '      center: { lat: 40.7128, lng: -74.006 },',
+      '      zoom: 15',
+      '    });',
+      '  }',
+      SE
+    ].join('\n')
+  },
+  wholesale: { header: '<meta name="robots" content="noindex, follow">' },
+  thanks: {
+    footer: [S + '>', '  // Purchase conversion for Meta', "  fbq('track', 'Purchase', { currency: 'USD', value: 42.00 });", SE].join('\n')
+  },
+  coldbrew: {
+    footer: [
+      S + '>',
+      '  // Recipe timer on the cold brew guide',
+      "  const timer = document.querySelector('#brew-timer');",
+      '  let seconds = 0;',
+      '  setInterval(function () {',
+      '    seconds = seconds + 1;',
+      "    timer.textContent = seconds + 's';",
+      '  }, 1000);',
+      SE
+    ].join('\n')
+  },
+  yirg: {
+    body: ['<div class="origin-banner">', '  <strong>Single origin.</strong> Washed, grown at 1,900 m in Gedeo.', '</div>'].join('\n')
+  },
+  'pc-beans': {
+    header: ['<style>', '  .product-category-coffee-beans .price {', '    color: #111;', '    font-weight: 700;', '  }', '</style>'].join('\n')
+  }
+};
+
+const SLOTS = [
+  { key: 'header', label: 'Head', hook: 'wp_head', type: 'HTML', where: 'Runs inside <head> on' },
+  { key: 'body', label: 'Body open', hook: 'wp_body_open', type: 'HTML', where: 'Runs right after <body> on' },
+  { key: 'content', label: 'Content', hook: 'the_content', type: 'HTML', where: 'Runs before or after the page content on' },
+  { key: 'footer', label: 'Footer', hook: 'wp_footer', type: 'HTML', where: 'Runs in the footer on' }
+];
+const TYPE_COL = { HTML: ['#BE2D48', '#FDECEF'], CSS: ['#1B63B0', '#E8F2FC'], JavaScript: ['#8A6A00', '#FFF6D6'] };
+const COL = { comment: '#6B6C69', string: '#C2410C', tag: '#BE2D48', num: '#5B4BC4', kw: '#5B4BC4', text: '#111111' };
+const RE = /(<!--.*?-->|\/\/.*$)|("[^"]*"|'[^']*')|(<\/?[a-zA-Z][\w-]*|\/?>)|\b(\d+(?:\.\d+)?)\b|\b(function|const|let|var|return|true|false|null|new)\b/g;
+
+function highlight(line) {
+  const segs = []; let last = 0; let m;
+  RE.lastIndex = 0;
+  while ((m = RE.exec(line))) {
+    if (m.index > last) segs.push({ t: line.slice(last, m.index), c: COL.text, i: 'normal' });
+    const c = m[1] ? COL.comment : m[2] ? COL.string : m[3] ? COL.tag : m[4] ? COL.num : COL.kw;
+    segs.push({ t: m[0], c, i: m[1] ? 'italic' : 'normal' });
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) segs.push({ t: line.slice(last), c: COL.text, i: 'normal' });
+  if (!segs.length) segs.push({ t: ' ', c: COL.text, i: 'normal' });
+  return segs;
+}
+
+const SECTIONS = [
+  { key: 'head', label: 'Head', tag: '<head> … </head>' },
+  { key: 'body', label: 'Body open', tag: 'right after <body>' },
+  { key: 'content', label: 'Content', tag: 'around the page content' },
+  { key: 'footer', label: 'Footer', tag: 'before </body>' }
+];
+const PAGE_POS = {
+  header: { sec: 'head', ord: 50, hook: 'wp_head · 50' },
+  body: { sec: 'body', ord: 20, hook: 'wp_body_open · 20' },
+  content: { sec: 'content', ord: 15, hook: 'the_content · before · 10' },
+  footer: { sec: 'footer', ord: 10, hook: 'wp_footer · 10' }
+};
+const slotPos = (k, cpos) => k !== 'content' ? PAGE_POS[k] : cpos === 'before' ? { sec: 'content', ord: 15, hook: 'the_content · before · 10' } : { sec: 'content', ord: 40, hook: 'the_content · after · 10' };
+const GLOBALS = [
+  { id: 'gh', name: 'Global header', sec: 'head', ord: 1, type: 'HTML', hook: 'wp_head · 1', code: [
+    '<!-- Google tag (gtag.js) -->',
+    S + ' async src="https://www.googletagmanager.com/gtag/js?id=G-LUMEN42">' + SE,
+    S + '>',
+    '  window.dataLayer = window.dataLayer || [];',
+    '  function gtag() { dataLayer.push(arguments); }',
+    "  gtag('js', new Date());",
+    "  gtag('config', 'G-LUMEN42');",
+    SE,
+    '<link rel="preconnect" href="https://fonts.gstatic.com">'
+  ].join('\n') },
+  { id: 'gb', name: 'Global body opening', sec: 'body', ord: 1, type: 'HTML', hook: 'wp_body_open · 1', code:
+    '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-LUMEN7" height="0" width="0"></iframe></noscript>' },
+  { id: 'gf', name: 'Global footer', sec: 'footer', ord: 10000, type: 'HTML', hook: 'wp_footer · last', code: [
+    S + ' src="/wp-content/uploads/scriptdock/site.js" defer>' + SE,
+    '<!-- Lumen footer badge -->',
+    '<div class="lumen-badge">Roasted in Brooklyn</div>'
+  ].join('\n') }
+];
+const SNIPPETS = [
+  { id: 'cookie', name: 'Cookie consent', sec: 'head', ord: 5, type: 'JavaScript', hook: 'wp_head · 5', scope: 'all', code: [
+    S + ' src="https://cdn.cookielaw.org/consent.js" data-domain="lumen.coffee">' + SE
+  ].join('\n') },
+  { id: 'hotjar', name: 'Hotjar heatmaps', sec: 'head', ord: 10, type: 'JavaScript', hook: 'wp_head · 10', scope: ['pricing', 'home', 'shop', 'about', 'contact'], more: 6, cond: 'Logged-out visitors', code: [
+    S + '>',
+    '  (function (h, o, t, j, a, r) {',
+    '    h.hj = h.hj || function () { (h.hj.q = h.hj.q || []).push(arguments); };',
+    '    h._hjSettings = { hjid: 3829104, hjsv: 6 };',
+    "    a = o.getElementsByTagName('head')[0];",
+    "    r = o.createElement('script'); r.async = 1;",
+    '    r.src = t + h._hjSettings.hjid + j + h._hjSettings.hjsv;',
+    '    a.appendChild(r);',
+    "  })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=');",
+    SE
+  ].join('\n') },
+  { id: 'plancss', name: 'Plan comparison styles', sec: 'head', ord: 20, type: 'CSS', hook: 'wp_head · 20', scope: ['pricing', 'sub', 'shop'], code: [
+    '<style>',
+    '  .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }',
+    '  .plan-card.is-popular { border: 2px solid #FF6400; }',
+    '</style>'
+  ].join('\n') },
+  { id: 'faq', name: 'Pricing FAQ schema', sec: 'head', ord: 30, type: 'HTML', hook: 'wp_head · 30', scope: ['pricing'], code: [
+    S + ' type="application/ld+json">',
+    '{',
+    '  "@context": "https://schema.org",',
+    '  "@type": "FAQPage",',
+    '  "mainEntity": [{',
+    '    "@type": "Question",',
+    '    "name": "Can I pause my subscription?",',
+    '    "acceptedAnswer": { "@type": "Answer", "text": "Yes, any time." }',
+    '  }]',
+    '}',
+    SE
+  ].join('\n') },
+  { id: 'appbanner', name: 'Mobile app banner', sec: 'body', ord: 10, type: 'HTML', hook: 'wp_body_open · 10', scope: 'all', cond: 'Mobile devices', code:
+    '<meta name="apple-itunes-app" content="app-id=1588203941">' },
+  { id: 'promo', name: 'Autumn sale promo bar', sec: 'content', ord: 10, type: 'HTML', hook: 'Before content', scope: 'all', skip: ['the schedule has ended', 'It ran Sep 1 – Sep 30, 2026.'], code: [
+    '<div class="promo-bar">',
+    '  20% off every bag with code <strong>AUTUMN20</strong>',
+    '</div>'
+  ].join('\n') },
+  { id: 'trust', name: 'Trust badges', sec: 'content', ord: 30, type: 'HTML', hook: 'After content', scope: ['pricing', 'checkout', 'sub', 'cart'], code: [
+    '<ul class="trust-badges">',
+    '  <li>Free shipping over $40</li>',
+    '  <li>Roasted within 48 hours</li>',
+    '  <li>Pause or cancel any time</li>',
+    '</ul>'
+  ].join('\n') },
+  { id: 'chat', name: 'Live chat widget', sec: 'footer', ord: 20, type: 'JavaScript', hook: 'wp_footer · 20', scope: 'all', skip: ['the snippet is turned off', 'Maya Chen turned it off on Sep 12.'], code:
+    S + ' src="https://widget.crisp.chat/l.js" async>' + SE },
+  { id: 'exit', name: 'Exit-intent popup', sec: 'footer', ord: 30, type: 'JavaScript', hook: 'wp_footer · 30', scope: 'all', exclude: ['pricing', 'cart', 'checkout'], excludeWhy: ['a URL rule excludes this page', 'The rule skips /pricing/, /cart/ and /checkout/.'], code: [
+    S + '>',
+    "  document.addEventListener('mouseout', function (e) {",
+    "    if (!e.relatedTarget) document.body.classList.add('show-exit-offer');",
+    '  });',
+    SE
+  ].join('\n') },
+  { id: 'pixel', name: 'Meta Pixel', sec: 'footer', ord: 40, type: 'JavaScript', hook: 'wp_footer · 40', scope: 'all', code: [
+    S + '>',
+    "  fbq('init', '804211937');",
+    "  fbq('track', 'PageView');",
+    SE
+  ].join('\n') }
+];
+const SLOT_NAME = { header: 'Head', body: 'Body open', content: 'Content', footer: 'Footer' };
+const SLOT_KEYS = ['header', 'body', 'content', 'footer'];
+const ST = {
+  runs: ['Runs', '#007017', '#EDFAEF', '#00A32A'],
+  cond: ['Conditional', '#8A6100', '#FCF9E8', '#DBA617'],
+  skip: ['Skipped', '#4F504D', '#F3F2EF', '#8F8E8A']
+};
+const COLLAPSE = 6;
+
+function lint(text) {
+  const lines = text.split('\n');
+  for (const tag of ['script', 'style']) {
+    let depth = 0, openLine = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const o = (lines[i].match(new RegExp('<' + tag + '\\b', 'g')) || []).length;
+      const c = (lines[i].match(new RegExp('</' + tag + '>', 'g')) || []).length;
+      if (o) openLine = i + 1;
+      depth += o - c;
+      if (depth < 0) return { line: i + 1, msg: 'Line ' + (i + 1) + ': </' + tag + '> has no opening tag' };
+    }
+    if (depth > 0) return { line: openLine, msg: 'Line ' + openLine + ': <' + tag + '> is opened but never closed' };
+  }
+  return null;
+}
+
+class Component extends DCLogic {
+  state = { view: 'compact', openKey: null, tab: 'pages', selId: 'pricing', query: '', onlyCode: false,
+    active: 'head', expanded: {}, edits: {}, saved: {}, added: {}, showSkipped: true, sharedOpen: {}, toast: '', cpos: { pricing: 'before' } };
+  secEls = {};
+  setScroller = el => { this.scroller = el; };
+  onScroll = () => {
+    const sc = this.scroller; if (!sc) return;
+    let a = SECTIONS[0].key;
+    SECTIONS.forEach(s => { const el = this.secEls[s.key]; if (el && el.offsetTop - 60 <= sc.scrollTop) a = s.key; });
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) a = SECTIONS[SECTIONS.length - 1].key;
+    if (a !== this.state.active) this.setState({ active: a });
+  };
+  jump(k) {
+    const el = this.secEls[k];
+    if (this.scroller && el) this.scroller.scrollTo({ top: el.offsetTop - 2, behavior: 'smooth' });
+    this.setState({ active: k });
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+
+  rows3(blocks, secKey, tipKey) {
+    return blocks.map((b, i) => {
+      const last = i === blocks.length - 1, base = { ...b, divider: i ? '1px solid #F3F2EF' : '0', radius: last ? '0 0 16px 16px' : '0', rowBg: 'transparent' };
+      if (b.isAdd) return { ...base, isBlock: false, isMarker: false, emptyText: (b.addTitle || '').replace(' yet', '') };
+      if (!b.isBlock) return { ...base, isAdd: false };
+      const id = secKey + '-' + i, open = b.open !== undefined ? !!b.open : !!b.showBody, mine = b.srcShort === 'This page';
+      return { ...base, isAdd: false, isMarker: false, rowOpen: open, rowChev: open ? 'rotate(180deg)' : 'none', rowBg: open ? '#F9F8F6' : 'transparent',
+        nameFg: b.isSkipped ? '#8F8E8A' : '#111111', srcFg3: mine ? '#C2410C' : '#6B6C69', srcFw3: mine ? 700 : 500,
+        stFg3: b.isSkipped ? '#6B6C69' : b.isCond ? '#8A6100' : '#4F504D',
+        hasAct3: b.hasAct !== undefined ? b.hasAct : !!b.hasLink, act3: b.actLabel || b.editLabel || '',
+        onAct3: e => { if (e && e.stopPropagation) e.stopPropagation(); if (b.onAct) b.onAct(); else if (b.editHref) location.hash = b.editHref; },
+        stop: e => { if (e && e.stopPropagation) e.stopPropagation(); },
+        tip: this.state[tipKey] === id,
+        onEnter: e => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth + 1) this.setState({ [tipKey]: id }); },
+        onLeave: () => { if (this.state[tipKey] !== null && this.state[tipKey] !== undefined) this.setState({ [tipKey]: null }); } };
+    });
+  }
+
+  pick(tab, id) {
+    this.setState({ tab, selId: id, active: 'head', sharedOpen: {}, expanded: {}, openKey: null });
+    if (this.scroller) this.scroller.scrollTop = 0;
+  }
+  toggleMap(k, id) { this.setState(s => ({ [k]: { ...s[k], [id]: !s[k][id] } })); }
+  setEdit(key, val) { this.setState(s => ({ edits: { ...s.edits, [key]: val }, toast: '' })); }
+
+  pageCodeCount(id) {
+    const own = Object.keys(CODE[id] || {}).length;
+    const snips = SNIPPETS.filter(s => Array.isArray(s.scope) && s.scope.includes(id)).length;
+    return { own, snips, total: own + snips };
+  }
+
+  buildBlocks(sel, all) {
+    const { edits, saved, added } = this.state;
+    const out = [];
+    GLOBALS.forEach(g => out.push({ kind: 'global', ...g }));
+    SNIPPETS.forEach(s => {
+      if (!(s.scope === 'all' || s.scope.includes(sel.id))) return;
+      let skip = s.skip;
+      if (s.exclude && s.exclude.includes(sel.id)) skip = s.excludeWhy;
+      out.push({ kind: 'snippet', ...s, skipNow: skip });
+    });
+    SLOT_KEYS.forEach(k => {
+      const key = sel.id + ':' + k, p = slotPos(k, this.state.cpos[sel.id] || 'after');
+      const orig = (CODE[sel.id] || {})[k];
+      if (orig !== undefined || added[key] || saved[key] !== undefined) {
+        out.push({ kind: 'page', id: key, slotKey: k, name: SLOT_NAME[k] + ' code', sec: p.sec, ord: p.ord, hook: p.hook, type: 'HTML', code: orig || '' });
+      } else {
+        out.push({ kind: 'add', id: key, slotKey: k, sec: p.sec, ord: p.ord, hook: p.hook });
+      }
+    });
+    out.push({ kind: 'marker', sec: 'content', ord: 20 });
+    return out;
+  }
+
+  renderVals() {
+    const { tab, selId, query, onlyCode, active, expanded, edits, saved, showSkipped, sharedOpen, toast } = this.state;
+    const isV3 = true, isV2 = true, variant = 'B'; const { view, openKey } = this.state; const compact = view === 'compact';
+    const all = Object.keys(ITEMS).flatMap(k => ITEMS[k].map(it => ({ ...it, tab: k })));
+    const byId = Object.fromEntries(all.map(i => [i.id, i]));
+    const sel = all.find(i => i.id === selId) || all[0];
+    const selCode = CODE[sel.id] || {};
+    const hasCode = id => isV2 ? this.pageCodeCount(id).total > 0 : !!CODE[id];
+
+    const q = query.trim().toLowerCase();
+    const list = ITEMS[tab].filter(it =>
+      (!q || it.title.toLowerCase().includes(q) || it.path.includes(q)) && (!onlyCode || hasCode(it.id)));
+    const groups = [];
+    list.forEach(it => {
+      let g = groups.find(x => x.name === it.group);
+      if (!g) { g = { name: it.group, items: [] }; groups.push(g); }
+      const n = Object.keys(CODE[it.id] || {}).length;
+      const c = this.pageCodeCount(it.id);
+      const s = it.id === selId;
+      const label = isV2
+        ? [c.own ? c.own + ' page' : '', c.snips ? c.snips + ' snippet' + (c.snips > 1 ? 's' : '') : ''].filter(Boolean).join(' · ')
+        : (n === 1 ? '1 slot' : n + ' slots');
+      g.items.push({
+        title: it.title, path: it.path, draft: !!it.draft, hasCode: isV2 ? c.total > 0 : n > 0,
+        codeLabel: label, selected: s,
+        bg: s ? '#FFF4EC' : 'transparent', border: s ? '#FF6400' : 'transparent',
+        weight: s ? 700 : 600, indent: it.parent ? '30px' : '12px',
+        onClick: () => this.pick(tab, it.id)
+      });
+    });
+
+    const tabs = Object.keys(ITEMS).map(k => ({
+      label: TAB_LABEL[k], count: ITEMS[k].length, selected: k === tab,
+      weight: k === tab ? 700 : 500, fg: k === tab ? '#111111' : '#4F504D',
+      bar: k === tab ? '#111111' : 'transparent',
+      pBg: k === tab ? '#111111' : '#FFFFFF', pFg: k === tab ? '#FFFFFF' : '#111111', pBorder: k === tab ? '#111111' : '#D9D8D4',
+      onClick: () => this.setState({ tab: k })
+    }));
+
+    const withCode = ITEMS[tab].filter(it => hasCode(it.id)).length;
+
+    // v2
+    const raws = this.buildBlocks(sel, all).sort((a, b) =>
+      SECTIONS.findIndex(s => s.key === a.sec) - SECTIONS.findIndex(s => s.key === b.sec) || a.ord - b.ord);
+    let num = 0; const sum = { runs: 0, cond: 0, skip: 0, edit: 0 };
+    const dirtyKeys = []; let errors = 0;
+    const mapped = raws.map(r => {
+      if (r.kind === 'marker') return { sec: r.sec, isMarker: true, isAdd: false, isBlock: false };
+      if (r.kind === 'add') return { sec: r.sec, isAdd: true, addNew: isV3, addOld: !isV3, isMarker: false, isBlock: false, hook: r.hook,
+        addTitle: 'No ' + SLOT_NAME[r.slotKey].toLowerCase() + ' code for this page yet',
+        addDesc: 'Code added here runs only on ' + sel.title + ', ' + ({ head: 'inside <head>', body: 'right after <body>', content: 'before or after the page content', footer: 'before </body>' }[r.sec] || '') + '.',
+        addLabel: 'Add ' + SLOT_NAME[r.slotKey].toLowerCase() + ' code for this page',
+        onAdd: () => this.setState(s => ({ added: { ...s.added, [r.id]: true }, openKey: r.id, justAdded: r.id })) };
+      const key = r.kind === 'snippet' ? 's:' + r.id : r.kind === 'global' ? 'g:' + r.id : r.id;
+      const isSkipped = r.kind === 'snippet' && !!r.skipNow;
+      const isCond = !isSkipped && !!r.cond;
+      const others = Array.isArray(r.scope) ? r.scope.filter(x => x !== sel.id) : [];
+      const moreN = others.length + (r.more || 0);
+      const singlePage = r.kind === 'page' || (r.kind === 'snippet' && Array.isArray(r.scope) && moreN === 0);
+      const editable = singlePage && !isSkipped;
+      const base = saved[key] !== undefined ? saved[key] : r.code;
+      const value = edits[key] !== undefined ? edits[key] : base;
+      const dirty = editable && value !== base;
+      const err = editable ? lint(value) : null;
+      if (dirty) dirtyKeys.push(key);
+      if (err) errors++;
+      num++;
+      if (isSkipped) sum.skip++; else if (isCond) sum.cond++, sum.runs++; else sum.runs++;
+      if (editable) sum.edit++;
+      const st = isSkipped ? ST.skip : isCond ? ST.cond : ST.runs;
+      const src = r.kind === 'global' ? ['Global', '#111111', '#FFFFFF'] : r.kind === 'snippet' ? ['Snippet', '#F3F2EF', '#4F504D'] : ['This page', '#FFF4EC', '#C2410C'];
+      const tc = TYPE_COL[r.type];
+      const shared = r.kind === 'snippet' && moreN > 0;
+      const scopeText = r.kind === 'global' ? 'Global · every page'
+        : r.kind === 'page' ? 'Only this page'
+        : r.scope === 'all' ? 'Site-wide · every page'
+        : moreN === 0 ? 'Only this page' : 'Used on ' + moreN + ' more page' + (moreN > 1 ? 's' : '');
+      const sharedList = others.map(id => ({ t: byId[id] ? byId[id].title : id }));
+      if (r.more) sharedList.push({ t: '+' + r.more + ' more' });
+      const codeLines = value.split('\n');
+      const cOpen = !compact || openKey === key || dirty || !!err;
+      const autoFocus = this.state.justAdded === key;
+      const isOpen = !!expanded[key];
+      const limit = compact ? Infinity : isSkipped ? (isOpen ? Infinity : 0) : (isOpen ? Infinity : COLLAPSE);
+      const shown = codeLines.slice(0, limit);
+      const hasToggle = !compact && !editable && (isSkipped || codeLines.length > COLLAPSE);
+      const toggleLabel = isSkipped ? (isOpen ? 'Hide code' : 'Show code')
+        : (isOpen ? 'Show less' : 'Show all ' + codeLines.length + ' lines');
+      const rows = Math.max(codeLines.length, 3);
+      let note, editLabel = '', editHref = '#', hasLink = true, locked = !editable;
+      if (r.kind === 'global') { note = 'Global code. Edit it in Header & Footer.'; editLabel = 'Edit ' + r.name.toLowerCase(); editHref = '#header-footer-' + r.id; }
+      else if (r.kind === 'page') { note = 'Saves with this page.'; hasLink = false; }
+      else if (editable) { note = 'Only used on this page, so you can edit it here. Saving updates the snippet.'; editLabel = 'Snippet settings'; editHref = '#snippet-' + r.id; }
+      else if (isSkipped) { note = 'Read-only here.'; editLabel = 'Edit snippet'; editHref = '#snippet-' + r.id; }
+      else if (r.scope === 'all') { note = 'Runs site-wide, so edit it in the snippet.'; editLabel = 'Edit snippet'; editHref = '#snippet-' + r.id; }
+      else { note = 'Shared with ' + moreN + ' more pages, so edit it in the snippet.'; editLabel = 'Edit snippet'; editHref = '#snippet-' + r.id; }
+      return {
+        sec: r.sec, isBlock: true, isMarker: false, isAdd: false, num,
+        hasPos: r.kind === 'page' && r.slotKey === 'content', posOpts: [['before', 'Before content'], ['after', 'After content']].map(([pk, pl]) => { const on = (this.state.cpos[sel.id] || 'after') === pk; return { label: pl, on, bg: on ? '#111111' : 'transparent', fg: on ? '#FFFFFF' : '#111111', onClick: ev => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.setState(s => ({ cpos: { ...s.cpos, [sel.id]: pk }, openKey: key })); } }; }),
+        srcLabel: src[0], srcBg: src[1], srcFg: src[2], name: r.name, nameFg: isSkipped ? '#4F504D' : '#111111',
+        type: r.type, typeFg: tc[0], typeBg: tc[1], hook: r.hook,
+        stLabel: st[0], stFg: st[1], stBg: st[2], stDot: st[3],
+        isSkipped, reason: isSkipped ? r.skipNow[0] : '', reasonDetail: isSkipped ? r.skipNow[1] : '',
+        isCond, cond: r.cond || '',
+        shared, notShared: !shared, scopeText, sharedOpen: shared && !!sharedOpen[key], sharedList,
+        chev: sharedOpen[key] ? 'rotate(180deg)' : 'none', onShared: () => this.toggleMap('sharedOpen', key),
+        editable, readView: !editable && shown.length > 0, dirty, autoFocus,
+        value, onChange: e => this.setEdit(key, e.target.value),
+        placeholder: '<!-- ' + r.name + ' for ' + sel.title + ' -->',
+        taHeight: (rows * 22 + 20) + 'px',
+        lnums: Array.from({ length: rows }, (_, i) => ({ n: i + 1, c: err && err.line === i + 1 ? '#B32D2E' : '#4F504D', w: err && err.line === i + 1 ? 700 : 400 })),
+        edBorder: err ? '#B32D2E' : dirty ? '#FF6400' : '#D9D8D4',
+        hasError: !!err, errorText: err ? err.msg : '',
+        lines: shown.map((l, i) => ({ n: i + 1, segs: highlight(l) })),
+        hasToggle, toggleLabel, onToggle: () => this.toggleMap('expanded', key),
+        note, locked, hasLink, editLabel, editHref,
+        bg: isSkipped ? '#F9F8F6' : '#FFFFFF',
+        border: err ? '#B32D2E' : dirty ? '#FF6400' : (compact && openKey === key) ? '#111111' : editable ? '#FFCDA8' : isSkipped ? '#8F8E8A' : isV3 ? (r.kind === 'global' ? '#C7D1DC' : '#DEC9DB') : '#E7E5E1',
+        borderStyle: isSkipped ? 'dashed' : 'solid',
+        chips: !isV3, metaPad: isV3 ? '14px' : '46px',
+        stripBg: isSkipped ? '#E7E5E1' : r.kind === 'global' ? '#EAEEF3' : r.kind === 'snippet' ? '#F4ECF3' : '#FFF4EC',
+        stripFg: isSkipped ? '#4F504D' : r.kind === 'global' ? '#2F4560' : r.kind === 'snippet' ? '#6B3866' : '#C2410C',
+        stripLabel: r.kind === 'global' ? 'Global · Header & Footer' : r.kind === 'page' ? 'This page' : 'Snippet · ' + (r.scope === 'all' ? 'site-wide' : moreN ? moreN + ' more page' + (moreN > 1 ? 's' : '') : 'only this page'),
+        stripRight: editable ? 'Editable here' : 'Read-only',
+        icGlobal: r.kind === 'global', icSnippet: r.kind === 'snippet', icPage: r.kind === 'page',
+        srcShort: r.kind === 'global' ? 'Global' : r.kind === 'page' ? 'This page' : 'Snippet',
+        strip: isV3 && (cOpen || variant === 'A'),
+        showMeta: !isV3 || cOpen || variant === 'A',
+        showBody: cOpen,
+        hdrB: compact && !cOpen && variant === 'B',
+        hdrC: compact && !cOpen && variant === 'C',
+        hasOpenToggle: compact,
+        openLabel: !cOpen ? 'Show code' : (dirty || err) ? 'Unsaved, stays open' : 'Hide code',
+        openFg: cOpen && (dirty || err) ? '#C2410C' : '#111111',
+        chevOpen: cOpen ? 'rotate(180deg)' : 'none',
+        headCursor: compact ? 'pointer' : 'default',
+        onHead: compact ? () => { if (dirty || err) return; this.setState({ openKey: openKey === key ? null : key }); } : undefined
+      };
+    });
+    const visible = mapped.filter(b => showSkipped || !b.isSkipped);
+    const sections = SECTIONS.map((s, si) => {
+      const blocks = visible.filter(b => b.sec === s.key);
+      const n = blocks.filter(b => b.isBlock).length;
+      return { key: s.key, label: s.label, tag: s.tag, blocks, count: n, rows3: this.rows3(blocks, s.key, 'tip3'), num: String(si + 1).padStart(2, '0'),
+        plainHead: !isV3, bandHead: isV3, hasDirty: blocks.some(b => b.dirty),
+        wrapBg: isV3 ? '#E7E5E1' : 'transparent',
+        wrapPad: isV3 ? '12px' : '0',
+        countLabel: n === 0 ? 'Nothing here' : n + ' block' + (n > 1 ? 's' : ''),
+        ref: el => { this.secEls[s.key] = el; } };
+    });
+    const jumps = sections.map(s => {
+      const on = s.key === active;
+      return { label: s.label, count: s.count, selected: on, dirty: s.hasDirty,
+        bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#111111', border: on ? '#111111' : '#D9D8D4',
+        onClick: () => this.jump(s.key) };
+    });
+    const nd = dirtyKeys.length;
+    const canSave = nd > 0 && errors === 0;
+    const bar = errors ? { text: 'Fix ' + errors + ' problem' + (errors > 1 ? 's' : '') + ' before saving', fg: '#B32D2E', dot: '#B32D2E', canDiscard: nd > 0 }
+      : nd ? { text: nd + ' unsaved change' + (nd > 1 ? 's' : ''), fg: '#C2410C', dot: '#FF6400', canDiscard: true }
+      : toast ? { text: toast, fg: '#007017', dot: '#00A32A', canDiscard: false }
+      : { text: 'All page code saved', fg: '#4F504D', dot: '#8F8E8A', canDiscard: false };
+    Object.assign(bar, canSave
+      ? { btnBg: '#111111', btnFg: '#FFFFFF', dotBg: 'linear-gradient(135deg,#FB8E01,#FF6400)', cursor: 'pointer', disabled: false }
+      : { btnBg: '#E7E5E1', btnFg: '#6B6C69', dotBg: '#D9D8D4', cursor: 'not-allowed', disabled: true });
+
+    const save = () => {
+      if (!canSave) return;
+      this.setState(s => {
+        const saved2 = { ...s.saved }, edits2 = { ...s.edits };
+        dirtyKeys.forEach(k => { saved2[k] = edits2[k]; delete edits2[k]; });
+        return { saved: saved2, edits: edits2, toast: 'Saved ' + nd + ' change' + (nd > 1 ? 's' : '') };
+      });
+      clearTimeout(this.t);
+      this.t = setTimeout(() => this.setState({ toast: '' }), 3000);
+    };
+    const discard = () => this.setState(s => {
+      const e = { ...s.edits }; dirtyKeys.forEach(k => delete e[k]);
+      Object.keys(e).forEach(k => { if (lint(e[k])) delete e[k]; });
+      return { edits: e };
+    });
+
+    return {
+      stats: [[sum.runs, 'Run on this page', 'Running', '#00A32A'], [sum.cond, 'Conditional', 'Conditional', '#DBA617'], [sum.skip, 'Skipped', 'Skipped', '#8F8E8A'], [sum.edit, 'Editable here', 'Editable', '#FF6400']]
+        .map(([n, label, short, dot], i) => ({ n, label, short, dot, divider: i ? '#E7E5E1' : 'transparent' })),
+      codeOn: view === 'detailed', toggleCode: () => this.setState({ view: view === 'detailed' ? 'compact' : 'detailed', openKey: null }),
+      sw3: view === 'detailed'
+        ? { justify: 'flex-end', track: '#111111', border: '#111111', knob: 'linear-gradient(135deg,#FB8E01,#FF6400)' }
+        : { justify: 'flex-start', track: '#E7E5E1', border: '#8F8E8A', knob: '#FFFFFF' },
+      sel: {
+        title: sel.title, path: sel.path, kind: KIND[sel.tab] + (sel.draft ? ' · Draft' : ''),
+        crumb: TAB_LABEL[sel.tab] + ' › ' + (sel.parent ? sel.parent + ' › ' : '') + sel.group
+      },
+      tabs, groups, empty: groups.length === 0, tabLabel: TAB_LABEL[tab],
+      searchPh: 'Search ' + TAB_LABEL[tab].toLowerCase() + '…',
+      query, onQuery: e => this.setState({ query: e.target.value }),
+      onlyCode, toggleOnly: () => this.setState({ onlyCode: !onlyCode }),
+      sw: onlyCode
+        ? { justify: 'flex-end', track: '#111111', border: '#111111', knob: 'linear-gradient(135deg,#FB8E01,#FF6400)' }
+        : { justify: 'flex-start', track: '#E7E5E1', border: '#8F8E8A', knob: '#FFFFFF' },
+      withCodeLabel: withCode + ' of ' + ITEMS[tab].length,
+      sum, jumps, sections, setScroller: this.setScroller, onScroll: this.onScroll,
+      showSkipped, toggleSkipped: () => this.setState({ showSkipped: !showSkipped }),
+      sw2: showSkipped
+        ? { justify: 'flex-end', track: '#111111', border: '#111111', knob: 'linear-gradient(135deg,#FB8E01,#FF6400)' }
+        : { justify: 'flex-start', track: '#E7E5E1', border: '#8F8E8A', knob: '#FFFFFF' },
+      bar, save, discard
+    };
+  }
+}
+
+</script>
+</body>
+</html>
