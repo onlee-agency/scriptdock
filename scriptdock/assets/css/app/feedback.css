@@ -181,60 +181,72 @@
 	align-self: flex-start;
 }
 
-/* Toast: bottom-left (the start corner), ink, 4 seconds. ------------------ */
+/* Toast: an ink pill, bottom-centre of the content area, 4 seconds. ------ */
 
 .sd-app.sd-toasts {
 	position: fixed;
-	inset-block-end: 24px;
-	inset-inline-start: 24px;
+	inset-block-end: 28px;
+	inset-inline: 0;
 	z-index: var(--sd-z-toast);
 	display: flex;
 	flex-direction: column-reverse;
+	align-items: center;
 	gap: 10px;
-	max-inline-size: min(440px, calc(100vw - 48px));
+	padding-inline: 24px;
 	pointer-events: none;
 }
 
-/* Clear WordPress's sidebar: 160px wide, 36px folded, gone on phones. */
+/* Centre over the content, clear of WordPress's sidebar: 160px wide, 36px
+   folded, gone on phones. */
 @media (min-width: 961px) {
 
 	body:not(.folded) .sd-app.sd-toasts {
-		inset-inline-start: calc(160px + 24px);
+		inset-inline-start: 160px;
 	}
 
 	body.folded .sd-app.sd-toasts {
-		inset-inline-start: calc(36px + 24px);
+		inset-inline-start: 36px;
 	}
 }
 
 @media (min-width: 783px) and (max-width: 960px) {
 
 	.sd-app.sd-toasts {
-		inset-inline-start: calc(36px + 24px);
+		inset-inline-start: 36px;
 	}
 }
 
 @media (max-width: 782px) {
 
 	.sd-app.sd-toasts {
-		inset-inline: 12px;
 		inset-block-end: 12px;
-		max-inline-size: none;
+		padding-inline: 12px;
 	}
 }
 
 .sd-app .sd-toast {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 14px 16px;
-	border-radius: var(--sd-radius-input);
+	gap: 14px;
+	max-inline-size: min(640px, 100%);
+	padding: 12px 14px 12px 18px;
+	border-radius: var(--sd-radius-pill);
 	background: var(--sd-ink-900);
 	box-shadow: var(--sd-shadow-lg);
 	color: var(--sd-white);
 	font: 600 14px/20px var(--sd-font-sans);
 	pointer-events: auto;
-	animation: sd-toast-in var(--sd-duration-slow) var(--sd-ease);
+	animation: sd-toast-in 180ms var(--sd-ease);
+}
+
+.rtl .sd-app .sd-toast,
+.sd-app [dir="rtl"] .sd-toast {
+	padding: 12px 18px 12px 14px;
+}
+
+/* No action: the pill is even on both sides. */
+.sd-app .sd-toast:not(:has(.sd-toast__action)) {
+	padding-inline: 18px;
 }
 
 @keyframes sd-toast-in {
@@ -245,32 +257,19 @@
 	}
 }
 
-.sd-app .sd-toast__icon {
-	display: inline-flex;
+.sd-app .sd-toast__dot {
 	flex-shrink: 0;
-	align-items: center;
-	justify-content: center;
-	inline-size: 22px;
-	block-size: 22px;
+	inline-size: 8px;
+	block-size: 8px;
 	border-radius: 50%;
 	background: var(--sd-gradient-dot);
-	color: var(--sd-ink-900);
-	font: 800 13px/1 var(--sd-font-sans);
 }
 
-.sd-app .sd-toast__icon svg {
-	inline-size: 12px;
-	block-size: 12px;
-	stroke-width: 3;
-}
-
-.sd-app .sd-toast--error .sd-toast__icon {
+.sd-app .sd-toast--error .sd-toast__dot {
 	background: var(--sd-danger);
-	color: var(--sd-white);
 }
 
 .sd-app .sd-toast__message {
-	flex: 1;
 	min-inline-size: 0;
 }
 
@@ -281,15 +280,15 @@
 	padding-inline: 12px;
 	border: 0;
 	border-radius: var(--sd-radius-pill);
-	background: var(--sd-on-ink-strong);
-	color: var(--sd-white);
-	font: 700 12px/1 var(--sd-font-sans);
+	background: rgba(255, 255, 255, 0.16);
+	color: var(--sd-ember-200);
+	font: 700 13px/1 var(--sd-font-sans);
 	cursor: pointer;
 }
 
 .sd-app .sd-toast__action:hover {
-	background: var(--sd-on-ink-divider);
-	color: var(--sd-white);
+	background: rgba(255, 255, 255, 0.24);
+	color: var(--sd-ember-200);
 }
 
 .sd-app .sd-toast__action:focus-visible {

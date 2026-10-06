@@ -145,7 +145,8 @@ export function ToastProvider( { children } ) {
 }
 
 /**
- * Shows toasts: show( { message, tone, action: { label, onClick } } ).
+ * Shows toasts: show( { message, tone, action: { label, onClick } } ), or
+ * show( { message, undo } ) for the usual Undo.
  *
  * @return {Object} { show, dismiss }.
  */
@@ -157,7 +158,7 @@ export function useToast() {
  * One toast. Leaves after its duration, paused while hovered or focused.
  *
  * @param {Object}   props        Props.
- * @param {Object}   props.toast  { message, tone, action, duration }.
+ * @param {Object}   props.toast  { message, tone, action, undo, duration }.
  * @param {Function} props.onDone Removes it.
  * @return {Element} The toast.
  */
@@ -173,6 +174,13 @@ function Toast( { toast, onDone } ) {
 
 	// "danger" is the banner's word for the same thing.
 	const error = toast.tone === 'error' || toast.tone === 'danger';
+	// undo is shorthand for the commonest action.
+	const action =
+		toast.action ||
+		( toast.undo && {
+			label: __( 'Undo', 'scriptdock' ),
+			onClick: toast.undo,
+		} );
 	return (
 		<div
 			className={ cx( 'sd-toast', error && 'sd-toast--error' ) }
@@ -181,20 +189,18 @@ function Toast( { toast, onDone } ) {
 			onFocus={ () => setPaused( true ) }
 			onBlur={ () => setPaused( false ) }
 		>
-			<span className="sd-toast__icon" aria-hidden="true">
-				{ error ? '!' : <Icon name="check" size={ 12 } stroke={ 3 } /> }
-			</span>
+			<span className="sd-toast__dot" aria-hidden="true" />
 			<span className="sd-toast__message">{ toast.message }</span>
-			{ toast.action && (
+			{ action && (
 				<button
 					type="button"
 					className="sd-toast__action"
 					onClick={ () => {
 						onDone();
-						toast.action.onClick();
+						action.onClick();
 					} }
 				>
-					{ toast.action.label }
+					{ action.label }
 				</button>
 			) }
 		</div>

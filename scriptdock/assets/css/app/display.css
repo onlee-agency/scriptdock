@@ -47,6 +47,13 @@
 	font-size: 11px;
 }
 
+/* Table: the Pages code map's type column, the only coloured label there. */
+.sd-app .sd-type-chip--table {
+	block-size: 20px;
+	padding-inline: 8px;
+	font-size: 10px;
+}
+
 .sd-app .sd-type-chip--xs {
 	block-size: 22px;
 	padding-inline: 9px;

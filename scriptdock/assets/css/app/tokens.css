@@ -273,12 +273,12 @@
 	--sd-code-light-text: #111;
 	--sd-code-light-gutter: #4f504d;
 	--sd-code-light-gutter-bg: #f9f8f6;
-	--sd-code-light-keyword: #c2410c; /* keywords and attributes */
-	--sd-code-light-string: #0f7c5a;
+	--sd-code-light-keyword: #5b4bc4; /* keywords and attributes, 5.6:1 */
+	--sd-code-light-string: #c2410c; /* 5.2:1 */
 	--sd-code-light-function: #1b63b0;
 	--sd-code-light-variable: var(--sd-gray-700); /* plain body ink: the commonest token shouldn't compete */
 	--sd-code-light-tag: #be2d48;
-	--sd-code-light-number: #5b4bc4; /* 5.6:1; kept apart from attribute ember */
+	--sd-code-light-number: #5b4bc4; /* 5.6:1 */
 	--sd-code-light-constant: #5b4bc4; /* true, false, null */
 	--sd-code-light-comment: #6b6c69;
 	--sd-code-light-error-bg: #fcf0f1;

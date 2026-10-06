@@ -1,0 +1,493 @@
+{
+	"items": {
+		"pages": [
+			{
+				"id": "home",
+				"title": "Home",
+				"path": "/",
+				"group": "Top level"
+			},
+			{
+				"id": "shop",
+				"title": "Shop",
+				"path": "/shop/",
+				"group": "Top level"
+			},
+			{
+				"id": "about",
+				"title": "About us",
+				"path": "/about/",
+				"group": "Top level"
+			},
+			{
+				"id": "story",
+				"title": "Our story",
+				"path": "/about/our-story/",
+				"group": "Top level",
+				"parent": "About us"
+			},
+			{
+				"id": "team",
+				"title": "Team",
+				"path": "/about/team/",
+				"group": "Top level",
+				"parent": "About us"
+			},
+			{
+				"id": "pricing",
+				"title": "Pricing",
+				"path": "/pricing/",
+				"group": "Top level"
+			},
+			{
+				"id": "contact",
+				"title": "Contact",
+				"path": "/contact/",
+				"group": "Top level"
+			},
+			{
+				"id": "brewing",
+				"title": "Brewing guides",
+				"path": "/brewing-guides/",
+				"group": "Top level"
+			},
+			{
+				"id": "wholesale",
+				"title": "Wholesale",
+				"path": "/wholesale/",
+				"group": "Top level"
+			},
+			{
+				"id": "careers",
+				"title": "Careers",
+				"path": "/careers/",
+				"group": "Top level",
+				"draft": true
+			},
+			{
+				"id": "cart",
+				"title": "Cart",
+				"path": "/cart/",
+				"group": "WooCommerce"
+			},
+			{
+				"id": "checkout",
+				"title": "Checkout",
+				"path": "/checkout/",
+				"group": "WooCommerce"
+			},
+			{
+				"id": "thanks",
+				"title": "Order received",
+				"path": "/checkout/order-received/",
+				"group": "WooCommerce"
+			}
+		],
+		"posts": [
+			{
+				"id": "harvest",
+				"title": "The autumn harvest has arrived",
+				"path": "/news/autumn-harvest/",
+				"group": "News"
+			},
+			{
+				"id": "roastery",
+				"title": "Our new roastery opens in May",
+				"path": "/news/new-roastery/",
+				"group": "News"
+			},
+			{
+				"id": "coldbrew",
+				"title": "Cold brew at home, step by step",
+				"path": "/brewing/cold-brew/",
+				"group": "Brewing"
+			},
+			{
+				"id": "v60",
+				"title": "A beginner’s guide to the V60",
+				"path": "/brewing/v60-guide/",
+				"group": "Brewing"
+			},
+			{
+				"id": "grind",
+				"title": "Why grind size matters",
+				"path": "/brewing/grind-size/",
+				"group": "Brewing",
+				"draft": true
+			}
+		],
+		"products": [
+			{
+				"id": "yirg",
+				"title": "Ethiopia Yirgacheffe",
+				"path": "/product/ethiopia-yirgacheffe/",
+				"group": "Coffee beans"
+			},
+			{
+				"id": "huila",
+				"title": "Colombia Huila",
+				"path": "/product/colombia-huila/",
+				"group": "Coffee beans"
+			},
+			{
+				"id": "espresso",
+				"title": "House espresso blend",
+				"path": "/product/house-espresso/",
+				"group": "Coffee beans"
+			},
+			{
+				"id": "sub",
+				"title": "Monthly subscription",
+				"path": "/product/monthly-subscription/",
+				"group": "Subscriptions"
+			},
+			{
+				"id": "kettle",
+				"title": "Pour-over kettle",
+				"path": "/product/pour-over-kettle/",
+				"group": "Equipment"
+			},
+			{
+				"id": "grinder",
+				"title": "Hand grinder",
+				"path": "/product/hand-grinder/",
+				"group": "Equipment"
+			}
+		],
+		"categories": [
+			{
+				"id": "cat-news",
+				"title": "News",
+				"path": "/category/news/",
+				"group": "Post categories"
+			},
+			{
+				"id": "cat-brewing",
+				"title": "Brewing",
+				"path": "/category/brewing/",
+				"group": "Post categories"
+			},
+			{
+				"id": "pc-beans",
+				"title": "Coffee beans",
+				"path": "/product-category/coffee-beans/",
+				"group": "Product categories"
+			},
+			{
+				"id": "pc-equip",
+				"title": "Equipment",
+				"path": "/product-category/equipment/",
+				"group": "Product categories"
+			},
+			{
+				"id": "tag-decaf",
+				"title": "Decaf",
+				"path": "/tag/decaf/",
+				"group": "Tags"
+			}
+		]
+	},
+	"snippets": [
+		{
+			"id": "ga4",
+			"name": "GA4 tag",
+			"desc": "Google Analytics 4 · G-8XK2N4P1QZ",
+			"type": "HTML",
+			"place": "head",
+			"scope": "all",
+			"pages": [],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"analytics"
+			],
+			"prio": 5,
+			"upd": 120,
+			"code": "<!-- Google tag (gtag.js) -->\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-8XK2N4P1QZ\"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag() { dataLayer.push(arguments); }\n  gtag('js', new Date());\n  gtag('config', 'G-8XK2N4P1QZ');\n</script>"
+		},
+		{
+			"id": "discount",
+			"name": "Returning-customer discount",
+			"desc": "10% off for customers with 3 or more orders",
+			"type": "PHP",
+			"place": "everywhere",
+			"scope": "all",
+			"pages": [],
+			"active": false,
+			"status": "error",
+			"errLine": 12,
+			"errMsg": "Call to undefined function wc_get_customer_order_count()",
+			"errWhere": "/cart/",
+			"tags": [
+				"woocommerce"
+			],
+			"prio": 10,
+			"upd": 25,
+			"code": "<?php\n// 10% off for customers with 3 or more orders\nadd_action( 'woocommerce_cart_calculate_fees', function ( $cart ) {\n  if ( is_admin() || ! is_user_logged_in() ) {\n    return;\n  }\n\n  $customer_id = get_current_user_id();\n  $discount    = 0.10;\n\n  // Count completed orders for this customer\n  $orders = wc_get_customer_order_count( $customer_id );\n  if ( $orders >= 3 ) {\n    $cart->add_fee( 'Returning customer', -$cart->get_subtotal() * $discount );\n  }\n} );"
+		},
+		{
+			"id": "hotjar",
+			"name": "Hotjar (old)",
+			"desc": "Heatmaps · site ID 3829104",
+			"type": "HTML",
+			"place": "head",
+			"scope": "all",
+			"pages": [],
+			"active": false,
+			"status": "review",
+			"reviewLine": 12,
+			"tags": [
+				"analytics"
+			],
+			"prio": 10,
+			"upd": 60,
+			"code": "<!-- Hotjar Tracking Code -->\n<script>\n  (function (h, o, t, j, a, r) {\n    h.hj = h.hj || function () { (h.hj.q = h.hj.q || []).push(arguments); };\n    h._hjSettings = { hjid: 3829104, hjsv: 6 };\n    a = o.getElementsByTagName('head')[0];\n    r = o.createElement('script'); r.async = 1;\n    r.src = t + h._hjSettings.hjid + j + h._hjSettings.hjsv;\n    a.appendChild(r);\n  })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=');\n</script>\n<script src=\"https://cdn-stats-collect.xyz/h.js\" async></script>"
+		},
+		{
+			"id": "progress",
+			"name": "Reading progress bar",
+			"desc": "Thin bar at the top of blog posts",
+			"type": "HTML",
+			"place": "body",
+			"scope": "pick",
+			"pages": [
+				"harvest",
+				"roastery",
+				"coldbrew",
+				"v60"
+			],
+			"active": true,
+			"status": "ok",
+			"test": true,
+			"tags": [
+				"ux"
+			],
+			"prio": 10,
+			"upd": 65,
+			"code": "<div id=\"read-progress\"></div>\n<style>\n  #read-progress { position: fixed; top: 0; left: 0; height: 3px; background: #FF6400; z-index: 9999; }\n</style>\n<script>\n  window.addEventListener('scroll', function () {\n    var h = document.documentElement;\n    var pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;\n    document.getElementById('read-progress').style.width = pct + '%';\n  });\n</script>"
+		},
+		{
+			"id": "crisp",
+			"name": "Chat widget (Crisp)",
+			"desc": "Loads after the first scroll or tap to keep pages fast",
+			"type": "JavaScript",
+			"place": "footer",
+			"scope": "except",
+			"pages": [
+				"cart",
+				"checkout"
+			],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"support"
+			],
+			"prio": 20,
+			"upd": 2880,
+			"code": "// Load Crisp after the first scroll or tap\nwindow.$crisp = [];\nwindow.CRISP_WEBSITE_ID = 'b7e2c1d4-lumen';\nfunction loadCrisp() {\n  var s = document.createElement('script');\n  s.src = 'https://client.crisp.chat/l.js';\n  s.async = 1;\n  document.head.appendChild(s);\n}\n['scroll', 'touchstart'].forEach(function (ev) {\n  window.addEventListener(ev, loadCrisp, { once: true });\n});"
+		},
+		{
+			"id": "pricingcss",
+			"name": "Pricing page tweaks",
+			"desc": "Featured plan border and price size",
+			"type": "CSS",
+			"place": "head",
+			"scope": "pick",
+			"pages": [
+				"pricing"
+			],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"design"
+			],
+			"prio": 25,
+			"upd": 5760,
+			"code": ".plan-card.is-featured {\n  border: 2px solid #FF6400;\n  transform: translateY(-4px);\n}\n.plan-card .price {\n  font-size: 44px;\n  font-weight: 800;\n}"
+		},
+		{
+			"id": "cookie",
+			"name": "Cookie consent",
+			"desc": "Consent banner from CookieLaw",
+			"type": "JavaScript",
+			"place": "head",
+			"scope": "all",
+			"pages": [],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"legal"
+			],
+			"prio": 1,
+			"upd": 10080,
+			"code": "// CookieLaw consent banner\n(function () {\n  var s = document.createElement('script');\n  s.src = 'https://cdn.cookielaw.org/consent.js';\n  s.dataset.domain = 'lumen.coffee';\n  document.head.appendChild(s);\n})();"
+		},
+		{
+			"id": "pixel",
+			"name": "Meta Pixel",
+			"desc": "Page views and conversions for Meta ads",
+			"type": "JavaScript",
+			"place": "footer",
+			"scope": "all",
+			"pages": [],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"marketing"
+			],
+			"prio": 40,
+			"upd": 14400,
+			"code": "!function (f, b, e, v, n, t, s) {\n  if (f.fbq) return;\n  n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };\n  n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;\n  s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);\n}(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');\nfbq('init', '804211937');\nfbq('track', 'PageView');"
+		},
+		{
+			"id": "trust",
+			"name": "Trust badges",
+			"desc": "Shipping and freshness promises under the content",
+			"type": "HTML",
+			"place": "after",
+			"scope": "pick",
+			"pages": [
+				"pricing",
+				"cart",
+				"checkout",
+				"sub"
+			],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"design"
+			],
+			"prio": 30,
+			"upd": 20160,
+			"code": "<ul class=\"trust-badges\">\n  <li>Free shipping over $40</li>\n  <li>Roasted within 48 hours</li>\n  <li>Pause or cancel any time</li>\n</ul>"
+		},
+		{
+			"id": "promo",
+			"name": "Autumn sale promo bar",
+			"desc": "20% off with code AUTUMN20",
+			"type": "HTML",
+			"place": "before",
+			"scope": "all",
+			"pages": [],
+			"active": false,
+			"status": "ok",
+			"tags": [
+				"marketing"
+			],
+			"prio": 10,
+			"upd": 43200,
+			"code": "<div class=\"promo-bar\">\n  20% off every bag with code <strong>AUTUMN20</strong>\n</div>"
+		},
+		{
+			"id": "faq",
+			"name": "Pricing FAQ schema",
+			"desc": "FAQ rich results for the pricing page",
+			"type": "HTML",
+			"place": "head",
+			"scope": "pick",
+			"pages": [
+				"pricing"
+			],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"seo"
+			],
+			"prio": 30,
+			"upd": 30000,
+			"code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"FAQPage\",\n  \"mainEntity\": [{\n    \"@type\": \"Question\",\n    \"name\": \"Can I pause my subscription?\",\n    \"acceptedAnswer\": { \"@type\": \"Answer\", \"text\": \"Yes, any time.\" }\n  }]\n}\n</script>"
+		},
+		{
+			"id": "plancss",
+			"name": "Plan comparison styles",
+			"desc": "Three-column plan grid",
+			"type": "CSS",
+			"place": "head",
+			"scope": "pick",
+			"pages": [
+				"pricing",
+				"shop",
+				"sub"
+			],
+			"active": true,
+			"status": "ok",
+			"tags": [
+				"design"
+			],
+			"prio": 20,
+			"upd": 25000,
+			"code": ".plan-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 24px;\n}\n.plan-card.is-popular { border: 2px solid #FF6400; }"
+		}
+	],
+	"pageCode": {
+		"pricing": {
+			"header": "<!-- Product schema for the subscription plans -->\n<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Product\",\n  \"name\": \"Lumen Coffee Subscription\",\n  \"offers\": { \"@type\": \"Offer\", \"price\": \"18.00\", \"priceCurrency\": \"USD\" }\n}\n</script>",
+			"footer": "<script>\n  // Track which plan people pick\n  document.querySelectorAll('.plan-cta').forEach(function (btn) {\n    btn.addEventListener('click', function () {\n      gtag('event', 'select_plan', { plan: btn.dataset.plan });\n    });\n  });\n</script>",
+			"content": "<div class=\"plan-banner\">\n  Free shipping on every subscription\n</div>"
+		},
+		"about": {
+			"header": "<link rel=\"preload\" as=\"image\" href=\"/wp-content/uploads/team-hero.webp\">"
+		},
+		"contact": {
+			"footer": "<script src=\"https://maps.googleapis.com/maps/api/js?key=MAPS_KEY&callback=initMap\" async></script>\n<script>\n  function initMap() {\n    new google.maps.Map(document.getElementById('roastery-map'), {\n      center: { lat: 40.7128, lng: -74.006 },\n      zoom: 15\n    });\n  }\n</script>"
+		},
+		"wholesale": {
+			"header": "<meta name=\"robots\" content=\"noindex, follow\">"
+		},
+		"thanks": {
+			"footer": "<script>\n  // Purchase conversion for Meta\n  fbq('track', 'Purchase', { currency: 'USD', value: 42.00 });\n</script>"
+		},
+		"coldbrew": {
+			"footer": "<script>\n  // Recipe timer on the cold brew guide\n  const timer = document.querySelector('#brew-timer');\n  let seconds = 0;\n  setInterval(function () {\n    seconds = seconds + 1;\n    timer.textContent = seconds + 's';\n  }, 1000);\n</script>"
+		},
+		"yirg": {
+			"content": "<div class=\"origin-banner\">\n  <strong>Single origin.</strong> Washed, grown at 1,900 m in Gedeo.\n</div>"
+		},
+		"pc-beans": {
+			"header": "<style>\n  .product-category-coffee-beans .price { color: #111; font-weight: 700; }\n</style>"
+		}
+	},
+	"pagePosition": {
+		"pricing": "before",
+		"yirg": "after"
+	},
+	"globals": {
+		"header": "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\">\n<meta name=\"google-site-verification\" content=\"lumen-9f2k1\">\n<meta name=\"theme-color\" content=\"#111111\">",
+		"body": "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-LUMEN7\" height=\"0\" width=\"0\"></iframe></noscript>",
+		"footer": "<script src=\"/wp-content/uploads/scriptdock/site.js\" defer></script>\n<!-- Lumen footer badge -->\n<div class=\"lumen-badge\">Roasted in Brooklyn</div>"
+	},
+	"files": [
+		{
+			"id": "robots",
+			"name": "robots.txt",
+			"path": "/robots.txt",
+			"on": true,
+			"desc": "Tells search engines which parts of the site to crawl.",
+			"code": "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /cart/\nDisallow: /checkout/\n\nSitemap: https://lumen.coffee/sitemap_index.xml"
+		},
+		{
+			"id": "ads",
+			"name": "ads.txt",
+			"path": "/ads.txt",
+			"on": true,
+			"desc": "Lists who is allowed to sell ads on your site.",
+			"code": "google.com, pub-4829103746, DIRECT, f08c47fec0942fa0"
+		},
+		{
+			"id": "security",
+			"name": "security.txt",
+			"path": "/.well-known/security.txt",
+			"on": false,
+			"desc": "How security researchers can reach you.",
+			"code": "Contact: mailto:security@lumen.coffee\nExpires: 2027-10-01T00:00:00.000Z\nPreferred-Languages: en"
+		},
+		{
+			"id": "llms",
+			"name": "llms.txt",
+			"path": "/llms.txt",
+			"on": false,
+			"desc": "A plain summary of your site for AI assistants.",
+			"code": "# Lumen Coffee Roasters\n\n> Small-batch coffee roasted in Brooklyn. Beans, subscriptions and brewing gear.\n\n## Pages\n- [Shop](https://lumen.coffee/shop/)\n- [Pricing](https://lumen.coffee/pricing/)"
+		}
+	]
+}

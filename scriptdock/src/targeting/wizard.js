@@ -342,12 +342,12 @@ export default function TargetingWizard( {
 				actions={
 					<>
 						<Button
-							variant="primary"
+							variant="secondary"
 							onClick={ () => setLeaving( false ) }
 						>
 							{ __( 'Keep editing', 'scriptdock' ) }
 						</Button>
-						<Button variant="danger" onClick={ onClose }>
+						<Button variant="danger-solid" onClick={ onClose }>
 							{ __( 'Discard changes', 'scriptdock' ) }
 						</Button>
 					</>

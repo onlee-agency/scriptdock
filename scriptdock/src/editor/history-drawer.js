@@ -278,14 +278,14 @@ export default function HistoryDrawer( {
 				onCancel={ () => setConfirming( false ) }
 				actions={
 					<>
-						<Button variant="primary" onClick={ restore }>
-							{ __( 'Restore', 'scriptdock' ) }
-						</Button>
 						<Button
-							variant="tertiary"
+							variant="secondary"
 							onClick={ () => setConfirming( false ) }
 						>
 							{ __( 'Keep the current code', 'scriptdock' ) }
+						</Button>
+						<Button variant="primary" onClick={ restore }>
+							{ __( 'Restore', 'scriptdock' ) }
 						</Button>
 					</>
 				}

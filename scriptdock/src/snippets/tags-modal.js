@@ -279,14 +279,14 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				onCancel={ () => setDeleting( null ) }
 				actions={
 					<>
-						<Button variant="danger-solid" onClick={ remove }>
-							{ __( 'Delete tag', 'scriptdock' ) }
-						</Button>
 						<Button
-							variant="tertiary"
+							variant="secondary"
 							onClick={ () => setDeleting( null ) }
 						>
 							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
+						<Button variant="danger-solid" onClick={ remove }>
+							{ __( 'Delete tag', 'scriptdock' ) }
 						</Button>
 					</>
 				}

@@ -347,34 +347,37 @@ html.sd-scroll-locked body {
 	margin-inline-start: 0;
 }
 
-/* Confirm dialog: title, consequence, actions. */
-.sd-app .sd-confirm {
-	gap: 14px;
-	padding: 28px;
+/* Confirm dialog: 460px. Title, consequence, then the actions at the end:
+   the safe choice first (it gets focus), the main one last. */
+.sd-app .sd-modal.sd-confirm {
+	max-inline-size: min(460px, 92vw);
+	gap: 10px;
+	padding: 24px;
 }
 
 .sd-app .sd-confirm__title {
 	color: var(--sd-ink-900);
-	font: var(--sd-text-h2);
-	letter-spacing: var(--sd-tracking-h2);
+	font: 800 19px/26px var(--sd-font-sans);
 }
 
 .sd-app .sd-confirm__text {
 	color: var(--sd-gray-700);
-	font: var(--sd-text-body);
+	font: 400 14px/22px var(--sd-font-sans);
 }
 
 .sd-app .sd-confirm__actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: flex-end;
 	gap: 10px;
-	margin-block-start: 4px;
+	margin-block-start: 10px;
 }
 
 .sd-app .sd-confirm__aside {
+	order: -1;
 	align-self: center;
-	margin-inline-start: auto;
+	margin-inline-end: auto;
 	font: 600 13px/20px var(--sd-font-sans);
 }
 

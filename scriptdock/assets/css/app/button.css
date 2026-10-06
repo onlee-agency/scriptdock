@@ -181,17 +181,18 @@
 	color: var(--sd-danger-text);
 }
 
+/* Destructive: #B32D2E, 6.6:1 with white. danger (#D63638) is only 4.4:1. */
 .sd-app .sd-button--danger-solid,
 .sd-app .sd-button--danger-solid:focus,
-.sd-app .sd-button--danger-solid:hover {
+.sd-app .sd-button--danger-solid:hover,
+.sd-app .sd-button--danger-solid:active {
 	border-color: transparent;
-	background: var(--sd-danger);
+	background: var(--sd-danger-text);
 	color: var(--sd-white);
 }
 
-.sd-app .sd-button--danger-solid:hover,
-.sd-app .sd-button--danger-solid:active {
-	background: var(--sd-danger-text);
+.sd-app .sd-button--danger-solid:hover {
+	box-shadow: var(--sd-shadow-lift);
 }
 
 /* Inverse: the white primary on ink surfaces (save bar). */

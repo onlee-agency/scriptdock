@@ -340,7 +340,7 @@
 	align-items: center;
 	inline-size: 44px;
 	block-size: 24px;
-	padding: 2px;
+	padding: 3px;
 	border: 0;
 	border-radius: var(--sd-radius-pill);
 	background: var(--sd-gray-200);
@@ -361,11 +361,11 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 20px;
-	block-size: 20px;
+	inline-size: 18px;
+	block-size: 18px;
 	border-radius: 50%;
 	background: var(--sd-white);
-	box-shadow: var(--sd-shadow-sm);
+	box-shadow: 0 1px 2px rgba(17, 17, 17, 0.2);
 	color: var(--sd-ink-900);
 	transition: transform var(--sd-duration-base) var(--sd-ease);
 }
@@ -417,8 +417,9 @@
 	display: inline-block;
 }
 
-/* Locked: can't be changed here (no PHP rights). A padlock in the knob;
-   on keeps a solid gray-400 track, off a dashed outline. */
+/* Locked: can't be changed here (no PHP rights). A padlock in the knob,
+   a gray-100 track and a dashed gray-400 edge, on or off; the knob keeps
+   its side so the state still reads. */
 .sd-app .sd-switch__lock {
 	display: none;
 }
@@ -440,7 +441,7 @@
 }
 
 .sd-app .sd-switch.is-locked[aria-checked="true"] {
-	background: var(--sd-gray-400);
+	background: var(--sd-gray-100);
 }
 
 .sd-app .sd-switch.is-locked[aria-checked="true"] .sd-switch__knob {
@@ -454,9 +455,10 @@
 /* Edges are drawn on a layer of their own, so the focus ring (which uses
    outline and box-shadow) never hides them. Off gets a solid gray-400 edge:
    the gray-200 track alone is 1.3:1 on white, the edge 3.3:1 (3.1:1 on the
-   gray-50 page). Locked off and paused switches use dashed edges instead. */
+   gray-50 page). Locked and paused switches use dashed edges instead. */
 .sd-app .sd-switch:where([aria-checked="false"]:not([aria-busy="true"]))::before,
-.sd-app .sd-switch.is-paused::before {
+.sd-app .sd-switch.is-paused::before,
+.sd-app .sd-switch.is-locked::before {
 	position: absolute;
 	inset: 0;
 	border: 1px solid var(--sd-gray-400);
@@ -465,9 +467,8 @@
 	content: "";
 }
 
-.sd-app .sd-switch.is-locked[aria-checked="false"]::before {
+.sd-app .sd-switch.is-locked::before {
 	border-style: dashed;
-	border-color: var(--sd-gray-300);
 }
 
 .sd-app .sd-switch.is-paused::before {

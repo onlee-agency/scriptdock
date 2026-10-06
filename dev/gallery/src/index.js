@@ -699,6 +699,11 @@ function DataDisplay() {
 				<TypeChip type="php" size="sm" />
 				<TypeChip type="css" size="sm" />
 			</Row>
+			<Row label="type chips · table (Pages)">
+				{ [ 'html', 'css', 'js', 'php' ].map( ( type ) => (
+					<TypeChip key={ type } type={ type } size="table" />
+				) ) }
+			</Row>
 			<Row label="badges">
 				<Badge tone="danger" icon="shield-review">
 					Needs review
@@ -999,6 +1004,19 @@ function Feedback() {
 					}
 				>
 					Show error toast
+				</Button>
+				<Button
+					onClick={ () =>
+						toast.show( {
+							message: '“GA4 tag” turned off',
+							undo: () =>
+								toast.show( {
+									message: '“GA4 tag” turned on',
+								} ),
+						} )
+					}
+				>
+					Show undo toast
 				</Button>
 				<Button variant="danger" onClick={ () => setConfirm( true ) }>
 					Approve all…

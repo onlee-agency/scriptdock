@@ -511,14 +511,14 @@ export default function App( { boot } ) {
 				onCancel={ () => setConfirm( null ) }
 				actions={
 					<>
-						<Button variant="primary" onClick={ newLink }>
-							{ __( 'Make a new link', 'scriptdock' ) }
-						</Button>
 						<Button
-							variant="tertiary"
+							variant="secondary"
 							onClick={ () => setConfirm( null ) }
 						>
 							{ __( 'Keep the one I have', 'scriptdock' ) }
+						</Button>
+						<Button variant="primary" onClick={ newLink }>
+							{ __( 'Make a new link', 'scriptdock' ) }
 						</Button>
 					</>
 				}
@@ -536,16 +536,16 @@ export default function App( { boot } ) {
 				actions={
 					<>
 						<Button
-							variant="danger"
-							href={ item.tamper.review_url }
-						>
-							{ __( 'Review them first', 'scriptdock' ) }
-						</Button>
-						<Button
-							variant="tertiary"
+							variant="secondary"
 							onClick={ () => setConfirm( null ) }
 						>
 							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
+						<Button
+							variant="primary"
+							href={ item.tamper.review_url }
+						>
+							{ __( 'Review them first', 'scriptdock' ) }
 						</Button>
 					</>
 				}

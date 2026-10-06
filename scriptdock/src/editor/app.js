@@ -976,12 +976,15 @@ function Editor() {
 				actions={
 					<>
 						<Button
-							variant="primary"
+							variant="secondary"
 							onClick={ () => setConfirm( null ) }
 						>
 							{ __( 'Keep editing', 'scriptdock' ) }
 						</Button>
-						<Button onClick={ () => guard.leave( confirm.url ) }>
+						<Button
+							variant="danger-solid"
+							onClick={ () => guard.leave( confirm.url ) }
+						>
 							{ __( 'Discard changes', 'scriptdock' ) }
 						</Button>
 					</>
@@ -996,14 +999,14 @@ function Editor() {
 				onCancel={ () => setConfirm( null ) }
 				actions={
 					<>
-						<Button variant="danger-solid" onClick={ trashIt }>
-							{ __( 'Move to trash', 'scriptdock' ) }
-						</Button>
 						<Button
-							variant="tertiary"
+							variant="secondary"
 							onClick={ () => setConfirm( null ) }
 						>
 							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
+						<Button variant="danger-solid" onClick={ trashIt }>
+							{ __( 'Move to trash', 'scriptdock' ) }
 						</Button>
 					</>
 				}

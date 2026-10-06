@@ -1122,14 +1122,14 @@ function Confirmations( {
 			actions={
 				copy && (
 					<Fragment>
+						<Button variant="secondary" onClick={ onCancel }>
+							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
 						<Button
 							variant="danger-solid"
 							onClick={ copy.onConfirm }
 						>
 							{ copy.button }
-						</Button>
-						<Button variant="tertiary" onClick={ onCancel }>
-							{ __( 'Cancel', 'scriptdock' ) }
 						</Button>
 					</Fragment>
 				)
