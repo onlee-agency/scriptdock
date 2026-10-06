@@ -371,6 +371,17 @@
 	letter-spacing: var(--sd-tracking-wordmark);
 }
 
+/* The gradient dot standing in for the wordmark's "o": scriptd•ck. */
+.sd-app .sd-wordmark__dot {
+	display: inline-block;
+	flex-shrink: 0;
+	inline-size: 11px;
+	block-size: 11px;
+	margin: 3px 1px 0;
+	border-radius: 50%;
+	background: var(--sd-gradient-dot);
+}
+
 /* Table. ----------------------------------------------------------------- */
 
 .sd-app .sd-table-wrap {

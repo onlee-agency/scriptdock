@@ -28,11 +28,6 @@ final class Admin {
 	const MENU = Overview_Page::SLUG;
 
 	/**
-	 * The Tags menu item: the Snippets screen with Manage tags open.
-	 */
-	const TAGS_MENU = 'admin.php?page=scriptdock-snippets&tags=manage';
-
-	/**
 	 * wp_json_encode() flags for data printed inside a <script> tag. With
 	 * < > and & written as \u escapes, nothing in a title or a note can end
 	 * the tag or open a comment inside it; the values themselves are the same.
@@ -44,6 +39,7 @@ final class Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_head', array( __CLASS__, 'hide_editor_item' ) );
 		add_filter( 'parent_file', array( __CLASS__, 'parent_file' ) );
 		add_filter( 'submenu_file', array( __CLASS__, 'submenu_file' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
@@ -65,10 +61,12 @@ final class Admin {
 		Block_Editor::init();
 		Safe_Mode_Banner::init();
 		No_Access::init();
+		Pages_Page::init();
 		Global_Page::init();
 		Library_Page::init();
 		Tools_Page::init();
 		Files_Page::init();
+		Modules_Page::init();
 		Settings_Page::init();
 	}
 
@@ -89,17 +87,31 @@ final class Admin {
 			81
 		);
 
-		// The Overview has the menu's own slug, so ScriptDock opens there and
-		// the submenu reads Overview, All Snippets, and the rest.
+		// The submenu matches the top bar: its tabs, then what is under More.
+		// The Overview has the menu's own slug, so ScriptDock opens there.
 		add_submenu_page( self::MENU, __( 'ScriptDock Overview', 'scriptdock' ), __( 'Overview', 'scriptdock' ), $cap, Overview_Page::SLUG, array( Overview_Page::class, 'render' ) );
-		add_submenu_page( self::MENU, __( 'Snippets', 'scriptdock' ), __( 'All Snippets', 'scriptdock' ) . $bubble, $cap, Snippets_Page::SLUG, array( Snippets_Page::class, 'render' ) );
-		add_submenu_page( self::MENU, __( 'Add Snippet', 'scriptdock' ), __( 'Add Snippet', 'scriptdock' ), $cap, Editor_Page::SLUG, array( Editor_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'Snippets', 'scriptdock' ), __( 'Snippets', 'scriptdock' ) . $bubble, $cap, Snippets_Page::SLUG, array( Snippets_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'Pages', 'scriptdock' ), __( 'Pages', 'scriptdock' ), $cap, Pages_Page::SLUG, array( Pages_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'Header & Footer', 'scriptdock' ), __( 'Header & Footer', 'scriptdock' ), $cap, Global_Page::SLUG, array( Global_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'Snippet Library', 'scriptdock' ), __( 'Library', 'scriptdock' ), $cap, Library_Page::SLUG, array( Library_Page::class, 'render' ) );
-		add_submenu_page( self::MENU, __( 'Snippet Tags', 'scriptdock' ), __( 'Tags', 'scriptdock' ), $cap, self::TAGS_MENU );
-		add_submenu_page( self::MENU, __( 'Site Files', 'scriptdock' ), __( 'Site Files', 'scriptdock' ), $cap, Files_Page::SLUG, array( Files_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'Site files', 'scriptdock' ), __( 'Site files', 'scriptdock' ), $cap, Files_Page::SLUG, array( Files_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'Import & Export', 'scriptdock' ), __( 'Import & Export', 'scriptdock' ), $cap, Tools_Page::SLUG, array( Tools_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'Addon Modules', 'scriptdock' ), __( 'Addon Modules', 'scriptdock' ), $cap, Modules_Page::SLUG, array( Modules_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'ScriptDock Settings', 'scriptdock' ), __( 'Settings', 'scriptdock' ), $cap, Settings_Page::SLUG, array( Settings_Page::class, 'render' ) );
+
+		// The editor is reached from Snippets and New snippet, not the menu.
+		// It is registered under ScriptDock so WordPress routes it and keeps
+		// the menu open, and taken out of the list just before the menu is
+		// drawn.
+		add_submenu_page( self::MENU, __( 'Edit snippet', 'scriptdock' ), __( 'Edit snippet', 'scriptdock' ), $cap, Editor_Page::SLUG, array( Editor_Page::class, 'render' ) );
+	}
+
+	/**
+	 * Takes the editor out of the submenu. On admin_head, after WordPress
+	 * has routed the request and before it draws the menu.
+	 */
+	public static function hide_editor_item() {
+		remove_submenu_page( self::MENU, Editor_Page::SLUG );
 	}
 
 	/**
@@ -117,17 +129,15 @@ final class Admin {
 	}
 
 	/**
-	 * Highlights "All Snippets" while editing an existing snippet.
+	 * Highlights Snippets in the menu on the editor and on the tag screens,
+	 * the way the top bar does.
 	 *
 	 * @param string|null $submenu_file Submenu file.
 	 * @return string|null
 	 */
 	public static function submenu_file( $submenu_file ) {
 		$screen = get_current_screen();
-		if ( ( $screen && Post_Type::TAXONOMY === $screen->taxonomy ) || ( self::is_screen( Snippets_Page::SLUG ) && isset( $_GET['tags'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return self::TAGS_MENU;
-		}
-		if ( self::is_screen( Editor_Page::SLUG ) && ! empty( $_GET['snippet'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ( $screen && Post_Type::TAXONOMY === $screen->taxonomy ) || self::is_screen( Editor_Page::SLUG ) ) {
 			return Snippets_Page::SLUG;
 		}
 		return $submenu_file;
@@ -154,7 +164,7 @@ final class Admin {
 			return false;
 		}
 		$is = Post_Type::NAME === $screen->post_type || Post_Type::TAXONOMY === $screen->taxonomy;
-		foreach ( array( Overview_Page::SLUG, Snippets_Page::SLUG, Editor_Page::SLUG, Global_Page::SLUG, Library_Page::SLUG, Tools_Page::SLUG, Files_Page::SLUG, Settings_Page::SLUG ) as $slug ) {
+		foreach ( array( Overview_Page::SLUG, Snippets_Page::SLUG, Editor_Page::SLUG, Pages_Page::SLUG, Global_Page::SLUG, Library_Page::SLUG, Tools_Page::SLUG, Files_Page::SLUG, Modules_Page::SLUG, Settings_Page::SLUG ) as $slug ) {
 			if ( ! $is && self::is_screen( $slug ) ) {
 				$is = true;
 			}

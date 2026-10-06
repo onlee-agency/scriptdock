@@ -207,7 +207,7 @@
 	--sd-tracking-h1: -0.02em;
 	--sd-tracking-h2: -0.01em;
 	--sd-tracking-overline: 0.08em;
-	--sd-tracking-wordmark: -0.03em; /* added: top-bar wordmark */
+	--sd-tracking-wordmark: -0.04em; /* added: top-bar wordmark, per the App */
 
 	/* Spacing, on a 4px base. 24px is card padding. */
 	--sd-space-1: 4px;

@@ -159,12 +159,13 @@ final class Shell {
 	}
 
 	/**
-	 * The top bar's sections, in display order.
+	 * The top bar's sections, in display order: the tabs, then the screens
+	 * under "More". The WordPress submenu lists them in the same order.
 	 *
-	 * "primary" sections stay visible when the bar collapses; the rest move
-	 * into "More".
+	 * A tab marked "collapses" moves into "More" when the bar is too narrow
+	 * for every tab.
 	 *
-	 * @return array<string, array{label: string, url: string, primary: bool}>
+	 * @return array<string, array{label: string, url: string, group: string, sub?: string, collapses?: bool}>
 	 */
 	public static function sections() {
 		$page = static function ( $slug ) {
@@ -173,39 +174,54 @@ final class Shell {
 
 		return array(
 			'overview' => array(
-				'label'   => __( 'Overview', 'scriptdock' ),
-				'url'     => $page( Overview_Page::SLUG ),
-				'primary' => true,
+				'label' => __( 'Overview', 'scriptdock' ),
+				'url'   => $page( Overview_Page::SLUG ),
+				'group' => 'tab',
 			),
 			'snippets' => array(
-				'label'   => __( 'Snippets', 'scriptdock' ),
-				'url'     => Snippets::list_url(),
-				'primary' => true,
+				'label' => __( 'Snippets', 'scriptdock' ),
+				'url'   => Snippets::list_url(),
+				'group' => 'tab',
+			),
+			'pages'    => array(
+				'label' => __( 'Pages', 'scriptdock' ),
+				'url'   => $page( Pages_Page::SLUG ),
+				'group' => 'tab',
 			),
 			'global'   => array(
-				'label'   => __( 'Header & Footer', 'scriptdock' ),
-				'url'     => $page( Global_Page::SLUG ),
-				'primary' => false,
+				'label'     => __( 'Header & Footer', 'scriptdock' ),
+				'url'       => $page( Global_Page::SLUG ),
+				'group'     => 'tab',
+				'collapses' => true,
 			),
 			'library'  => array(
-				'label'   => __( 'Library', 'scriptdock' ),
-				'url'     => $page( Library_Page::SLUG ),
-				'primary' => true,
+				'label' => __( 'Library', 'scriptdock' ),
+				'url'   => $page( Library_Page::SLUG ),
+				'group' => 'tab',
 			),
 			'files'    => array(
-				'label'   => __( 'Site Files', 'scriptdock' ),
-				'url'     => $page( Files_Page::SLUG ),
-				'primary' => false,
+				'label' => __( 'Site files', 'scriptdock' ),
+				'sub'   => __( 'robots.txt, ads.txt and more', 'scriptdock' ),
+				'url'   => $page( Files_Page::SLUG ),
+				'group' => 'more',
 			),
 			'tools'    => array(
-				'label'   => __( 'Import & Export', 'scriptdock' ),
-				'url'     => $page( Tools_Page::SLUG ),
-				'primary' => false,
+				'label' => __( 'Import & Export', 'scriptdock' ),
+				'sub'   => __( 'Move snippets between sites', 'scriptdock' ),
+				'url'   => $page( Tools_Page::SLUG ),
+				'group' => 'more',
+			),
+			'modules'  => array(
+				'label' => __( 'Addon Modules', 'scriptdock' ),
+				'sub'   => __( 'Extra targeting options', 'scriptdock' ),
+				'url'   => $page( Modules_Page::SLUG ),
+				'group' => 'more',
 			),
 			'settings' => array(
-				'label'   => __( 'Settings', 'scriptdock' ),
-				'url'     => $page( Settings_Page::SLUG ),
-				'primary' => false,
+				'label' => __( 'Settings', 'scriptdock' ),
+				'sub'   => __( 'Safe mode, alerts, access', 'scriptdock' ),
+				'url'   => $page( Settings_Page::SLUG ),
+				'group' => 'more',
 			),
 		);
 	}
@@ -224,10 +240,12 @@ final class Shell {
 			Overview_Page::SLUG => 'overview',
 			Snippets_Page::SLUG => 'snippets',
 			Editor_Page::SLUG   => 'snippets',
+			Pages_Page::SLUG    => 'pages',
 			Global_Page::SLUG   => 'global',
 			Library_Page::SLUG  => 'library',
 			Files_Page::SLUG    => 'files',
 			Tools_Page::SLUG    => 'tools',
+			Modules_Page::SLUG  => 'modules',
 			Settings_Page::SLUG => 'settings',
 		);
 		foreach ( $pages as $slug => $section ) {
@@ -284,42 +302,48 @@ final class Shell {
 
 		$sections  = self::sections();
 		$current   = self::current_section();
-		$secondary = array_filter(
-			$sections,
-			static function ( $section ) {
-				return ! $section['primary'];
-			}
-		);
-		$in_more   = isset( $secondary[ $current ] );
+		$tabs      = wp_list_filter( $sections, array( 'group' => 'tab' ) );
+		$more      = wp_list_filter( $sections, array( 'group' => 'more' ) );
+		$collapses = wp_list_filter( $tabs, array( 'collapses' => true ) );
 		$safe_mode = Safe_Mode::is_active();
-		$home      = reset( $sections );
 		$new_url   = Snippets::edit_url();
+
+		// More carries the active dot when its screen is open, and also when
+		// the open tab has moved into it on a narrow bar.
+		$more_class = '';
+		if ( isset( $more[ $current ] ) ) {
+			$more_class = ' is-current';
+		} elseif ( isset( $collapses[ $current ] ) ) {
+			$more_class = ' has-collapsed-current';
+		}
 		?>
 		<header class="sd-app sd-shell">
 			<div class="sd-topbar<?php echo $safe_mode ? ' is-safe-mode' : ''; ?>">
-				<a class="sd-topbar__brand" href="<?php echo esc_url( $home['url'] ); ?>">
-					<span class="sd-brand-dot" aria-hidden="true"></span>
-					<span class="sd-wordmark">scriptdock</span>
+				<a class="sd-topbar__brand" href="<?php echo esc_url( $sections['overview']['url'] ); ?>" aria-label="<?php esc_attr_e( 'ScriptDock overview', 'scriptdock' ); ?>">
+					<span class="sd-wordmark" aria-hidden="true">scriptd<span class="sd-wordmark__dot"></span>ck</span>
 				</a>
 
 				<?php self::render_safe_mode_pill( $safe_mode ); ?>
 
 				<nav class="sd-topbar__nav" aria-label="<?php esc_attr_e( 'ScriptDock', 'scriptdock' ); ?>">
 					<ul class="sd-topbar__tabs">
-						<?php foreach ( $sections as $key => $section ) : ?>
-							<li class="sd-topbar__item<?php echo $section['primary'] ? ' is-primary' : ''; ?>">
+						<?php foreach ( $tabs as $key => $section ) : ?>
+							<li class="sd-topbar__item<?php echo empty( $section['collapses'] ) ? '' : ' is-collapsible'; ?>">
 								<a class="sd-topbar__tab" href="<?php echo esc_url( $section['url'] ); ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $section['label'] ); ?></a>
 							</li>
 						<?php endforeach; ?>
 					</ul>
 					<div class="sd-topbar__more">
-						<button type="button" class="sd-topbar__tab sd-topbar__more-toggle<?php echo $in_more ? ' is-current' : ''; ?>" aria-expanded="false" aria-controls="sd-topbar-more" data-sd-disclosure>
+						<button type="button" class="sd-topbar__tab sd-topbar__more-toggle<?php echo esc_attr( $more_class ); ?>" aria-expanded="false" aria-controls="sd-topbar-more" data-sd-disclosure>
 							<?php esc_html_e( 'More', 'scriptdock' ); ?>
-							<?php Icons::render( 'chevron-down', 13, 2.4 ); ?>
+							<?php Icons::render( 'chevron-down', 12, 2.4 ); ?>
 						</button>
-						<ul id="sd-topbar-more" class="sd-menu" hidden>
-							<?php foreach ( $secondary as $key => $section ) : ?>
-								<li><a class="sd-menu__item" href="<?php echo esc_url( $section['url'] ); ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $section['label'] ); ?></a></li>
+						<ul id="sd-topbar-more" class="sd-menu sd-topbar__more-menu" hidden>
+							<?php foreach ( $collapses as $key => $section ) : ?>
+								<li class="sd-topbar__more-collapsed"><?php self::render_more_item( $section, $key === $current ); ?></li>
+							<?php endforeach; ?>
+							<?php foreach ( $more as $key => $section ) : ?>
+								<li><?php self::render_more_item( $section, $key === $current ); ?></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
@@ -331,7 +355,7 @@ final class Shell {
 					<a class="sd-button sd-button--primary sd-topbar__new" href="<?php echo esc_url( $new_url ); ?>" aria-label="<?php esc_attr_e( 'New snippet', 'scriptdock' ); ?>">
 						<span class="sd-topbar__new-full"><?php esc_html_e( 'New snippet', 'scriptdock' ); ?></span>
 						<span class="sd-topbar__new-short"><?php echo esc_html_x( 'New', 'short label for the New snippet button', 'scriptdock' ); ?></span>
-						<span class="sd-button__dot" aria-hidden="true"><?php Icons::render( 'plus', 15, 2.2 ); ?></span>
+						<span class="sd-button__dot" aria-hidden="true"><?php Icons::render( 'plus', 14, 2.8 ); ?></span>
 					</a>
 
 					<button type="button" class="sd-icon-button sd-topbar__menu-toggle" aria-expanded="false" aria-controls="sd-topbar-menu" aria-label="<?php esc_attr_e( 'Menu', 'scriptdock' ); ?>" data-sd-disclosure>
@@ -343,6 +367,9 @@ final class Shell {
 
 					<ul id="sd-topbar-menu" class="sd-menu sd-menu--end" hidden>
 						<?php foreach ( $sections as $key => $section ) : ?>
+							<?php if ( 'files' === $key ) : ?>
+								<li><span class="sd-menu__separator" role="presentation"></span></li>
+							<?php endif; ?>
 							<li><a class="sd-menu__item" href="<?php echo esc_url( $section['url'] ); ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $section['label'] ); ?></a></li>
 						<?php endforeach; ?>
 						<li class="sd-topbar__menu-search"<?php echo wp_script_is( 'scriptdock-palette', 'enqueued' ) ? '' : ' hidden'; ?>>
@@ -360,6 +387,24 @@ final class Shell {
 	}
 
 	/**
+	 * Prints one link in the "More" menu: the name, and a line saying what
+	 * is there.
+	 *
+	 * @param array $section A section from sections().
+	 * @param bool  $current Whether it is the screen being shown.
+	 */
+	private static function render_more_item( $section, $current ) {
+		?>
+		<a class="sd-menu__item sd-topbar__more-item" href="<?php echo esc_url( $section['url'] ); ?>"<?php echo $current ? ' aria-current="page"' : ''; ?>>
+			<span class="sd-topbar__more-label"><?php echo esc_html( $section['label'] ); ?></span>
+			<?php if ( ! empty( $section['sub'] ) ) : ?>
+				<span class="sd-topbar__more-sub"><?php echo esc_html( $section['sub'] ); ?></span>
+			<?php endif; ?>
+		</a>
+		<?php
+	}
+
+	/**
 	 * Prints the search button, which opens the command palette (S20). It is
 	 * only printed when the palette's script is on the page, so it is never
 	 * a button that does nothing.
@@ -372,7 +417,7 @@ final class Shell {
 		}
 		?>
 		<button type="button" class="<?php echo esc_attr( $class_name ); ?>" data-sd-command-palette>
-			<?php Icons::render( 'search', 16, 1.8 ); ?>
+			<?php Icons::render( 'search', 15, 1.8 ); ?>
 			<span class="sd-topbar__search-label"><?php esc_html_e( 'Search', 'scriptdock' ); ?></span>
 			<kbd class="sd-kbd" aria-hidden="true" data-mac="<?php echo esc_attr_x( '⌘K', 'keyboard shortcut on macOS', 'scriptdock' ); ?>" data-other="<?php echo esc_attr_x( 'Ctrl K', 'keyboard shortcut on Windows and Linux', 'scriptdock' ); ?>"><?php echo esc_html_x( '⌘K', 'keyboard shortcut on macOS', 'scriptdock' ); ?></kbd>
 		</button>

@@ -1,8 +1,8 @@
 /**
  * ScriptDock top bar.
  *
- * - Collapses the section tabs into "More" when the full row does not fit
- *   (translated labels, the safe-mode pill, narrow screens).
+ * - Narrows the bar when the full row does not fit (translated labels, the
+ *   safe-mode pill, narrow screens): search first, then the tabs.
  * - Opens and closes the "More" menu and the phone menu.
  */
 ( function () {
@@ -110,14 +110,23 @@
 
 	/* Collapse --------------------------------------------------------- */
 
-	// Lay the bar out in full, and collapse it if the tabs overflow.
+	function overflows() {
+		return tabs && tabs.scrollWidth > tabs.clientWidth + 1;
+	}
+
+	// Lay the bar out in full, then step down only as far as it must: the
+	// search pill becomes a round button first, then the collapsible tabs
+	// move into "More".
 	function fit() {
-		var was = bar.classList.contains( 'is-collapsed' );
-		bar.classList.remove( 'is-collapsed' );
-		if ( ! phone.matches && tabs && tabs.scrollWidth > tabs.clientWidth + 1 ) {
-			bar.classList.add( 'is-collapsed' );
+		var was = bar.className;
+		bar.classList.remove( 'is-compact', 'is-collapsed' );
+		if ( ! phone.matches && overflows() ) {
+			bar.classList.add( 'is-compact' );
+			if ( overflows() ) {
+				bar.classList.add( 'is-collapsed' );
+			}
 		}
-		if ( was !== bar.classList.contains( 'is-collapsed' ) ) {
+		if ( was !== bar.className ) {
 			closeAll();
 		}
 	}

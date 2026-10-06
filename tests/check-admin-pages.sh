@@ -22,10 +22,12 @@ PAGES=(
 	"admin.php?page=scriptdock-snippets&tags=manage"
 	"admin.php?page=scriptdock-edit"
 	"admin.php?page=scriptdock-edit&type=php"
+	"admin.php?page=scriptdock-pages"
 	"admin.php?page=scriptdock-global"
 	"admin.php?page=scriptdock-library"
 	"admin.php?page=scriptdock-files"
 	"admin.php?page=scriptdock-tools"
+	"admin.php?page=scriptdock-modules"
 	"admin.php?page=scriptdock-settings"
 	"admin.php?page=scriptdock-setup"
 	"post-new.php?post_type=page"
@@ -65,20 +67,51 @@ for pair in "${REDIRECTS[@]}"; do
 	fi
 done
 
-DEV="$(cd "$(dirname "$0")/../dev" && pwd)"
+# The sidebar lists the screens in the top bar's order: its tabs, then
+# what is under More. (The dev site's component gallery is left out.)
+WANT="Overview|Snippets|Pages|Header & Footer|Library|Site files|Import & Export|Addon Modules|Settings"
+got=$(curl -s -b "$JAR" "$BASE/wp-admin/admin.php?page=scriptdock" \
+	| tr '\n' ' ' | grep -o "<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head'[^>]*>ScriptDock.*" \
+	| sed 's|</ul>.*||' | grep -o "<a href='admin.php?page=scriptdock[^']*'[^>]*>[^<]*" \
+	| grep -v 'page=scriptdock-gallery' \
+	| sed 's/.*>//; s/ *$//; s/&#038;/\&/g; s/&amp;/\&/g' | paste -sd '|' -)
+if [ "$got" = "$WANT" ]; then
+	printf '%-72s %s\n' "menu order" "ok"
+else
+	printf '%-72s %s (expected %s)\n' "menu order" "${got:-nothing}" "$WANT"
+	status=1
+fi
 
-# The sidebar says where you are: a snippet being edited sits under All
-# Snippets, a new one under Add Snippet.
+# The sidebar says where you are: the editor, new or not, and the tag
+# screen sit under Snippets, as they do in the top bar.
+DEV="$(cd "$(dirname "$0")/../dev" && pwd)"
 id=$(cd "$DEV" && docker compose run --rm -T cli post list --post_type=scriptdock_snippet \
 	--post_status=any --posts_per_page=1 --field=ID 2>/dev/null | tr -dc '0-9')
-for pair in "admin.php?page=scriptdock-edit&snippet=$id|All Snippets" "admin.php?page=scriptdock-edit|Add Snippet"; do
+for pair in "admin.php?page=scriptdock-edit&snippet=$id|Snippets" "admin.php?page=scriptdock-edit|Snippets" \
+	"admin.php?page=scriptdock-snippets&tags=manage|Snippets" "admin.php?page=scriptdock-pages|Pages" \
+	"admin.php?page=scriptdock-modules|Addon Modules"; do
 	page="${pair%%|*}"
 	want="${pair#*|}"
-	got=$(curl -s -b "$JAR" "$BASE/wp-admin/$page" | grep -o 'class="current" aria-current="page">[^<]*' | head -1 | sed 's/.*>//')
+	got=$(curl -s -b "$JAR" "$BASE/wp-admin/$page" | grep -o 'class="current" aria-current="page">[^<]*' | head -1 | sed 's/.*>//; s/ *$//')
 	if [ "$got" = "$want" ]; then
 		printf '%-72s %s\n' "menu: $page" "$got"
 	else
 		printf '%-72s %s (expected %s)\n' "menu: $page" "${got:-nothing}" "$want"
+		status=1
+	fi
+done
+
+# The top bar marks the open screen. Screens under More put the dot on
+# More itself.
+for pair in "admin.php?page=scriptdock-pages|tab" "admin.php?page=scriptdock-modules|more" "admin.php?page=scriptdock-settings|more" "admin.php?page=scriptdock-edit|tab"; do
+	page="${pair%%|*}"
+	want="${pair#*|}"
+	html=$(curl -s -b "$JAR" "$BASE/wp-admin/$page")
+	if echo "$html" | grep -q 'sd-topbar__more-toggle is-current'; then got=more; elif echo "$html" | grep -q 'class="sd-topbar__tab" href="[^"]*" aria-current="page"'; then got=tab; else got=none; fi
+	if [ "$got" = "$want" ]; then
+		printf '%-72s %s\n' "top bar: $page" "$got"
+	else
+		printf '%-72s %s (expected %s)\n' "top bar: $page" "$got" "$want"
 		status=1
 	fi
 done

@@ -431,3 +431,7 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
 3. Visitor-dependent conditions in the admin: always show "Conditional", or add "Preview as…"?
 4. Storage for term-archive page code (term meta)?
 5. Load-order resolution: simulate from our data, or render and record?
+6. **Update the design files to match the build** (decided in build step 1):
+   - **Off switch edge:** the off switch keeps a 1px `#8F8E8A` (gray-400) edge, which is 3.3:1 on white. The prototype's `#D9D8D4` edge is 1.4:1 and fails the §2 rule that controls must be ≥ 3:1.
+   - **Locked switch:** the knob stays on its own side (on or off) with a padlock inside, over a `#F3F2EF` track with a dashed gray-400 edge. The prototype centres the knob, which hides whether the snippet is on.
+   - **Destructive buttons:** they use `#B32D2E` everywhere (6.6:1 with white text), not `#D63638` (4.4:1, which fails AA).

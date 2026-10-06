@@ -131,49 +131,46 @@ body.sd-screen .wrap.sd-wrap {
 	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 14px;
+	gap: 20px;
 	block-size: var(--sd-topbar-height, 64px);
-	padding-inline: 20px 12px;
+	padding-inline: 22px 12px;
 	border-radius: var(--sd-radius-pill);
 	background: var(--sd-white);
 	box-shadow: var(--sd-shadow-md);
 }
 
+/* The logo: the wordmark with the gradient dot as its "o". */
 .sd-app .sd-topbar__brand,
 .sd-app .sd-topbar__brand:focus,
 .sd-app .sd-topbar__brand:hover {
-	display: flex;
+	display: inline-flex;
 	flex-shrink: 0;
 	align-items: center;
-	gap: 9px;
-	border-radius: var(--sd-radius-pill);
+	border-radius: var(--sd-radius-xs);
 	color: var(--sd-ink-900);
 	text-decoration: none;
 }
 
-.sd-app .sd-topbar.is-safe-mode .sd-brand-dot {
-	box-shadow: none;
+.sd-app .sd-topbar__brand .sd-wordmark {
+	display: inline-flex;
+	align-items: center;
 }
 
-/* Section tabs. The list scrolls sideways only as a last resort; the
-   script collapses it into "More" first. The padding keeps focus rings from
-   being clipped by the scroll container. */
+/* Section tabs, then "More". The list scrolls sideways only as a last
+   resort; the script collapses the bar first. The padding keeps focus
+   rings from being clipped by the scroll container. */
 
 .sd-app .sd-topbar__nav {
 	display: flex;
 	align-items: center;
+	gap: 2px;
 	min-inline-size: 0;
-	margin-inline-start: 6px;
-}
-
-.sd-app .sd-topbar.is-safe-mode .sd-topbar__nav {
-	margin-inline-start: 0;
 }
 
 .sd-app .sd-topbar__tabs {
 	display: flex;
 	align-items: center;
-	gap: 1px;
+	gap: 2px;
 	min-inline-size: 0;
 	margin: -4px;
 	padding: 4px;
@@ -197,7 +194,7 @@ body.sd-screen .wrap.sd-wrap {
 	gap: 5px;
 	block-size: 40px;
 	padding-block: 0;
-	padding-inline: 12px;
+	padding-inline: 13px;
 	border: 0;
 	border-radius: var(--sd-radius-pill);
 	background: transparent;
@@ -218,16 +215,18 @@ body.sd-screen .wrap.sd-wrap {
 }
 
 .sd-app .sd-topbar__tab[aria-current="page"],
-.sd-app .sd-topbar__more-toggle.is-current {
+.sd-app .sd-topbar__more-toggle.is-current,
+.sd-app .sd-topbar.is-collapsed .sd-topbar__more-toggle.has-collapsed-current {
 	color: var(--sd-ink-900);
 	font-weight: 700;
 }
 
-/* The active tab carries a small ember dot beneath its label. */
+/* The active tab carries a 5px gradient dot beneath its label. */
 .sd-app .sd-topbar__tab[aria-current="page"]::after,
-.sd-app .sd-topbar__more-toggle.is-current::after {
+.sd-app .sd-topbar__more-toggle.is-current::after,
+.sd-app .sd-topbar.is-collapsed .sd-topbar__more-toggle.has-collapsed-current::after {
 	position: absolute;
-	inset-block-end: 5px;
+	inset-block-end: 3px;
 	inset-inline: 0;
 	inline-size: 5px;
 	block-size: 5px;
@@ -237,16 +236,25 @@ body.sd-screen .wrap.sd-wrap {
 	content: "";
 }
 
+/* More is always ink, and keeps its hover fill while its menu is open. */
 .sd-app .sd-topbar__more {
 	position: relative;
-	display: none;
 	flex-shrink: 0;
-	margin-inline-start: 1px;
+}
+
+.sd-app .sd-topbar__more-toggle,
+.sd-app .sd-topbar__more-toggle:focus,
+.sd-app .sd-topbar__more-toggle:hover {
+	color: var(--sd-ink-900);
+}
+
+.sd-app .sd-topbar__more-toggle[aria-expanded="true"] {
+	background: var(--sd-gray-100);
 }
 
 .sd-app .sd-topbar__more-toggle svg {
-	inline-size: 13px;
-	block-size: 13px;
+	inline-size: 12px;
+	block-size: 12px;
 	stroke-width: 2.4;
 	transition: transform var(--sd-duration-fast) var(--sd-ease);
 }
@@ -255,25 +263,83 @@ body.sd-screen .wrap.sd-wrap {
 	transform: rotate(180deg);
 }
 
-/* Collapsed: set by the script when the full row does not fit. Only the
-   primary tabs stay; the rest move into "More", and search becomes an icon
-   button. */
+/* The More menu: each screen with a one-line subtitle. */
+.sd-app .sd-menu.sd-topbar__more-menu {
+	inset-block-start: 46px;
+	display: flex;
+	flex-direction: column;
+	inline-size: 230px;
+	min-inline-size: 0;
+	max-inline-size: calc(100vw - 32px);
+	padding: 6px;
+	border-radius: 16px;
+	box-shadow: var(--sd-shadow-lg);
+}
 
-.sd-app .sd-topbar.is-collapsed .sd-topbar__item:not(.is-primary) {
+.sd-app .sd-menu.sd-topbar__more-menu[hidden] {
 	display: none;
 }
 
-.sd-app .sd-topbar.is-collapsed .sd-topbar__more {
+.sd-app .sd-topbar__more-item,
+.sd-app .sd-topbar__more-item:focus {
+	position: relative;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1px;
+	padding: 9px 12px;
+	border-radius: 10px;
+	white-space: normal;
+}
+
+.sd-app .sd-topbar__more-item[aria-current="page"] {
+	background: var(--sd-ember-50);
+	font-weight: 400;
+}
+
+/* The screen you are on is already marked by its fill. */
+.sd-app .sd-topbar__more-item[aria-current="page"]::after {
+	content: none;
+}
+
+.sd-app .sd-topbar__more-item:hover {
+	background: var(--sd-gray-100);
+}
+
+.sd-app .sd-topbar__more-label {
+	color: var(--sd-ink-900);
+	font: 600 14px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-topbar__more-sub {
+	color: var(--sd-gray-600);
+	font: 400 12px/16px var(--sd-font-sans);
+}
+
+/* Tabs that move into More on a narrow bar are listed there only then. */
+.sd-app .sd-topbar__more-collapsed {
+	display: none;
+}
+
+/* Narrow bars. The script measures the row and steps down only as far as
+   it must: first the search pill becomes a round button ("is-compact"),
+   then the collapsible tabs move into More ("is-collapsed"). */
+
+.sd-app .sd-topbar.is-collapsed .sd-topbar__item.is-collapsible {
+	display: none;
+}
+
+.sd-app .sd-topbar.is-collapsed .sd-topbar__more-collapsed {
 	display: block;
 }
 
-.sd-app .sd-topbar.is-collapsed .sd-topbar__search {
+.sd-app .sd-topbar.is-compact .sd-topbar__search {
 	inline-size: 40px;
+	min-inline-size: 0;
 	padding: 0;
 	border-radius: 50%;
 }
 
-.sd-app .sd-topbar.is-collapsed .sd-topbar__search-label {
+.sd-app .sd-topbar.is-compact .sd-topbar__search-label {
 	position: absolute;
 	inline-size: 1px;
 	block-size: 1px;
@@ -283,7 +349,7 @@ body.sd-screen .wrap.sd-wrap {
 	white-space: nowrap;
 }
 
-.sd-app .sd-topbar.is-collapsed .sd-topbar__search .sd-kbd {
+.sd-app .sd-topbar.is-compact .sd-topbar__search .sd-kbd {
 	display: none;
 }
 
@@ -294,7 +360,7 @@ body.sd-screen .wrap.sd-wrap {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
-	gap: 10px;
+	gap: 20px;
 	margin-inline-start: auto;
 }
 
@@ -302,11 +368,11 @@ body.sd-screen .wrap.sd-wrap {
 	display: inline-flex;
 	flex-shrink: 0;
 	align-items: center;
-	justify-content: center;
-	gap: 8px;
+	gap: 10px;
 	block-size: 40px;
+	min-inline-size: 190px;
 	padding-block: 0;
-	padding-inline: 14px 10px;
+	padding-inline: 16px 8px;
 	border: 1px solid var(--sd-gray-300);
 	border-radius: var(--sd-radius-pill);
 	background: var(--sd-white);
@@ -316,6 +382,17 @@ body.sd-screen .wrap.sd-wrap {
 	transition:
 		border-color var(--sd-duration-fast) var(--sd-ease),
 		background-color var(--sd-duration-fast) var(--sd-ease);
+}
+
+.sd-app .sd-topbar__search .sd-kbd {
+	margin-inline-start: auto;
+	padding: 3px 7px;
+	border-radius: 6px;
+	line-height: 1;
+}
+
+.sd-app .sd-topbar.is-compact .sd-topbar__search {
+	justify-content: center;
 }
 
 .sd-app .sd-topbar__search[hidden] {
@@ -328,8 +405,29 @@ body.sd-screen .wrap.sd-wrap {
 }
 
 .sd-app .sd-topbar__search svg {
-	inline-size: 16px;
-	block-size: 16px;
+	flex-shrink: 0;
+	inline-size: 15px;
+	block-size: 15px;
+}
+
+/* New snippet: ink pill, gradient-dot circle with a dark "+". */
+.sd-app .sd-topbar .sd-topbar__new {
+	gap: 9px;
+	block-size: 40px;
+	padding-inline: 18px 5px;
+	font: 600 14px/1 var(--sd-font-sans);
+	white-space: nowrap;
+}
+
+.sd-app .sd-topbar .sd-topbar__new .sd-button__dot {
+	inline-size: 30px;
+	block-size: 30px;
+}
+
+.sd-app .sd-topbar .sd-topbar__new .sd-button__dot svg {
+	inline-size: 14px;
+	block-size: 14px;
+	stroke-width: 2.8;
 }
 
 /* Shown only at the sizes that use them (see the media queries below). */
@@ -392,18 +490,7 @@ body.sd-screen .wrap.sd-wrap {
 		padding-inline: 18px 10px;
 	}
 
-	.sd-app .sd-topbar__brand,
-	.sd-app .sd-topbar__brand:focus,
-	.sd-app .sd-topbar__brand:hover {
-		gap: 8px;
-	}
-
-	.sd-app .sd-brand-dot {
-		inline-size: 18px;
-		block-size: 18px;
-	}
-
-	.sd-app .sd-wordmark {
+	.sd-app .sd-topbar__brand .sd-wordmark {
 		font-size: 17px;
 	}
 
@@ -414,16 +501,6 @@ body.sd-screen .wrap.sd-wrap {
 		font-size: 13px;
 	}
 
-	.sd-app .sd-topbar__tab[aria-current="page"]::after,
-	.sd-app .sd-topbar__more-toggle.is-current::after {
-		inset-block-end: 4px;
-	}
-
-	.sd-app .sd-topbar__more-toggle svg {
-		inline-size: 12px;
-		block-size: 12px;
-	}
-
 	.sd-app .sd-topbar__actions {
 		gap: 8px;
 	}
@@ -432,7 +509,7 @@ body.sd-screen .wrap.sd-wrap {
 		block-size: 38px;
 	}
 
-	.sd-app .sd-topbar.is-collapsed .sd-topbar__search {
+	.sd-app .sd-topbar.is-compact .sd-topbar__search {
 		inline-size: 38px;
 	}
 
