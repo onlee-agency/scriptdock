@@ -769,6 +769,26 @@ wp_set_current_user( $module_user );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $subscriber );
 $check( 'and so is anyone who cannot manage ScriptDock', 403 === $status && ! ScriptDock\Settings::modules()['url'], (string) $status );
+// Rules a module set keep running when it is off; the screen counts them and
+// the list can show just those snippets.
+$module_rule = static function ( $rule, $operator, $value ) {
+	return array(
+		'enabled' => true,
+		'action'  => 'show',
+		'groups'  => array( array( array( 'rule' => $rule, 'operator' => $operator, 'value' => $value ) ) ),
+	);
+};
+$counts_before = ScriptDock\Module_Rules::counts();
+$uses_audience = $make_tracked( array( 'title' => 'REST module audience', 'conditions' => $module_rule( 'logged_in', 'is', array( 'yes' ) ) ) );
+$url_contains  = $make_tracked( array( 'title' => 'REST module url contains', 'conditions' => $module_rule( 'url', 'contains', array( '/shop' ) ) ) );
+$url_starts    = $make_tracked( array( 'title' => 'REST module url starts', 'conditions' => $module_rule( 'url', 'starts_with', array( '/shop' ) ) ) );
+$counts_after  = ScriptDock\Module_Rules::counts();
+$check( 'each module counts the snippets carrying its rules', 1 === $counts_after['audience'] - $counts_before['audience'] && 1 === $counts_after['url'] - $counts_before['url'] && $counts_after['devices'] === $counts_before['devices'], wp_json_encode( $counts_after ) );
+list( $status, $module_list ) = $call( 'GET', '/snippets', array( 'module' => 'url', 'per_page' => 100 ) );
+$module_ids = wp_list_pluck( $module_list['items'], 'id' );
+$check( 'the list shows just the snippets with a module’s rules', 200 === $status && in_array( $url_starts, $module_ids, true ) && ! in_array( $url_contains, $module_ids, true ) && ! in_array( $uses_audience, $module_ids, true ), wp_json_encode( $module_ids ) );
+list( $status ) = $call( 'GET', '/snippets', array( 'module' => 'bogus' ) );
+$check( 'and refuses a module it does not know', 400 === $status, (string) $status );
 $call( 'POST', '/settings', array( 'values' => array( 'modules' => $modules_before ) ) );
 $had_page_types = get_option( ScriptDock\Rest\Settings_Controller::PAGE_TYPES_OPTION );
 $call( 'POST', '/settings', array( 'values' => array( 'page_post_types' => $before_settings['page_post_types'] ) ) );

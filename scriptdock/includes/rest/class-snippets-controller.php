@@ -13,6 +13,7 @@ use ScriptDock\Compiler;
 use ScriptDock\Conditions;
 use ScriptDock\Error_Handler;
 use ScriptDock\Import_Export;
+use ScriptDock\Module_Rules;
 use ScriptDock\Post_Type;
 use ScriptDock\Registry;
 use ScriptDock\Runtime;
@@ -345,6 +346,12 @@ final class Snippets_Controller extends \WP_REST_Controller {
 				'type'        => 'array',
 				'items'       => array( 'type' => 'integer' ),
 				'default'     => array(),
+			),
+			'module'    => array(
+				'description' => __( 'Only snippets with rules this addon module sets.', 'scriptdock' ),
+				'type'        => 'string',
+				'enum'        => array_merge( array( '' ), Settings::MODULES ),
+				'default'     => '',
 			),
 			'orderby'   => array(
 				'description' => __( 'Sort key.', 'scriptdock' ),
@@ -1558,6 +1565,9 @@ final class Snippets_Controller extends \WP_REST_Controller {
 			return false;
 		}
 		if ( $request['tag'] && ! array_intersect( array_map( 'intval', (array) $request['tag'] ), wp_list_pluck( $row['terms'], 'term_id' ) ) ) {
+			return false;
+		}
+		if ( $request['module'] && ! in_array( $request['module'], Module_Rules::in_snippet( $snippet ), true ) ) {
 			return false;
 		}
 

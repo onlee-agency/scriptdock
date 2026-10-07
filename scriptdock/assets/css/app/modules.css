@@ -97,3 +97,14 @@
 .sd-app .sd-modules__card.is-on .sd-modules__status {
 	color: var(--sd-success-text);
 }
+
+/* Under Off: the snippets whose rules from this module still run. */
+.sd-app .sd-modules__in-use {
+	color: var(--sd-gray-600);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__in-use a {
+	color: var(--sd-ember-700);
+	font-weight: 600;
+}

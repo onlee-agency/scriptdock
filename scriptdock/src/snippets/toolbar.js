@@ -1,10 +1,11 @@
 /**
- * The toolbar over the list: search, the type control, the tag filter chip
- * and the sort.
+ * The toolbar over the list: search, the type control, the tag and module
+ * filter chips and the sort.
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Icon, SearchField, SegmentedControl } from '../components';
+import { moduleList } from '../targeting/modules';
 
 const SEARCH_DELAY = 300;
 
@@ -36,6 +37,9 @@ export default function Toolbar( { query, onQuery, tags, children } ) {
 	};
 
 	const tag = query.tag && tags.find( ( item ) => item.id === query.tag );
+	const module =
+		query.module &&
+		moduleList().find( ( item ) => item.key === query.module );
 
 	return (
 		<div className="sd-snippets__toolbar">
@@ -74,6 +78,26 @@ export default function Toolbar( { query, onQuery, tags, children } ) {
 						className="sd-snippets__tag-clear"
 						aria-label={ __( 'Remove tag filter', 'scriptdock' ) }
 						onClick={ () => onQuery( { tag: 0 } ) }
+					>
+						<Icon name="close" size={ 9 } stroke={ 3.2 } />
+					</button>
+				</span>
+			) }
+			{ !! module && (
+				<span className="sd-snippets__tag-filter">
+					{ sprintf(
+						/* translators: %s: addon module name, for example "Audience". */
+						__( 'Module: %s', 'scriptdock' ),
+						module.label
+					) }
+					<button
+						type="button"
+						className="sd-snippets__tag-clear"
+						aria-label={ __(
+							'Remove module filter',
+							'scriptdock'
+						) }
+						onClick={ () => onQuery( { module: '' } ) }
 					>
 						<Icon name="close" size={ 9 } stroke={ 3.2 } />
 					</button>

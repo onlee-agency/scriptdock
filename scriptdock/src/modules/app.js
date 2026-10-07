@@ -1,17 +1,20 @@
 /**
  * S23: Addon Modules. A card per module with a switch. Turning one on adds
  * its tab under Where it runs in the editor straight away; turning it off
- * only hides the tab, and rules it set keep running.
+ * only hides the tab, and rules it set keep running. An Off card says how
+ * many snippets that is, and links to them.
  */
-import { useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { createInterpolateElement, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
 import { Button, Switch, cx, useToast } from '../components';
 import { moduleList } from '../targeting/modules';
 import * as api from './api';
 
 /**
  * @param {Object} props      Props.
- * @param {Object} props.boot Which modules are on, and links.
+ * @param {Object} props.boot Which modules are on, how many snippets use
+ *                            each one's rules, and links.
  * @return {Element} The screen.
  */
 export default function App( { boot } ) {
@@ -90,6 +93,7 @@ export default function App( { boot } ) {
 			<div className="sd-modules__grid">
 				{ list.map( ( item ) => {
 					const on = !! modules[ item.key ];
+					const inUse = ( boot.inUse || {} )[ item.key ] || 0;
 					return (
 						<section
 							key={ item.key }
@@ -127,6 +131,33 @@ export default function App( { boot } ) {
 										)
 									: __( 'Off', 'scriptdock' ) }
 							</span>
+							{ ! on && inUse > 0 && (
+								<span className="sd-modules__in-use">
+									{ createInterpolateElement(
+										sprintf(
+											/* translators: %d: number of snippets. */
+											_n(
+												'Rules in <a>%d snippet</a> keep running.',
+												'Rules in <a>%d snippets</a> keep running.',
+												inUse,
+												'scriptdock'
+											),
+											inUse
+										),
+										{
+											a: (
+												// eslint-disable-next-line jsx-a11y/anchor-has-content -- Filled by createInterpolateElement.
+												<a
+													href={ addQueryArgs(
+														boot.urls.snippets,
+														{ module: item.key }
+													) }
+												/>
+											),
+										}
+									) }
+								</span>
+							) }
 						</section>
 					);
 				} ) }

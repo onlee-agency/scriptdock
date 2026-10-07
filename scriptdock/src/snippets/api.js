@@ -29,6 +29,9 @@ export function listParams( query, perPage ) {
 	if ( query.tag ) {
 		params.tag = query.tag;
 	}
+	if ( query.module ) {
+		params.module = query.module;
+	}
 	if ( query.orderby !== 'modified' ) {
 		params.orderby = query.orderby;
 	}

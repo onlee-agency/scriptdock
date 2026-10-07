@@ -22,7 +22,7 @@ export function moduleList() {
 			key: 'devices',
 			label: __( 'Devices', 'scriptdock' ),
 			description: __(
-				'Run code only on desktop, tablet or mobile.',
+				'Run code only on desktop, or on mobile and tablet.',
 				'scriptdock'
 			),
 		},

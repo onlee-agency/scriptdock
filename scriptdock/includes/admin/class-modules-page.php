@@ -8,6 +8,7 @@
 
 namespace ScriptDock\Admin;
 
+use ScriptDock\Module_Rules;
 use ScriptDock\Post_Type;
 use ScriptDock\Settings;
 use ScriptDock\Snippet;
@@ -81,8 +82,12 @@ final class Modules_Page {
 	private static function bootstrap() {
 		return array(
 			'modules' => Settings::modules(),
+			// Snippets carrying each module's rules, which keep running when
+			// the module is off.
+			'inUse'   => Module_Rules::counts(),
 			'urls'    => array(
-				'tryIt' => self::try_it_url(),
+				'tryIt'    => self::try_it_url(),
+				'snippets' => Snippets::list_url(),
 			),
 		);
 	}

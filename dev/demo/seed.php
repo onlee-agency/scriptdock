@@ -221,6 +221,16 @@ foreach ( $data['snippets'] as $row ) {
 		);
 	}
 
+	// The sale bar runs at weekends: a Schedule rule, so Addon Modules has
+	// one snippet to say keeps its rules while the module is off.
+	if ( 'promo' === $row['id'] ) {
+		$conditions = array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'day_of_week', 'operator' => 'is', 'value' => array( '5', '6', '7' ) ) ) ),
+		);
+	}
+
 	$code = $row['code'];
 	// Paused for review: ScriptDock signed the code without the line that was
 	// added later, straight in the database.

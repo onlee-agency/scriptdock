@@ -9,6 +9,7 @@ export const DEFAULT_QUERY = {
 	search: '',
 	type: '',
 	tag: 0,
+	module: '',
 	orderby: 'modified',
 	page: 1,
 };
@@ -25,7 +26,7 @@ export const SORTS = [ 'modified', 'title', 'priority' ];
  */
 export function initialQuery( from = {} ) {
 	const query = { ...DEFAULT_QUERY };
-	[ 'view', 'search', 'orderby' ].forEach( ( key ) => {
+	[ 'view', 'search', 'module', 'orderby' ].forEach( ( key ) => {
 		if ( from[ key ] ) {
 			query[ key ] = String( from[ key ] );
 		}
@@ -46,13 +47,13 @@ export function initialQuery( from = {} ) {
 }
 
 /**
- * Whether a search, type or tag narrows the list.
+ * Whether a search, type, tag or module narrows the list.
  *
  * @param {Object} query Query.
  * @return {boolean} Whether it does.
  */
 export function isNarrowed( query ) {
-	return !! query.search || !! query.type || !! query.tag;
+	return !! query.search || !! query.type || !! query.tag || !! query.module;
 }
 
 /**
@@ -75,6 +76,9 @@ export function queryUrl( base, query ) {
 	}
 	if ( query.tag ) {
 		args.tag = query.tag;
+	}
+	if ( query.module ) {
+		args.module = query.module;
 	}
 	if ( query.orderby !== 'modified' ) {
 		args.orderby = query.orderby;

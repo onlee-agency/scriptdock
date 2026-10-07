@@ -268,6 +268,8 @@ Three code cards: Header (`wp_head · 1`), Body opening (`wp_body_open · 1`), F
   - Access holds Editors (never PHP) and Shop managers.
   - Data holds keep data on uninstall and restart the tour.
 - **Addon Modules:** cards for Audience, Devices, Schedule and URL rules, all off by default. Turning one on adds its tab to the editor straight away.
+  - Card descriptions: Audience "Show code only to logged-in or logged-out visitors." · Devices "Run code only on desktop, or on mobile and tablet." (the App's "desktop, tablet or mobile" is replaced to match the tab's two choices) · Schedule "Run code on certain days of the week." · URL rules "Also match pages by URL, including ones outside WordPress."
+  - Turning a module off hides its tab only; its rules keep running. When N > 0 snippets carry those rules, an Off card adds a gray line under the status: "Rules in **N snippets** keep running." (12px `#6B6C69`; the link is 600 `#C2410C`). The link opens Snippets filtered to those snippets, with a "Module: <name>" chip to clear the filter.
 
 ### 4.8 WordPress-side surfaces
 - **List table "Code" column:**

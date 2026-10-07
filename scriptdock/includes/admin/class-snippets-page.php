@@ -11,6 +11,7 @@ use ScriptDock\Capabilities;
 use ScriptDock\Post_Type;
 use ScriptDock\Registry;
 use ScriptDock\Rest\Rest;
+use ScriptDock\Settings;
 use ScriptDock\Snippets;
 
 defined( 'ABSPATH' ) || exit;
@@ -263,6 +264,11 @@ final class Snippets_Page {
 					$query[ $param ] = array( reset( $values ) );
 				}
 			}
+		}
+		// Addon Modules links here for the snippets whose rules a module sets.
+		$module = isset( $_GET['module'] ) ? sanitize_key( wp_unslash( $_GET['module'] ) ) : '';
+		if ( in_array( $module, Settings::MODULES, true ) ) {
+			$query['module'] = $module;
 		}
 		if ( ! empty( $_GET['paged'] ) ) {
 			$query['page'] = max( 1, absint( $_GET['paged'] ) );
