@@ -20,6 +20,13 @@ final class Settings {
 	const OPTION = 'scriptdock_settings';
 
 	/**
+	 * Addon modules: extra targeting tabs in the editor. Each is off until
+	 * switched on. Switching one off only hides its tab; rules already
+	 * written with it keep running.
+	 */
+	const MODULES = array( 'audience', 'devices', 'schedule', 'url' );
+
+	/**
 	 * Request cache.
 	 *
 	 * @var array|null
@@ -50,7 +57,22 @@ final class Settings {
 			'admin_bar'           => true,
 			'delete_on_uninstall' => false,
 			'safe_mode_key'       => '',
+			'modules'             => array_fill_keys( self::MODULES, false ),
 		);
+	}
+
+	/**
+	 * Which addon modules are on.
+	 *
+	 * @return array<string, bool> Module => on.
+	 */
+	public static function modules() {
+		$stored = self::get( 'modules' );
+		$out    = array();
+		foreach ( self::MODULES as $module ) {
+			$out[ $module ] = is_array( $stored ) && ! empty( $stored[ $module ] );
+		}
+		return $out;
 	}
 
 	/**
@@ -164,10 +186,28 @@ final class Settings {
 			'admin_bar'           => ! empty( $input['admin_bar'] ),
 			'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
 			'safe_mode_key'       => self::sanitize_key_value( $input, $current ),
+			'modules'             => self::sanitize_modules( $input, $current ),
 		);
 
 		self::$cache = null;
 		return $clean;
+	}
+
+	/**
+	 * The addon modules switched on, keeping the stored ones when none were
+	 * sent.
+	 *
+	 * @param array $input   Raw input.
+	 * @param array $current Current settings.
+	 * @return array<string, bool>
+	 */
+	private static function sanitize_modules( array $input, array $current ) {
+		$source = isset( $input['modules'] ) && is_array( $input['modules'] ) ? $input['modules'] : ( is_array( $current['modules'] ) ? $current['modules'] : array() );
+		$out    = array();
+		foreach ( self::MODULES as $module ) {
+			$out[ $module ] = ! empty( $source[ $module ] );
+		}
+		return $out;
 	}
 
 	/**

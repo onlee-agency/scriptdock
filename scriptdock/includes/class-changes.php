@@ -179,7 +179,8 @@ final class Changes {
 	 *
 	 * @param Snippet $snippet Snippet.
 	 * @param bool    $lines   Whether to include the diff lines.
-	 * @return array text, added, removed, domains, base, and lines when asked.
+	 * @return array text, added, removed, domains, line (the first added
+	 *               line, or null), base, and lines when asked.
 	 */
 	public static function describe( Snippet $snippet, $lines = false ) {
 		$base = self::trusted_base( $snippet );
@@ -189,6 +190,7 @@ final class Changes {
 				'added'   => 0,
 				'removed' => 0,
 				'domains' => array(),
+				'line'    => null,
 				'base'    => null,
 				'lines'   => array(),
 			);
@@ -198,9 +200,13 @@ final class Changes {
 		$diff = self::diff( $old, $snippet->code );
 
 		$added_text = array();
+		$first_line = null;
 		foreach ( $diff['lines'] as $line ) {
 			if ( 'add' === $line['type'] ) {
 				$added_text[] = $line['text'];
+				if ( null === $first_line ) {
+					$first_line = $line['new'];
+				}
 			}
 		}
 		$domains = array_values( array_diff( self::domains( implode( "\n", $added_text ) ), self::domains( $old ) ) );
@@ -232,6 +238,8 @@ final class Changes {
 			'added'   => $diff['added'],
 			'removed' => $diff['removed'],
 			'domains' => $domains,
+			// The first added line, which the editor marks in the gutter.
+			'line'    => $first_line,
 			'base'    => array(
 				'revision' => (int) $base['revision']->ID,
 				'trusted'  => $base['trusted'],

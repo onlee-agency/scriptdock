@@ -110,6 +110,8 @@ final class Shell {
 				array(
 					'urls'     => array(
 						'new'         => Snippets::edit_url(),
+						'pages'       => admin_url( 'admin.php?page=' . Pages_Page::SLUG ),
+						'modules'     => admin_url( 'admin.php?page=' . Modules_Page::SLUG ),
 						'library'     => admin_url( 'admin.php?page=' . Library_Page::SLUG ),
 						'global'      => admin_url( 'admin.php?page=' . Global_Page::SLUG ),
 						'files'       => admin_url( 'admin.php?page=' . Files_Page::SLUG ),

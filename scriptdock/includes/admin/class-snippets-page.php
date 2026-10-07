@@ -37,11 +37,6 @@ final class Snippets_Page {
 	const PER_PAGE_OPTION = 'scriptdock_snippets_per_page';
 
 	/**
-	 * User option for row density.
-	 */
-	const DENSITY_OPTION = 'scriptdock_list_density';
-
-	/**
 	 * Hooks the screen.
 	 */
 	public static function init() {
@@ -110,15 +105,6 @@ final class Snippets_Page {
 	}
 
 	/**
-	 * The viewer's row density.
-	 *
-	 * @return string comfortable or compact.
-	 */
-	public static function density() {
-		return 'compact' === get_user_option( self::DENSITY_OPTION ) ? 'compact' : 'comfortable';
-	}
-
-	/**
 	 * Sends WordPress's own snippet list here, keeping what its links asked
 	 * for: the status view, the search and the filters.
 	 */
@@ -146,9 +132,6 @@ final class Snippets_Page {
 		}
 		if ( ! empty( $_GET['scriptdock_type'] ) ) {
 			$args['type'] = sanitize_key( wp_unslash( $_GET['scriptdock_type'] ) );
-		}
-		if ( ! empty( $_GET['scriptdock_location'] ) ) {
-			$args['location'] = sanitize_key( wp_unslash( $_GET['scriptdock_location'] ) );
 		}
 		if ( ! empty( $_GET[ Post_Type::TAXONOMY ] ) ) {
 			$term = get_term_by( 'slug', sanitize_title( wp_unslash( $_GET[ Post_Type::TAXONOMY ] ) ), Post_Type::TAXONOMY );
@@ -226,36 +209,24 @@ final class Snippets_Page {
 		$tags = rest_do_request( new \WP_REST_Request( 'GET', '/' . Rest::ROUTE_NAMESPACE . '/tags' ) );
 
 		$screen = get_current_screen();
-		$groups = Registry::location_groups();
-		$places = array();
-		foreach ( Registry::locations() as $key => $location ) {
-			$places[] = array(
-				'value' => $key,
-				'label' => $location['label'],
-				'group' => isset( $groups[ $location['group'] ] ) ? $groups[ $location['group'] ] : '',
-			);
-		}
 
 		return array(
 			'query'         => $query,
 			'initial'       => $list->is_error() ? null : $list->get_data(),
 			'tags'          => $tags->is_error() ? array() : $tags->get_data(),
 			'perPage'       => self::per_page(),
-			'density'       => self::density(),
 			'hiddenColumns' => $screen ? array_values( get_hidden_columns( $screen ) ) : array(),
 			'openTags'      => isset( $_GET['tags'] ) && 'manage' === $_GET['tags'], // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			'canManagePhp'  => Capabilities::can_manage_php(),
 			'phpReason'     => Capabilities::php_unavailable_reason(),
 			'trashDays'     => defined( 'EMPTY_TRASH_DAYS' ) ? (int) EMPTY_TRASH_DAYS : 30,
 			'types'         => Registry::type_labels(),
-			'locations'     => $places,
 			'urls'          => array(
-				'list'      => Snippets::list_url(),
-				'new'       => Snippets::edit_url(),
-				'edit'      => Snippets::edit_url( 1 ),
-				'library'   => admin_url( 'admin.php?page=' . Library_Page::SLUG ),
-				'import'    => admin_url( 'admin.php?page=' . Tools_Page::SLUG ),
-				'revisions' => admin_url( 'revision.php' ),
+				'list'    => Snippets::list_url(),
+				'new'     => Snippets::edit_url(),
+				'library' => admin_url( 'admin.php?page=' . Library_Page::SLUG ),
+				'import'  => admin_url( 'admin.php?page=' . Tools_Page::SLUG ),
+				'pages'   => Pages_Page::url(),
 			),
 		);
 	}
@@ -271,18 +242,26 @@ final class Snippets_Page {
 		$text  = array(
 			'view'    => 'view',
 			's'       => 'search',
-			'month'   => 'month',
 			'orderby' => 'orderby',
-			'order'   => 'order',
 		);
 		foreach ( $text as $param => $key ) {
 			if ( isset( $_GET[ $param ] ) && '' !== $_GET[ $param ] ) {
 				$query[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $param ] ) );
 			}
 		}
-		foreach ( array( 'type', 'location', 'tag', 'targeting' ) as $param ) {
+		// The list sorts by these; an older link's other sort opens on the default.
+		if ( isset( $query['orderby'] ) && ! in_array( $query['orderby'], array( 'modified', 'title', 'priority' ), true ) ) {
+			unset( $query['orderby'] );
+		}
+		// One type and one tag at a time. Older links could list several, and
+		// the filters they also carried (placement, targeting, month) are
+		// gone; the first value still applies and the rest are ignored.
+		foreach ( array( 'type', 'tag' ) as $param ) {
 			if ( isset( $_GET[ $param ] ) && '' !== $_GET[ $param ] ) {
-				$query[ $param ] = array_values( array_filter( array_map( 'sanitize_key', explode( ',', sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) ) ) ) );
+				$values = array_filter( array_map( 'sanitize_key', explode( ',', sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) ) ) );
+				if ( $values ) {
+					$query[ $param ] = array( reset( $values ) );
+				}
 			}
 		}
 		if ( ! empty( $_GET['paged'] ) ) {

@@ -62,7 +62,9 @@ function skeletonCell( column, position ) {
  * @param {Array}    props.rows         Rows.
  * @param {Function} props.rowKey       row => unique key.
  * @param {Object}   props.selection    { selected: keys[], onChange( keys ),
- *                                      label( row ) } or null.
+ *                                      label( row ), width } or null.
+ *                                      Width is the checkbox column's
+ *                                      (default 56px).
  * @param {Object}   props.sort         { key, direction, onChange( key,
  *                                      direction ) } or null.
  * @param {string}   props.density      comfortable (64px) or compact (44px).
@@ -120,7 +122,14 @@ export default function Table( {
 	};
 
 	const allColumns = selection
-		? [ { key: '__select', width: '56px', label: '' }, ...columns ]
+		? [
+				{
+					key: '__select',
+					width: selection.width || '56px',
+					label: '',
+				},
+				...columns,
+			]
 		: columns;
 	const visible = allColumns.filter( ( column ) => ! column.hidden );
 
@@ -324,7 +333,8 @@ export default function Table( {
 }
 
 /**
- * The floating bar of bulk actions while rows are selected.
+ * The bar of bulk actions while rows are selected: "N selected", the
+ * actions, then Clear.
  *
  * @param {Object}   props          Props.
  * @param {number}   props.count    How many are selected.
@@ -346,16 +356,14 @@ export function BulkBar( { count, onClear, children } ) {
 					count
 				) }
 			</span>
-			{ children }
-			<IconButton
-				icon="close"
-				label={ __( 'Clear selection', 'scriptdock' ) }
-				variant="on-ink"
-				size="compact"
-				iconSize={ 14 }
-				stroke={ 2.2 }
+			<span className="sd-bulkbar__actions">{ children }</span>
+			<button
+				type="button"
+				className="sd-bulkbar__clear"
 				onClick={ onClear }
-			/>
+			>
+				{ __( 'Clear', 'scriptdock' ) }
+			</button>
 		</div>
 	);
 }

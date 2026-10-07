@@ -1,26 +1,29 @@
 /**
- * Manage tags (S14): every tag with how many snippets use it, rename in
- * place, delete with a confirmation, merge when a rename matches another
- * tag, and new tags. Replaces WordPress's tag screen for snippets.
+ * Manage tags (S14): every tag with how many snippets use it. Click a tag to
+ * filter the list by it; rename in place (merging when the new name is
+ * taken), delete with a confirmation, and add new tags at the bottom.
+ * Replaces WordPress's tag screen for snippets.
  */
 import { Fragment, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { speak } from '@wordpress/a11y';
-import { Button, ConfirmDialog, IconButton, Modal } from '../components';
+import { Button, ConfirmDialog, Modal } from '../components';
 import { errorMessage, tagsApi } from './api';
 
 /**
- * @param {Object}   props         Props.
- * @param {boolean}  props.open    Open.
- * @param {Array}    props.tags    Tags with counts.
- * @param {Function} props.onTags  Called with the new tag list.
- * @param {Function} props.onClose Closes the dialog.
+ * @param {Object}   props          Props.
+ * @param {boolean}  props.open     Open.
+ * @param {Array}    props.tags     Tags with counts.
+ * @param {Function} props.onTags   Called with the new tag list.
+ * @param {Function} props.onFilter Called with a tag ID to filter by.
+ * @param {Function} props.onClose  Closes the dialog.
  * @return {Element} The dialog.
  */
-export default function TagsModal( { open, tags, onTags, onClose } ) {
-	const [ editing, setEditing ] = useState( null ); // Tag ID, or 'new'.
+export default function TagsModal( { open, tags, onTags, onFilter, onClose } ) {
+	const [ editing, setEditing ] = useState( null ); // Tag ID being renamed.
 	const [ name, setName ] = useState( '' );
-	const [ problem, setProblem ] = useState( null ); // { message, mergeInto }.
+	const [ fresh, setFresh ] = useState( '' );
+	const [ problem, setProblem ] = useState( null ); // { where, message, mergeInto }.
 	const [ saving, setSaving ] = useState( false );
 	const [ deleting, setDeleting ] = useState( null );
 	const input = useRef();
@@ -32,11 +35,19 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 		}
 	}, [ editing ] );
 
+	useEffect( () => {
+		if ( ! open ) {
+			setEditing( null );
+			setFresh( '' );
+			setProblem( null );
+		}
+	}, [ open ] );
+
 	const refresh = () => tagsApi.list().then( onTags );
 
-	const start = ( tag ) => {
-		setEditing( tag ? tag.id : 'new' );
-		setName( tag ? tag.name : '' );
+	const startRename = ( tag ) => {
+		setEditing( tag.id );
+		setName( tag.name );
 		setProblem( null );
 	};
 
@@ -45,25 +56,21 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 		setProblem( null );
 	};
 
-	const save = () => {
+	const rename = () => {
 		const value = name.trim();
 		if ( ! value ) {
-			setProblem( { message: __( 'Enter a tag name.', 'scriptdock' ) } );
+			setProblem( {
+				where: 'rename',
+				message: __( 'Enter a tag name.', 'scriptdock' ),
+			} );
 			return;
 		}
 		setSaving( true );
-		const request =
-			editing === 'new'
-				? tagsApi.create( value )
-				: tagsApi.rename( editing, value );
-		request
+		tagsApi
+			.rename( editing, value )
 			.then( () => refresh() )
 			.then( () => {
-				speak(
-					editing === 'new'
-						? __( 'Tag created.', 'scriptdock' )
-						: __( 'Tag renamed.', 'scriptdock' )
-				);
+				speak( __( 'Tag renamed.', 'scriptdock' ) );
 				setEditing( null );
 			} )
 			.catch( ( error ) => {
@@ -73,10 +80,32 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 					error.data &&
 					tags.find( ( tag ) => tag.id === error.data.id );
 				setProblem( {
+					where: 'rename',
 					message: errorMessage( error ),
-					mergeInto: editing !== 'new' && existing ? existing : null,
+					mergeInto: existing || null,
 				} );
 			} )
+			.finally( () => setSaving( false ) );
+	};
+
+	// New tags are trimmed and lower case, the way the list shows them.
+	const add = () => {
+		const value = fresh.trim().toLowerCase();
+		if ( ! value ) {
+			return;
+		}
+		setSaving( true );
+		tagsApi
+			.create( value )
+			.then( () => refresh() )
+			.then( () => {
+				speak( __( 'Tag added.', 'scriptdock' ) );
+				setFresh( '' );
+				setProblem( null );
+			} )
+			.catch( ( error ) =>
+				setProblem( { where: 'add', message: errorMessage( error ) } )
+			)
 			.finally( () => setSaving( false ) );
 	};
 
@@ -91,7 +120,10 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				setProblem( null );
 			} )
 			.catch( ( error ) =>
-				setProblem( { message: errorMessage( error ) } )
+				setProblem( {
+					where: 'rename',
+					message: errorMessage( error ),
+				} )
 			)
 			.finally( () => setSaving( false ) );
 	};
@@ -104,28 +136,26 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 			.then( () => refresh() )
 			.then( () => speak( __( 'Tag deleted.', 'scriptdock' ) ) )
 			.catch( ( error ) =>
-				setProblem( { message: errorMessage( error ) } )
+				setProblem( { where: 'add', message: errorMessage( error ) } )
 			);
 	};
 
-	const onKeyDown = ( event ) => {
+	const onRenameKey = ( event ) => {
 		if ( event.key === 'Enter' ) {
 			event.preventDefault();
-			save();
+			rename();
 		} else if ( event.key === 'Escape' ) {
-			// Leave the dialog open; just stop editing.
+			// Leave the dialog open; just stop renaming.
 			event.preventDefault();
 			event.stopPropagation();
 			cancel();
 		}
 	};
 
-	const editor = (
+	const renameRow = (
 		<li className="sd-tags-manager__row is-editing">
 			<label className="sd-visually-hidden" htmlFor="sd-tag-name">
-				{ editing === 'new'
-					? __( 'New tag name', 'scriptdock' )
-					: __( 'Tag name', 'scriptdock' ) }
+				{ __( 'Tag name', 'scriptdock' ) }
 			</label>
 			<input
 				ref={ input }
@@ -134,7 +164,7 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				className="sd-input"
 				value={ name }
 				onChange={ ( event ) => setName( event.target.value ) }
-				onKeyDown={ onKeyDown }
+				onKeyDown={ onRenameKey }
 				aria-invalid={ problem ? true : undefined }
 				aria-describedby={ problem ? 'sd-tag-problem' : undefined }
 				maxLength={ 190 }
@@ -143,7 +173,7 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				<Button
 					variant="primary"
 					size="sm"
-					onClick={ save }
+					onClick={ rename }
 					loading={ saving }
 				>
 					{ __( 'Save', 'scriptdock' ) }
@@ -152,7 +182,7 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 					{ __( 'Cancel', 'scriptdock' ) }
 				</Button>
 			</span>
-			{ problem && (
+			{ problem && problem.where === 'rename' && (
 				<p
 					id="sd-tag-problem"
 					className="sd-tags-manager__problem"
@@ -183,25 +213,65 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				onClose={ onClose }
 				title={ __( 'Manage tags', 'scriptdock' ) }
 				subtitle={ __(
-					'Tags are shared across all snippets.',
+					'Click a tag to filter snippets by it.',
 					'scriptdock'
 				) }
 				className="sd-tags-manager"
 				footer={
-					<>
-						<Button
-							className="sd-tags-manager__new"
-							onClick={ () => start( null ) }
+					<div className="sd-tags-manager__add">
+						<label
+							className="sd-visually-hidden"
+							htmlFor="sd-tag-new"
 						>
-							{ __( '+ New tag', 'scriptdock' ) }
+							{ __( 'New tag', 'scriptdock' ) }
+						</label>
+						<input
+							id="sd-tag-new"
+							type="text"
+							className="sd-input"
+							placeholder={ __( 'New tag name', 'scriptdock' ) }
+							value={ fresh }
+							onChange={ ( event ) =>
+								setFresh( event.target.value )
+							}
+							onKeyDown={ ( event ) => {
+								if ( event.key === 'Enter' ) {
+									event.preventDefault();
+									add();
+								}
+							} }
+							aria-invalid={
+								problem && problem.where === 'add'
+									? true
+									: undefined
+							}
+							aria-describedby={
+								problem && problem.where === 'add'
+									? 'sd-tag-add-problem'
+									: undefined
+							}
+							maxLength={ 190 }
+						/>
+						<Button
+							variant="primary"
+							onClick={ add }
+							disabled={ ! fresh.trim() || saving }
+						>
+							{ __( 'Add tag', 'scriptdock' ) }
 						</Button>
-						<Button variant="primary" onClick={ onClose }>
-							{ __( 'Done', 'scriptdock' ) }
-						</Button>
-					</>
+						{ problem && problem.where === 'add' && (
+							<p
+								id="sd-tag-add-problem"
+								className="sd-tags-manager__problem"
+								role="alert"
+							>
+								{ problem.message }
+							</p>
+						) }
+					</div>
 				}
 			>
-				{ tags.length === 0 && editing !== 'new' && (
+				{ tags.length === 0 && (
 					<p className="sd-tags-manager__empty">
 						{ __(
 							'No tags yet. Tags help you find snippets by purpose, such as analytics or design.',
@@ -212,33 +282,42 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 				<ul className="sd-tags-manager__list">
 					{ tags.map( ( tag ) =>
 						editing === tag.id ? (
-							<Fragment key={ tag.id }>{ editor }</Fragment>
+							<Fragment key={ tag.id }>{ renameRow }</Fragment>
 						) : (
 							<li key={ tag.id } className="sd-tags-manager__row">
-								<span
+								<button
+									type="button"
 									className="sd-tags-manager__name"
 									dir="auto"
+									onClick={ () => onFilter( tag.id ) }
+									aria-label={ sprintf(
+										/* translators: %s: tag name. */
+										__(
+											'Show snippets tagged %s',
+											'scriptdock'
+										),
+										tag.name
+									) }
 								>
 									{ tag.name }
-								</span>
+								</button>
 								<span className="sd-tags-manager__count">
-									{ tag.count
-										? sprintf(
-												/* translators: %d: number of snippets. */
-												_n(
-													'%d snippet',
-													'%d snippets',
-													tag.count,
-													'scriptdock'
-												),
-												tag.count
-											)
-										: __( 'Not used', 'scriptdock' ) }
+									{ sprintf(
+										/* translators: %d: number of snippets. */
+										_n(
+											'%d snippet',
+											'%d snippets',
+											tag.count,
+											'scriptdock'
+										),
+										tag.count
+									) }
 								</span>
 								<span className="sd-tags-manager__buttons">
-									<Button
-										size="sm"
-										onClick={ () => start( tag ) }
+									<button
+										type="button"
+										className="sd-tags-manager__text-button"
+										onClick={ () => startRename( tag ) }
 										aria-label={ sprintf(
 											/* translators: %s: tag name. */
 											__( 'Rename %s tag', 'scriptdock' ),
@@ -246,23 +325,23 @@ export default function TagsModal( { open, tags, onTags, onClose } ) {
 										) }
 									>
 										{ __( 'Rename', 'scriptdock' ) }
-									</Button>
-									<IconButton
-										icon="trash"
-										variant="ghost"
-										label={ sprintf(
+									</button>
+									<button
+										type="button"
+										className="sd-tags-manager__text-button is-danger"
+										onClick={ () => setDeleting( tag ) }
+										aria-label={ sprintf(
 											/* translators: %s: tag name. */
 											__( 'Delete %s tag', 'scriptdock' ),
 											tag.name
 										) }
-										size="sm"
-										onClick={ () => setDeleting( tag ) }
-									/>
+									>
+										{ __( 'Delete', 'scriptdock' ) }
+									</button>
 								</span>
 							</li>
 						)
 					) }
-					{ editing === 'new' && editor }
 				</ul>
 			</Modal>
 			<ConfirmDialog

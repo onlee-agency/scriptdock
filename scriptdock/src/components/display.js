@@ -31,8 +31,9 @@ const TYPE_ICONS = {
  * @param {Object} props       Props.
  * @param {string} props.type  php, html, css, js or universal.
  * @param {string} props.size  md (28, with icon), row (26, with icon, for
- *                             table rows), sm (24), xs (22) or table
- *                             (20, the Pages code map).
+ *                             table rows), list (26, the Snippets list),
+ *                             sm (24), xs (22) or table (20, the Pages
+ *                             code map).
  * @param {string} props.label Override ("JS" in tight spots).
  * @return {Element} The chip.
  */

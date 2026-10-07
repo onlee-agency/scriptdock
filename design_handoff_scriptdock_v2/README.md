@@ -435,3 +435,8 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
    - **Off switch edge:** the off switch keeps a 1px `#8F8E8A` (gray-400) edge, which is 3.3:1 on white. The prototype's `#D9D8D4` edge is 1.4:1 and fails the §2 rule that controls must be ≥ 3:1.
    - **Locked switch:** the knob stays on its own side (on or off) with a padlock inside, over a `#F3F2EF` track with a dashed gray-400 edge. The prototype centres the knob, which hides whether the snippet is on.
    - **Destructive buttons:** they use `#B32D2E` everywhere (6.6:1 with white text), not `#D63638` (4.4:1, which fails AA).
+7. **Update the design files to match the build** (decided in build step 2):
+   - **Narrow top bar, collapse order:** the top bar steps down only as far as it has to.
+     1. When the full row doesn't fit (from about 1180px with the WordPress menu open), the ⌘K search pill becomes a 40px round search button.
+     2. If it still doesn't fit (about 1100px), the **Header & Footer** tab moves to the top of the More menu. More then shows the active dot while Header & Footer is open.
+     3. At 782px and below, the bar becomes logo + menu button + round New button. The menu lists all nine screens: the five tabs, a divider, then the four More screens.

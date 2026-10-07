@@ -90,7 +90,10 @@
 .sd-app .sd-pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 7px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .sd-app .sd-pills__pill,
@@ -134,63 +137,28 @@
 	color: var(--sd-on-ink-muted);
 }
 
-/* Something needs attention: danger fill, a dot, bold. */
-.sd-app .sd-pills__pill--danger,
-.sd-app .sd-pills__pill--danger:focus,
-.sd-app .sd-pills__pill--danger:hover {
+/* Something needs attention (Needs review, Errors with a count above 0):
+   danger fill and bold. Selected, it turns ink like any other pill. */
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error),
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error):focus,
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error):hover {
 	border-color: var(--sd-danger);
 	background: var(--sd-danger-bg);
 	color: var(--sd-danger-text);
 	font-weight: 700;
 }
 
-.sd-app .sd-pills__pill--danger::before {
-	flex-shrink: 0;
-	inline-size: 7px;
-	block-size: 7px;
-	border-radius: 50%;
-	background: var(--sd-danger);
-	content: "";
-}
-
-.sd-app .sd-pills__pill--danger .sd-pills__count {
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error) .sd-pills__count {
 	color: var(--sd-danger-text);
 }
 
-.sd-app .sd-pills__pill--danger:is(.is-current, [aria-current], [aria-selected="true"]) {
-	border-color: var(--sd-danger-text);
-	background: var(--sd-danger-text);
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error):is(.is-current, [aria-current], [aria-selected="true"]) {
+	border-color: var(--sd-ink-900);
+	background: var(--sd-ink-900);
 	color: var(--sd-white);
 }
 
-.sd-app .sd-pills__pill--danger:is(.is-current, [aria-current], [aria-selected="true"])::before {
-	background: var(--sd-white);
-}
-
-.sd-app .sd-pills__pill--danger:is(.is-current, [aria-current], [aria-selected="true"]) .sd-pills__count {
-	color: var(--sd-on-ink-muted);
-}
-
-/* Errors: an outline in danger red, no fill. */
-.sd-app .sd-pills__pill--error,
-.sd-app .sd-pills__pill--error:focus,
-.sd-app .sd-pills__pill--error:hover {
-	border-color: var(--sd-danger);
-	color: var(--sd-danger-text);
-	font-weight: 700;
-}
-
-.sd-app .sd-pills__pill--error .sd-pills__count {
-	color: var(--sd-danger-text);
-}
-
-.sd-app .sd-pills__pill--error:is(.is-current, [aria-current], [aria-selected="true"]) {
-	border-color: var(--sd-danger-text);
-	background: var(--sd-danger-text);
-	color: var(--sd-white);
-}
-
-.sd-app .sd-pills__pill--error:is(.is-current, [aria-current], [aria-selected="true"]) .sd-pills__count {
+.sd-app .sd-pills__pill:is(.sd-pills__pill--danger, .sd-pills__pill--error):is(.is-current, [aria-current], [aria-selected="true"]) .sd-pills__count {
 	color: var(--sd-on-ink-muted);
 }
 

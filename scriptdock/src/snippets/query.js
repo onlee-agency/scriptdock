@@ -7,17 +7,15 @@ import { addQueryArgs } from '@wordpress/url';
 export const DEFAULT_QUERY = {
 	view: 'all',
 	search: '',
-	type: [],
-	location: [],
-	tag: [],
-	targeting: [],
-	month: '',
+	type: '',
+	tag: 0,
 	orderby: 'modified',
-	order: '',
 	page: 1,
 };
 
-const LISTS = [ 'type', 'location', 'tag', 'targeting' ];
+// The sort choices the list offers. Older links that ask for another (type,
+// created) open on Last modified.
+export const SORTS = [ 'modified', 'title', 'priority' ];
 
 /**
  * The query the page opened with.
@@ -27,17 +25,20 @@ const LISTS = [ 'type', 'location', 'tag', 'targeting' ];
  */
 export function initialQuery( from = {} ) {
 	const query = { ...DEFAULT_QUERY };
-	[ 'view', 'search', 'month', 'orderby', 'order' ].forEach( ( key ) => {
+	[ 'view', 'search', 'orderby' ].forEach( ( key ) => {
 		if ( from[ key ] ) {
 			query[ key ] = String( from[ key ] );
 		}
 	} );
-	LISTS.forEach( ( key ) => {
-		if ( Array.isArray( from[ key ] ) ) {
-			query[ key ] =
-				key === 'tag' ? from[ key ].map( Number ) : [ ...from[ key ] ];
-		}
-	} );
+	if ( Array.isArray( from.type ) && from.type.length ) {
+		query.type = String( from.type[ 0 ] );
+	}
+	if ( Array.isArray( from.tag ) && from.tag.length ) {
+		query.tag = Number( from.tag[ 0 ] ) || 0;
+	}
+	if ( ! SORTS.includes( query.orderby ) ) {
+		query.orderby = 'modified';
+	}
 	if ( from.page ) {
 		query.page = Math.max( 1, Number( from.page ) || 1 );
 	}
@@ -45,45 +46,13 @@ export function initialQuery( from = {} ) {
 }
 
 /**
- * How many filters are on (not counting the search).
- *
- * @param {Object} query Query.
- * @return {number} Count.
- */
-export function filterCount( query ) {
-	return (
-		LISTS.reduce( ( count, key ) => count + query[ key ].length, 0 ) +
-		( query.month ? 1 : 0 )
-	);
-}
-
-/**
- * Whether a search or a filter narrows the list.
+ * Whether a search, type or tag narrows the list.
  *
  * @param {Object} query Query.
  * @return {boolean} Whether it does.
  */
 export function isNarrowed( query ) {
-	return !! query.search || filterCount( query ) > 0;
-}
-
-/**
- * The query with every filter and the search cleared; view and sort stay.
- *
- * @param {Object} query Query.
- * @return {Object} Query.
- */
-export function withoutFilters( query ) {
-	return {
-		...query,
-		search: '',
-		type: [],
-		location: [],
-		tag: [],
-		targeting: [],
-		month: '',
-		page: 1,
-	};
+	return !! query.search || !! query.type || !! query.tag;
 }
 
 /**
@@ -101,19 +70,14 @@ export function queryUrl( base, query ) {
 	if ( query.search ) {
 		args.s = query.search;
 	}
-	LISTS.forEach( ( key ) => {
-		if ( query[ key ].length ) {
-			args[ key ] = query[ key ].join( ',' );
-		}
-	} );
-	if ( query.month ) {
-		args.month = query.month;
+	if ( query.type ) {
+		args.type = query.type;
+	}
+	if ( query.tag ) {
+		args.tag = query.tag;
 	}
 	if ( query.orderby !== 'modified' ) {
 		args.orderby = query.orderby;
-	}
-	if ( query.order ) {
-		args.order = query.order;
 	}
 	if ( query.page > 1 ) {
 		args.paged = query.page;

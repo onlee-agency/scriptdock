@@ -1,7 +1,9 @@
 /**
- * The snippet editor (S04). Changes collect in a draft and save together:
- * the switch, the code, the notes and the loading options alike. ⌘S or
- * Ctrl+S saves from anywhere, and leaving with unsaved changes asks first.
+ * The snippet editor (S04b). Changes collect in a draft and save together:
+ * the switch, the code, where it runs, the details and the loading options
+ * alike. ⌘S or Ctrl+S saves from anywhere. Saving is blocked while the code
+ * has a problem or "Only these" has nothing ticked, and the bar says why.
+ * Leaving with unsaved changes asks first, whichever way you leave.
  */
 import {
 	useCallback,
@@ -17,37 +19,40 @@ import {
 	CodeEditor,
 	ConfirmDialog,
 	EmptyState,
+	Icon,
 	Illustration,
-	TabPanel,
-	Tabs,
 	copyText,
 	cx,
 	useToast,
 } from '../components';
 import * as api from './api';
-import { changedFields, changedPhrases, fileName, toDraft } from './draft';
+import { changedFields, fileName, toDraft } from './draft';
 import { TargetingWizard } from '../targeting';
 import HistoryDrawer from './history-drawer';
 import EditorBar, { PhoneBar, PhoneSaveBar } from './editor-bar';
 import {
 	ErrorBanner,
+	GroupBar,
 	ReadOnlyBanner,
+	ReviewBanner,
 	SafeModeBanner,
-	TamperedBanner,
+	TestBanner,
+	TokensBanner,
 	TrashBanner,
 } from './banners';
-import TypePicker from './type-picker';
-import WhereCard from './where-card';
+import WhereRuns, { moduleList } from './where-runs';
+import PlainLanguage from './plain-language';
 import LoadingCard from './loading-card';
 import {
 	DetailsCard,
 	HistoryCard,
+	ModulesCard,
 	OptionsCard,
 	RunCard,
-	SafetyCard,
 } from './sidebar';
 import RunConsole from './run-console';
 import useLeaveGuard from './use-leave-guard';
+import { ago } from '../snippets/messages';
 
 const boot = window.sdEditor || {};
 
@@ -86,43 +91,6 @@ function placeholders() {
 		universal:
 			'<p>Hello, <?php echo esc_html( wp_get_current_user()->display_name ); ?>.</p>',
 	};
-}
-
-/**
- * What the leave dialog says was changed.
- *
- * @param {string[]} fields Changed fields.
- * @return {string} Sentence.
- */
-function leaveText( fields ) {
-	const phrases = changedPhrases( fields );
-	if ( phrases.length === 1 ) {
-		return sprintf(
-			/* translators: %s: what changed, for example "the code". */
-			__( 'You changed %s. That change will be lost.', 'scriptdock' ),
-			phrases[ 0 ]
-		);
-	}
-	if ( phrases.length === 2 ) {
-		return sprintf(
-			/* translators: 1: what changed, for example "the code", 2: what else changed, for example "the notes". */
-			__(
-				'You changed %1$s and %2$s. Those changes will be lost.',
-				'scriptdock'
-			),
-			phrases[ 0 ],
-			phrases[ 1 ]
-		);
-	}
-	return sprintf(
-		/* translators: 1: what changed, for example "the code", 2: what else changed, for example "the notes". */
-		__(
-			'You changed %1$s, %2$s and more. Those changes will be lost.',
-			'scriptdock'
-		),
-		phrases[ 0 ],
-		phrases[ 1 ]
-	);
 }
 
 /**
@@ -171,12 +139,21 @@ export default function App() {
 }
 
 /**
+ * Placeholder values in the code, such as %%CONTAINER_ID%%.
+ *
+ * @param {string} code Code.
+ * @return {string[]} The placeholders, each once.
+ */
+function placeholderTokens( code ) {
+	return [ ...new Set( ( code || '' ).match( /%%[A-Z0-9_]+%%/g ) || [] ) ];
+}
+
+/**
  * @return {Element} The editor.
  */
 function Editor() {
 	const toast = useToast();
 	const phone = useMediaQuery( '(max-width: 782px)' );
-	const tablet = useMediaQuery( '(max-width: 1024px)' );
 	const code = useRef();
 
 	const [ saved, setSaved ] = useState( boot.snippet );
@@ -199,8 +176,9 @@ function Editor() {
 	const [ confirm, setConfirm ] = useState( null );
 	const [ approving, setApproving ] = useState( false );
 	const [ untrashing, setUntrashing ] = useState( false );
-	const [ tab, setTab ] = useState( 'details' );
 	const [ wizard, setWizard ] = useState( false );
+	const [ lintErrors, setLintErrors ] = useState( [] );
+	const [ issue, setIssue ] = useState( '' );
 	const [ history, setHistory ] = useState(
 		boot.history ? { revision: boot.history } : null
 	);
@@ -229,21 +207,22 @@ function Editor() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [] );
 
-	// Changing the type keeps the placement when the new type can use it.
+	// Changing to PHP moves the snippet to "Run everywhere"; changing away
+	// keeps the placement when the new type can use it.
 	const changeType = ( type ) =>
 		setDraft( ( current ) => {
 			const place = boot.locations.find(
 				( item ) => item.value === current.location
 			);
 			const info = boot.types.find( ( item ) => item.value === type );
-			return {
-				...current,
-				type,
-				location:
+			let location = info.defaultLocation;
+			if ( type !== 'php' || current.type === 'php' ) {
+				location =
 					place && place.types.includes( type )
 						? current.location
-						: info.defaultLocation,
-			};
+						: info.defaultLocation;
+			}
+			return { ...current, type, location };
 		} );
 
 	// The sentence follows the draft once placement or rules differ from
@@ -269,15 +248,60 @@ function Editor() {
 		}
 		let current = true;
 		setDescribing( true );
-		api.describe( draft )
-			.then( ( found ) => current && setTargeting( found ) )
-			.catch( () => {} )
-			.finally( () => current && setDescribing( false ) );
+		const timer = window.setTimeout( () => {
+			api.describe( draft )
+				.then( ( found ) => current && setTargeting( found ) )
+				.catch( () => {} )
+				.finally( () => current && setDescribing( false ) );
+		}, 250 );
 		return () => {
 			current = false;
+			window.clearTimeout( timer );
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ where, savedWhere ] );
+
+	// The recorded error's line, while the code is still what failed. It is
+	// marked, but it does not block saving: saving the fix is the point.
+	const sameCode = draft.code === base.code;
+	const runtimeErrors = useMemo(
+		() =>
+			saved.error && saved.error.line && sameCode
+				? [ { line: saved.error.line, message: saved.error.message } ]
+				: [],
+		[ saved.error, sameCode ]
+	);
+	const problem = lintErrors.find(
+		( error ) =>
+			! runtimeErrors.some(
+				( known ) =>
+					known.line === error.line && known.message === error.message
+			)
+	);
+	const reviewMarks = useMemo(
+		() =>
+			! saved.trusted && saved.review && saved.review.line && sameCode
+				? [ { line: saved.review.line } ]
+				: [],
+		[ saved.trusted, saved.review, sameCode ]
+	);
+
+	/**
+	 * Why saving is blocked, or '' when it is not.
+	 *
+	 * @return {string} For the save bar.
+	 */
+	const blocked = () => {
+		if ( problem ) {
+			return sprintf(
+				/* translators: 1: line number, 2: what is wrong. */
+				__( 'line %1$d: %2$s', 'scriptdock' ),
+				problem.line,
+				problem.message
+			);
+		}
+		return issue ? issue.charAt( 0 ).toLowerCase() + issue.slice( 1 ) : '';
+	};
 
 	/**
 	 * Takes in a saved snippet. The draft follows it unless it changed
@@ -296,16 +320,57 @@ function Editor() {
 			return switchedOff ? { ...current, active: false } : current;
 		} );
 		if ( ! saved.id && item.id ) {
-			window.history.replaceState( null, '', item.edit_url );
+			window.history.replaceState(
+				window.history.state,
+				'',
+				item.edit_url
+			);
 		}
 	};
 
-	const save = ( { active = draft.active, copy = false } = {} ) => {
+	const save = ( {
+		active = draft.active,
+		copy = false,
+		force = false,
+		message = null,
+	} = {} ) => {
 		if ( saving || ! canEdit ) {
 			return;
 		}
+		if ( problem ) {
+			toast.show( {
+				tone: 'error',
+				message: sprintf(
+					/* translators: %d: line number. */
+					__(
+						'Fix the problem on line %d before saving',
+						'scriptdock'
+					),
+					problem.line
+				),
+			} );
+			code.current?.jumpToLine( problem.line );
+			return;
+		}
+		if ( issue ) {
+			toast.show( { tone: 'error', message: issue } );
+			return;
+		}
+		if ( ! draft.title.trim() ) {
+			toast.show( {
+				tone: 'error',
+				message: __( 'Give the snippet a name first', 'scriptdock' ),
+			} );
+			document.querySelector( '.sd-editbar__name' )?.focus();
+			return;
+		}
 		const sent = { ...draft, active };
-		if ( ! copy && ! changedFields( sent, base ).length ) {
+		if (
+			! copy &&
+			! force &&
+			! isNew &&
+			! changedFields( sent, base ).length
+		) {
 			return;
 		}
 		const payload = copy
@@ -335,14 +400,18 @@ function Editor() {
 						message: response.notice.message,
 					} );
 				} else {
-					toast.show( {
-						message: response.item.active
-							? __( 'Snippet saved and active.', 'scriptdock' )
-							: __(
-									'Snippet saved. It is switched off.',
-									'scriptdock'
-								),
-					} );
+					const done = isNew
+						? sprintf(
+								/* translators: %s: snippet title. */
+								__( '“%s” created', 'scriptdock' ),
+								response.item.title
+							)
+						: sprintf(
+								/* translators: %s: snippet title. */
+								__( '“%s” saved', 'scriptdock' ),
+								response.item.title
+							);
+					toast.show( { message: message || done } );
 				}
 			} )
 			.catch( ( error ) => {
@@ -369,7 +438,8 @@ function Editor() {
 					message: api.errorMessage( error ),
 					action: {
 						label: __( 'Retry', 'scriptdock' ),
-						onClick: () => saveRef.current( { active, copy } ),
+						onClick: () =>
+							saveRef.current( { active, copy, force, message } ),
 					},
 				} );
 			} )
@@ -419,34 +489,40 @@ function Editor() {
 			return item;
 		} );
 
+	// Approve and turn on: saves what is in the editor, which trusts it
+	// again, and switches it on.
 	const approve = () => {
 		setApproving( true );
-		api.act( saved.id, 'approve' )
-			.then( reload )
-			.then( ( item ) =>
-				toast.show( {
-					message: item.active
-						? __(
-								'Approved. The snippet runs again.',
-								'scriptdock'
-							)
-						: __( 'Approved.', 'scriptdock' ),
-				} )
-			)
-			.catch( ( error ) => {
-				toast.show( {
-					tone: 'error',
-					message:
-						error && error.code === 'scriptdock_test_fatal'
-							? __(
-									'It crashed when ScriptDock tried it, so it stays paused.',
-									'scriptdock'
-								)
-							: api.errorMessage( error ),
-				} );
-				reload().catch( () => {} );
-			} )
-			.finally( () => setApproving( false ) );
+		save( {
+			active: true,
+			force: true,
+			message: sprintf(
+				/* translators: %s: snippet title. */
+				__( 'Approved. “%s” is running again', 'scriptdock' ),
+				draft.title
+			),
+		} );
+		setApproving( false );
+	};
+
+	// The one line added outside ScriptDock, taken out of the draft.
+	const reviewLine =
+		! saved.trusted &&
+		saved.review &&
+		saved.review.line &&
+		saved.review.added === 1
+			? saved.review.line
+			: 0;
+	const removeAddedLine = () => {
+		const lines = draft.code.split( '\n' );
+		lines.splice( reviewLine - 1, 1 );
+		update( { code: lines.join( '\n' ) } );
+		toast.show( {
+			message: __(
+				'Line removed. Approve to save and turn it on.',
+				'scriptdock'
+			),
+		} );
 	};
 
 	const untrash = () => {
@@ -551,6 +627,25 @@ function Editor() {
 	const menuItems = isNew
 		? []
 		: [
+				...( canEdit
+					? [
+							{
+								label: __( 'Save & deactivate', 'scriptdock' ),
+								icon: 'check',
+								onClick: () => {
+									update( { active: false } );
+									save( { active: false, force: true } );
+								},
+								disabled: ! ( saved.active || draft.active ),
+							},
+							{
+								label: __( 'Save as copy', 'scriptdock' ),
+								icon: 'copy',
+								onClick: () => save( { copy: true } ),
+							},
+							{ separator: true },
+						]
+					: [] ),
 				{
 					label: __( 'Duplicate', 'scriptdock' ),
 					icon: 'copy',
@@ -562,11 +657,6 @@ function Editor() {
 					icon: 'download',
 					onClick: exportIt,
 				},
-				{
-					label: __( 'History', 'scriptdock' ),
-					icon: 'history',
-					onClick: () => openHistory(),
-				},
 				...( base.location === 'shortcode'
 					? [
 							{
@@ -576,32 +666,11 @@ function Editor() {
 							},
 						]
 					: [] ),
-				...( saved.status === 'trash'
-					? []
-					: [
-							{ separator: true },
-							{
-								label: __( 'Move to trash', 'scriptdock' ),
-								icon: 'trash',
-								danger: true,
-								onClick: () => setConfirm( { kind: 'trash' } ),
-							},
-						] ),
 			];
 
 	const lintPhp = useCallback(
 		( value ) => api.lintPhp( value, draft.type ),
 		[ draft.type ]
-	);
-
-	// The recorded error's line, while the code is still what failed.
-	const sameCode = draft.code === base.code;
-	const runtimeErrors = useMemo(
-		() =>
-			saved.error && saved.error.line && sameCode
-				? [ { line: saved.error.line, message: saved.error.message } ]
-				: [],
-		[ saved.error, sameCode ]
 	);
 
 	const jump = ( line ) => {
@@ -611,11 +680,8 @@ function Editor() {
 		code.current?.jumpToLine( line );
 	};
 
-	const placement =
-		(
-			boot.locations.find( ( item ) => item.value === draft.location ) ||
-			{}
-		).short || '';
+	const place =
+		boot.locations.find( ( item ) => item.value === draft.location ) || {};
 
 	// Taking code away is open to every snippet manager, so an admin who
 	// cannot edit PHP may still switch a running snippet off here. It
@@ -646,21 +712,43 @@ function Editor() {
 		onBlockedClick: () =>
 			document
 				.querySelector(
-					'.sd-editor-screen__banners .sd-button--danger-solid'
+					'.sd-editor-screen__banners .sd-button--primary'
 				)
 				?.focus(),
 	};
 
+	// What the bar says: can't save and why, unsaved, not saved yet, or
+	// when it was saved.
+	const why = blocked();
+	let status;
+	if ( why ) {
+		status = {
+			tone: 'error',
+			text: sprintf(
+				/* translators: %s: why it cannot be saved, such as which line has a problem. */
+				__( 'Can’t save: %s', 'scriptdock' ),
+				why
+			),
+		};
+	} else if ( dirty ) {
+		status = { tone: 'dirty', text: __( 'Unsaved changes', 'scriptdock' ) };
+	} else if ( isNew ) {
+		status = { tone: 'saved', text: __( 'Not saved yet', 'scriptdock' ) };
+	} else {
+		status = {
+			tone: 'saved',
+			text: sprintf(
+				/* translators: %s: when, for example "2 min ago". */
+				__( 'Saved %s', 'scriptdock' ),
+				( ago( saved.modified.gmt ) || '' ).toLowerCase()
+			),
+		};
+	}
+
 	const saveProps = {
 		onSave: () => save(),
-		onSaveOff: () => {
-			update( { active: false } );
-			save( { active: false } );
-		},
-		onSaveCopy: () => save( { copy: true } ),
-		disabled: ! dirty || saving,
+		disabled: ! ( dirty || isNew ) || !! why || saving,
 		saving,
-		canSaveOff: saved.active || draft.active,
 	};
 
 	const onDemand = draft.type === 'php' && base.location === 'on_demand';
@@ -675,53 +763,22 @@ function Editor() {
 		);
 	}
 
-	const loadingCard = (
-		<LoadingCard
-			draft={ draft }
-			onOptions={ updateOptions }
-			locations={ boot.locations }
-			assetFiles={ boot.assetFiles }
-			consent={ boot.consent }
-			readOnly={ ! canEdit }
-		/>
-	);
-	const detailsCard = (
-		<DetailsCard
-			draft={ draft }
-			onChange={ update }
-			tags={ boot.tags }
-			readOnly={ ! canEdit }
-		/>
-	);
-	const optionsCard = (
-		<OptionsCard
-			draft={ draft }
-			onOption={ updateOptions }
-			readOnly={ ! canEdit }
-		/>
-	);
-	const safety = (
-		<>
-			<SafetyCard
-				draft={ draft }
-				item={ saved }
-				onOption={ updateOptions }
-				readOnly={ ! canEdit }
-			/>
-			{ onDemand && canEdit && (
-				<RunCard
-					dirty={ dirty }
-					running={ running }
-					blocked={ runBlocked }
-					onRun={ run }
-				/>
-			) }
-			{ ! isNew && (
-				<HistoryCard item={ saved } onOpen={ () => openHistory() } />
-			) }
-		</>
-	);
-	const hasLoading = [ 'html', 'css', 'js' ].includes( draft.type );
+	// See in Pages opens the first page picked, when there is one.
+	const firstPicked =
+		saved.scope &&
+		saved.scope.mode === 'pick' &&
+		saved.scope.items.length &&
+		where === savedWhere
+			? saved.scope.items[ 0 ]
+			: null;
+	const pagesUrl = firstPicked
+		? `${ boot.urls.pages }&item=${ firstPicked.kind }-${ firstPicked.id }`
+		: boot.urls.pages;
+
+	const modulesOn = moduleList()
+		.filter( ( item ) => boot.modules && boot.modules[ item.key ] )
+		.map( ( item ) => item.label );
+	const tokens = placeholderTokens( draft.code );
 
 	const heading = isNew
 		? __( 'New snippet', 'scriptdock' )
@@ -732,12 +789,37 @@ function Editor() {
 			);
 
 	// WordPress names the tab when the page loads, so saving a new snippet
-	// would leave it reading "Add Snippet" for the rest of the visit. The
-	// site's part of the title is kept.
+	// would leave it reading "Edit snippet" with no name for the rest of the
+	// visit. The site's part of the title is kept.
 	useEffect( () => {
 		const tail = document.title.slice( document.title.indexOf( ' ‹ ' ) );
 		document.title = tail ? heading + tail : heading;
 	}, [ heading ] );
+
+	const rail = (
+		<>
+			<PlainLanguage
+				targeting={ targeting }
+				pending={ describing }
+				draft={ draft }
+				place={ place }
+				pagesUrl={ pagesUrl }
+			/>
+			{ onDemand && canEdit && (
+				<RunCard
+					dirty={ dirty }
+					running={ running }
+					blocked={ runBlocked }
+					onRun={ run }
+				/>
+			) }
+			<ModulesCard modules={ modulesOn } url={ boot.urls.modules } />
+			<HistoryCard
+				item={ saved }
+				onOpen={ isNew ? null : () => openHistory() }
+			/>
+		</>
+	);
 
 	return (
 		<div className={ cx( 'sd-editor-screen__inner', phone && 'is-phone' ) }>
@@ -746,7 +828,7 @@ function Editor() {
 			{ phone ? (
 				<PhoneBar
 					draft={ draft }
-					placement={ placement }
+					placement={ place.short || '' }
 					listUrl={ boot.urls.list }
 					switchProps={ switchProps }
 				/>
@@ -754,14 +836,16 @@ function Editor() {
 				<EditorBar
 					draft={ draft }
 					onTitle={ ( title ) => update( { title } ) }
+					types={ boot.types }
+					onType={ changeType }
 					isNew={ isNew }
-					dirty={ dirty }
 					canEdit={ canEdit }
+					status={ status }
 					switchProps={ switchProps }
 					save={ saveProps }
+					onTrash={ () => setConfirm( { kind: 'trash' } ) }
 					menuItems={ menuItems }
 					listUrl={ boot.urls.list }
-					compact={ tablet }
 				/>
 			) }
 
@@ -781,16 +865,33 @@ function Editor() {
 						canSwitchOff={ switchOffOnly }
 					/>
 				) }
-				{ ! saved.trusted && (
-					<TamperedBanner
-						item={ saved }
-						onHistory={ () => openHistory() }
-						approving={ approving }
-						onApprove={ approve }
-					/>
-				) }
 				{ saved.error && (
 					<ErrorBanner item={ saved } onJump={ jump } />
+				) }
+				{ ! saved.trusted && (
+					<ReviewBanner
+						item={ saved }
+						approving={ approving || saving }
+						onApprove={ approve }
+						onRemove={
+							reviewLine && sameCode ? removeAddedLine : null
+						}
+						onKeep={ () => go( boot.urls.list ) }
+					/>
+				) }
+				{ saved.group && (
+					<GroupBar
+						group={ saved.group }
+						current={ saved.id }
+						onOpen={ go }
+					/>
+				) }
+				{ tokens.length > 0 && <TokensBanner tokens={ tokens } /> }
+				{ draft.options.test_mode && (
+					<TestBanner
+						canEdit={ canEdit }
+						onOff={ () => updateOptions( { test_mode: false } ) }
+					/>
 				) }
 			</div>
 
@@ -802,7 +903,7 @@ function Editor() {
 								className="sd-field__label"
 								htmlFor="sd-title-phone"
 							>
-								{ __( 'Title', 'scriptdock' ) }
+								{ __( 'Snippet name', 'scriptdock' ) }
 							</label>
 							<input
 								id="sd-title-phone"
@@ -822,13 +923,6 @@ function Editor() {
 							/>
 						</div>
 					) }
-					<TypePicker
-						types={ boot.types }
-						value={ draft.type }
-						onChange={ changeType }
-						readOnly={ ! canEdit }
-						reason={ boot.phpReason }
-					/>
 					<CodeEditor
 						key={ draft.type }
 						ref={ code }
@@ -851,12 +945,30 @@ function Editor() {
 						} }
 						readOnly={ ! canEdit }
 						errors={ runtimeErrors }
+						marks={ reviewMarks }
+						onLint={ setLintErrors }
 						lintPhp={ canEdit ? lintPhp : undefined }
 						onSave={ canEdit ? () => saveRef.current() : undefined }
 						smartTags={
 							[ 'html', 'js' ].includes( draft.type )
 								? boot.smartTags
 								: null
+						}
+						tools={
+							! isNew && (
+								<button
+									type="button"
+									className="sd-editor__tool"
+									onClick={ () => openHistory() }
+								>
+									<Icon
+										name="history"
+										size={ 13 }
+										stroke={ 2 }
+									/>
+									{ __( 'History', 'scriptdock' ) }
+								</button>
+							)
 						}
 						placeholder={
 							canEdit ? placeholders()[ draft.type ] : ''
@@ -868,91 +980,59 @@ function Editor() {
 									size="compact"
 									dot="check"
 									onClick={ () => saveRef.current() }
-									disabled={ ! dirty || saving }
+									disabled={ saveProps.disabled }
 									loading={ saving }
 									loadingLabel={ __(
 										'Saving…',
 										'scriptdock'
 									) }
 								>
-									{ __( 'Save', 'scriptdock' ) }
+									{ __( 'Save snippet', 'scriptdock' ) }
 								</Button>
 							)
 						}
 					/>
-					<WhereCard
-						targeting={ targeting }
-						pending={ describing }
+					<WhereRuns
 						draft={ draft }
-						item={ saved }
-						canEdit={ canEdit }
-						onEditTargeting={ () => setWizard( true ) }
+						onChange={ update }
+						onIssue={ setIssue }
+						locations={ boot.locations }
+						pageTypes={ boot.pageTypes || [] }
+						modules={ boot.modules || {} }
+						timezone={ boot.timezone }
+						modulesUrl={ boot.urls.modules }
+						readOnly={ ! canEdit }
+						onAdvanced={ () => setWizard( true ) }
 					/>
-					{ ! phone && loadingCard }
+					<DetailsCard
+						draft={ draft }
+						onChange={ update }
+						onOption={ updateOptions }
+						tags={ boot.tags }
+						readOnly={ ! canEdit }
+					/>
+					<LoadingCard
+						draft={ draft }
+						onOptions={ updateOptions }
+						locations={ boot.locations }
+						assetFiles={ boot.assetFiles }
+						consent={ boot.consent }
+						readOnly={ ! canEdit }
+					/>
+					<OptionsCard
+						draft={ draft }
+						onOption={ updateOptions }
+						readOnly={ ! canEdit }
+					/>
+					{ phone && rail }
 				</div>
 
-				{ phone ? (
-					<div className="sd-editor-screen__tabs">
-						<Tabs
-							label={ __( 'Snippet settings', 'scriptdock' ) }
-							idPrefix="sd-editor-tab"
-							selected={ tab }
-							onSelect={ setTab }
-							tabs={ [
-								{
-									id: 'details',
-									label: __( 'Details', 'scriptdock' ),
-								},
-								...( hasLoading
-									? [
-											{
-												id: 'loading',
-												label: __(
-													'Loading',
-													'scriptdock'
-												),
-											},
-										]
-									: [] ),
-								{
-									id: 'safety',
-									label: __( 'Safety', 'scriptdock' ),
-								},
-							] }
-						/>
-						<TabPanel
-							idPrefix="sd-editor-tab"
-							id="details"
-							hidden={ tab !== 'details' }
-						>
-							{ detailsCard }
-							{ optionsCard }
-						</TabPanel>
-						{ hasLoading && (
-							<TabPanel
-								idPrefix="sd-editor-tab"
-								id="loading"
-								hidden={ tab !== 'loading' }
-							>
-								{ loadingCard }
-							</TabPanel>
-						) }
-						<TabPanel
-							idPrefix="sd-editor-tab"
-							id="safety"
-							hidden={ tab !== 'safety' }
-						>
-							{ safety }
-						</TabPanel>
-					</div>
-				) : (
+				{ ! phone && (
 					<aside
 						className="sd-editor-screen__side"
-						aria-label={ __( 'Snippet settings', 'scriptdock' ) }
+						aria-label={ __( 'Summary', 'scriptdock' ) }
 					>
-						{ detailsCard }
-						{ safety }
-						{ optionsCard }
+						{ rail }
 					</aside>
 				) }
 			</div>
@@ -971,7 +1051,7 @@ function Editor() {
 
 			<ConfirmDialog
 				open={ !! confirm && confirm.kind === 'leave' }
-				title={ __( 'Leave without saving?', 'scriptdock' ) }
+				title={ __( 'Discard unsaved changes?', 'scriptdock' ) }
 				onCancel={ () => setConfirm( null ) }
 				actions={
 					<>
@@ -990,12 +1070,19 @@ function Editor() {
 					</>
 				}
 			>
-				{ dirty && leaveText( changed ) }
+				{ __(
+					'You have changes that are not saved yet. If you leave now, they are lost.',
+					'scriptdock'
+				) }
 			</ConfirmDialog>
 
 			<ConfirmDialog
 				open={ !! confirm && confirm.kind === 'trash' }
-				title={ __( 'Move this snippet to the trash?', 'scriptdock' ) }
+				title={ sprintf(
+					/* translators: %s: snippet title. */
+					__( 'Move “%s” to trash?', 'scriptdock' ),
+					saved.title || __( 'Untitled snippet', 'scriptdock' )
+				) }
 				onCancel={ () => setConfirm( null ) }
 				actions={
 					<>
@@ -1011,15 +1098,10 @@ function Editor() {
 					</>
 				}
 			>
-				{ dirty
-					? __(
-							'It stops running now, and your unsaved changes are lost. You can restore it from the trash.',
-							'scriptdock'
-						)
-					: __(
-							'It stops running now. You can restore it from the trash.',
-							'scriptdock'
-						) }
+				{ __(
+					'It stops running right away. You can restore it from Trash.',
+					'scriptdock'
+				) }
 			</ConfirmDialog>
 
 			{ history && (

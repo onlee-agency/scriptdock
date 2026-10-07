@@ -1,44 +1,35 @@
 /**
- * The Snippets screen (S03): header, status pills, toolbar, the table (or
- * cards on phones), bulk actions, pagination, the trash, the needs-review
- * view, the quick view and Manage tags.
+ * The Snippets screen (S03): header, status pills, toolbar, bulk actions,
+ * the table (or cards on phones), the trash, the needs-review view and
+ * Manage tags.
+ *
+ * Every switch, trash and bulk action happens at once and offers Undo.
+ * Snippets with an error or a change to review have a locked switch that
+ * opens the editor instead.
  */
-import {
-	Fragment,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { useMediaQuery } from '@wordpress/compose';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { speak } from '@wordpress/a11y';
 import {
 	BulkBar,
 	Button,
 	ConfirmDialog,
-	Modal,
 	Pagination,
 	Select,
-	TokenInput,
-	copyText,
 	useToast,
 } from '../components';
 import * as api from './api';
-import { initialQuery, isNarrowed, queryUrl, withoutFilters } from './query';
+import { initialQuery, isNarrowed, queryUrl } from './query';
+import { firstPage, lockReason } from './messages';
 import SnippetTable from './snippet-table';
 import SnippetCards from './snippet-cards';
-import Toolbar, { facets as buildFacets } from './toolbar';
-import TrashView from './trash-view';
-import QuickView from './quick-view';
+import Toolbar, { EmptyTrashButton } from './toolbar';
 import TagsModal from './tags-modal';
 import {
 	EmptyList,
-	EmptyView,
 	Header,
 	LoadError,
-	NoResults,
+	NoRows,
 	ReviewBanner,
 	StatusPills,
 } from './parts';
@@ -54,7 +45,6 @@ export default function App( { boot } ) {
 	const toast = useToast();
 	const [ query, setQuery ] = useState( () => initialQuery( boot.query ) );
 	const [ perPage, setPerPage ] = useState( boot.perPage );
-	const [ density, setDensity ] = useState( boot.density );
 	const [ hidden, setHidden ] = useState( boot.hiddenColumns || [] );
 	const [ data, setData ] = useState( boot.initial );
 	const [ loading, setLoading ] = useState( ! boot.initial );
@@ -62,19 +52,15 @@ export default function App( { boot } ) {
 	const [ tags, setTags ] = useState( boot.tags || [] );
 	const [ selected, setSelected ] = useState( [] );
 	const [ busy, setBusy ] = useState( {} );
-	const [ quick, setQuick ] = useState( null ); // { item, changes }.
 	const [ tagsOpen, setTagsOpen ] = useState( !! boot.openTags );
 	const [ confirm, setConfirm ] = useState( null );
-	const [ tagging, setTagging ] = useState( false );
 
-	// Closing Manage tags leaves focus on the Tags filter it is opened from,
-	// also when the page opened it straight away and nothing had focus.
+	// Closing Manage tags leaves focus on the button that opens it, also
+	// when the page opened it straight away and nothing had focus.
 	const tagsWasOpen = useRef( tagsOpen );
 	useEffect( () => {
 		if ( tagsWasOpen.current && ! tagsOpen ) {
-			document
-				.querySelector( '.sd-filter-button[data-facet="tag"]' )
-				?.focus();
+			document.querySelector( '.sd-snippets__manage-tags' )?.focus();
 		}
 		tagsWasOpen.current = tagsOpen;
 	}, [ tagsOpen ] );
@@ -156,11 +142,6 @@ export default function App( { boot } ) {
 		return () => document.removeEventListener( 'change', onToggle );
 	}, [] );
 
-	const facets = useMemo(
-		() => buildFacets( boot, tags, data ? data.months : [] ),
-		[ boot, tags, data ]
-	);
-
 	/**
 	 * Changes the query; any change but the page goes back to page one and
 	 * clears the selection.
@@ -178,30 +159,6 @@ export default function App( { boot } ) {
 		}
 	}, [] );
 
-	/**
-	 * Puts a changed row and fresh counts from an action's response into
-	 * the list, without reloading it.
-	 *
-	 * @param {Object} response Response: item and counts.
-	 */
-	const applyItem = ( response ) => {
-		setData( ( current ) =>
-			current
-				? {
-						...current,
-						counts: response.counts || current.counts,
-						items: response.item
-							? current.items.map( ( row ) =>
-									row.id === response.item.id
-										? response.item
-										: row
-								)
-							: current.items,
-					}
-				: current
-		);
-	};
-
 	const setRowBusy = ( id, value ) =>
 		setBusy( ( current ) => {
 			const next = { ...current };
@@ -213,9 +170,19 @@ export default function App( { boot } ) {
 			return next;
 		} );
 
+	const showError = ( error, extra = {} ) =>
+		toast.show( {
+			tone: 'error',
+			message: api.errorMessage( error ),
+			duration: 8000,
+			...extra,
+		} );
+
+	const openEditor = ( item ) => window.location.assign( item.edit_url );
+
 	/**
-	 * What a failed switch-on can offer: Fix it for code errors, Review for
-	 * changed code, Retry for everything else.
+	 * What a failed switch-on can offer: Fix it for code errors and changed
+	 * code, Retry for everything else.
 	 *
 	 * @param {Object}   item  Snippet.
 	 * @param {Object}   error Error.
@@ -229,17 +196,12 @@ export default function App( { boot } ) {
 				'scriptdock_test_fatal',
 				'scriptdock_test_error',
 				'scriptdock_syntax',
+				'scriptdock_untrusted',
 			].includes( code )
 		) {
 			return {
 				label: __( 'Fix it', 'scriptdock' ),
-				onClick: () => window.location.assign( item.edit_url ),
-			};
-		}
-		if ( code === 'scriptdock_untrusted' ) {
-			return {
-				label: __( 'Review', 'scriptdock' ),
-				onClick: () => setQuick( { item, changes: true } ),
+				onClick: () => openEditor( item ),
 			};
 		}
 		if ( code === 'scriptdock_forbidden' ) {
@@ -248,8 +210,15 @@ export default function App( { boot } ) {
 		return { label: __( 'Retry', 'scriptdock' ), onClick: retry };
 	};
 
-	// Switching on or off: the switch moves at once and goes back on failure.
-	const toggle = ( item, on ) => {
+	/**
+	 * Switches a snippet on or off. The switch moves at once and goes back
+	 * on failure; success offers Undo, which switches it back.
+	 *
+	 * @param {Object}  item   Snippet.
+	 * @param {boolean} on     New state.
+	 * @param {boolean} isUndo Undoing an earlier toggle: no second Undo.
+	 */
+	const toggle = ( item, on, isUndo = false ) => {
 		setRowBusy( item.id, 'toggle' );
 		setData( ( current ) => ( {
 			...current,
@@ -258,25 +227,24 @@ export default function App( { boot } ) {
 			),
 		} ) );
 		api.act( item.id, on ? 'activate' : 'deactivate' )
-			.then( ( response ) => {
-				applyItem( response );
-				speak(
-					on
+			.then( () => {
+				load( { quiet: true } );
+				toast.show( {
+					message: on
 						? sprintf(
 								/* translators: %s: snippet title. */
-								__( '%s switched on.', 'scriptdock' ),
+								__( '“%s” turned on', 'scriptdock' ),
 								item.title
 							)
 						: sprintf(
 								/* translators: %s: snippet title. */
-								__( '%s switched off.', 'scriptdock' ),
+								__( '“%s” turned off', 'scriptdock' ),
 								item.title
-							)
-				);
-				// A snippet that disappears from this view leaves the page on the next load.
-				if ( [ 'active', 'inactive' ].includes( query.view ) ) {
-					load( { quiet: true } );
-				}
+							),
+					undo: isUndo
+						? undefined
+						: () => toggle( { ...item, active: on }, ! on, true ),
+				} );
 			} )
 			.catch( ( error ) => {
 				setData( ( current ) => ( {
@@ -290,17 +258,14 @@ export default function App( { boot } ) {
 				const message = on
 					? sprintf(
 							/* translators: 1: snippet title, 2: why. */
-							__(
-								'Couldn’t switch on “%1$s”: %2$s',
-								'scriptdock'
-							),
+							__( 'Couldn’t turn on “%1$s”: %2$s', 'scriptdock' ),
 							item.title,
 							api.errorMessage( error )
 						)
 					: sprintf(
 							/* translators: 1: snippet title, 2: why. */
 							__(
-								'Couldn’t switch off “%1$s”: %2$s',
+								'Couldn’t turn off “%1$s”: %2$s',
 								'scriptdock'
 							),
 							item.title,
@@ -310,7 +275,7 @@ export default function App( { boot } ) {
 					tone: 'error',
 					message,
 					action: failureAction( item, error, () =>
-						toggle( item, on )
+						toggle( item, on, isUndo )
 					),
 					duration: 8000,
 				} );
@@ -320,19 +285,22 @@ export default function App( { boot } ) {
 			.finally( () => setRowBusy( item.id, null ) );
 	};
 
-	const exportSome = ( ids ) =>
-		api
-			.exportSnippets( ids )
-			.then( ( response ) => {
-				api.download( response.filename, response.data );
-				speak( __( 'Export downloaded.', 'scriptdock' ) );
-			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			);
+	// A locked switch: errors and changed code are dealt with in the
+	// editor; a missing right is explained.
+	const onLocked = ( item ) => {
+		if ( lockReason( item ) === 'rights' ) {
+			toast.show( {
+				message:
+					item.locked_reason ||
+					__(
+						'Only an administrator who can edit PHP can switch it on.',
+						'scriptdock'
+					),
+			} );
+			return;
+		}
+		openEditor( item );
+	};
 
 	const duplicate = ( item ) =>
 		api
@@ -340,207 +308,94 @@ export default function App( { boot } ) {
 			.then( ( response ) => {
 				load( { quiet: true } );
 				toast.show( {
-					message: __(
-						'Duplicated. The copy is switched off.',
-						'scriptdock'
+					message: sprintf(
+						/* translators: %s: snippet title. */
+						__(
+							'Duplicated as “%s (copy)”, switched off',
+							'scriptdock'
+						),
+						item.title
 					),
 					action: response.item && {
 						label: __( 'Open copy', 'scriptdock' ),
-						onClick: () =>
-							window.location.assign( response.item.edit_url ),
+						onClick: () => openEditor( response.item ),
 					},
 				} );
 			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			);
+			.catch( showError );
 
-	const untrash = ( item ) => {
+	/**
+	 * Takes snippets out of the trash. They come back switched off; with
+	 * `reactivate`, the ones that were on before go back on.
+	 *
+	 * @param {number[]} ids        Snippet IDs.
+	 * @param {number[]} reactivate IDs to switch on again.
+	 * @return {Promise} Done.
+	 */
+	const untrashSome = ( ids, reactivate = [] ) =>
+		api
+			.bulk( 'untrash', ids )
+			.then( () =>
+				reactivate.length ? api.bulk( 'activate', reactivate ) : null
+			)
+			.then( () => load( { quiet: true } ) )
+			.catch( showError );
+
+	// Trash is reversible, so it happens at once with an Undo that puts the
+	// snippet back as it was, on or off.
+	const trash = ( item ) =>
+		api
+			.trash( item.id )
+			.then( () => {
+				load( { quiet: true } );
+				toast.show( {
+					message: sprintf(
+						/* translators: %s: snippet title. */
+						__( '“%s” moved to trash', 'scriptdock' ),
+						item.title
+					),
+					undo: () =>
+						untrashSome(
+							[ item.id ],
+							item.active ? [ item.id ] : []
+						),
+				} );
+			} )
+			.catch( showError );
+
+	const restore = ( item ) => {
 		setRowBusy( item.id, 'untrash' );
 		return api
 			.act( item.id, 'untrash' )
 			.then( () => {
 				load( { quiet: true } );
-				speak(
-					sprintf(
-						/* translators: %s: snippet title. */
-						__( '%s restored. It is switched off.', 'scriptdock' ),
-						item.title
-					)
-				);
-			} )
-			.catch( ( error ) =>
 				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			)
+					message: sprintf(
+						/* translators: %s: snippet title. */
+						__( '“%s” restored, switched off', 'scriptdock' ),
+						item.title
+					),
+					undo: () =>
+						api
+							.trash( item.id )
+							.then( () => load( { quiet: true } ) )
+							.catch( showError ),
+				} );
+			} )
+			.catch( showError )
 			.finally( () => setRowBusy( item.id, null ) );
 	};
 
-	// Trash is reversible, so it happens at once with an Undo.
-	const trash = ( item ) =>
-		api
-			.trash( item.id )
+	const deleteForGood = ( item ) => {
+		setConfirm( null );
+		api.deleteForGood( item.id )
 			.then( () => {
-				setQuick( null );
 				load( { quiet: true } );
 				toast.show( {
-					message: sprintf(
-						/* translators: %s: snippet title. */
-						__( '“%s” moved to the trash.', 'scriptdock' ),
-						item.title
-					),
-					action: {
-						label: __( 'Undo', 'scriptdock' ),
-						onClick: () => untrash( item ),
-					},
+					message: __( 'Snippet deleted', 'scriptdock' ),
 				} );
 			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			);
-
-	const approve = ( item ) =>
-		api
-			.act( item.id, 'approve' )
-			.then( ( response ) => {
-				applyItem( response );
-				setQuick( null );
-				load( { quiet: true } );
-				toast.show( {
-					message: sprintf(
-						/* translators: %s: snippet title. */
-						__(
-							'“%s” approved. Its code is trusted again.',
-							'scriptdock'
-						),
-						item.title
-					),
-				} );
-			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-					action: failureAction( item, error, () => approve( item ) ),
-				} )
-			);
-
-	const copyShortcode = ( item ) =>
-		copyText( item.shortcode )
-			.then( () =>
-				toast.show( {
-					message: __( 'Shortcode copied.', 'scriptdock' ),
-				} )
-			)
-			.catch( () =>
-				toast.show( {
-					tone: 'error',
-					message: __(
-						'Couldn’t copy. Select the shortcode and copy it yourself.',
-						'scriptdock'
-					),
-				} )
-			);
-
-	const menuItems = ( item ) => [
-		{
-			label: __( 'Edit', 'scriptdock' ),
-			icon: 'edit',
-			href: item.edit_url,
-		},
-		{
-			label: __( 'Duplicate', 'scriptdock' ),
-			icon: 'copy',
-			disabled: ! item.can_edit,
-			reason: boot.phpReason,
-			onClick: () => duplicate( item ),
-		},
-		{
-			label: __( 'Export', 'scriptdock' ),
-			icon: 'download',
-			onClick: () => exportSome( [ item.id ] ),
-		},
-		{
-			label: __( 'History', 'scriptdock' ),
-			icon: 'history',
-			onClick: () => setQuick( { item, changes: false } ),
-		},
-		{
-			label: __( 'Copy shortcode', 'scriptdock' ),
-			icon: 'shortcode',
-			disabled: ! item.shortcode,
-			reason: __(
-				'Only snippets placed with a shortcode or block have one.',
-				'scriptdock'
-			),
-			onClick: () => copyShortcode( item ),
-		},
-		{ separator: true },
-		{
-			label: __( 'Move to trash', 'scriptdock' ),
-			icon: 'trash',
-			danger: true,
-			onClick: () => trash( item ),
-		},
-	];
-
-	// Bulk actions: each snippet succeeds or fails on its own.
-	const runBulk = ( action, extra = {} ) => {
-		const ids = [ ...selected ];
-		return api
-			.bulk( action, ids, extra )
-			.then( ( response ) => {
-				setSelected( [] );
-				load( { quiet: true } );
-				const done = response.done.length;
-				const message = bulkMessage( action, done );
-				toast.show( {
-					message,
-					action:
-						action === 'trash' && done
-							? {
-									label: __( 'Undo', 'scriptdock' ),
-									onClick: () =>
-										api
-											.bulk( 'untrash', response.done )
-											.then( () =>
-												load( { quiet: true } )
-											),
-								}
-							: undefined,
-				} );
-				response.failed.forEach( ( failure ) =>
-					toast.show( {
-						tone: 'error',
-						message: sprintf(
-							/* translators: 1: snippet title, 2: why. */
-							__( '“%1$s”: %2$s', 'scriptdock' ),
-							failure.title,
-							failure.message
-						),
-						duration: 8000,
-					} )
-				);
-				if ( action === 'add_tag' ) {
-					api.tagsApi.list().then( setTags );
-				}
-			} )
-			.catch( ( error ) => {
-				load( { quiet: true } );
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-					duration: 8000,
-				} );
-			} );
+			.catch( showError );
 	};
 
 	const emptyTrash = () => {
@@ -561,33 +416,136 @@ export default function App( { boot } ) {
 					),
 				} );
 			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			);
+			.catch( showError );
 	};
 
-	const deleteForGood = ( item ) => {
-		setConfirm( null );
-		api.deleteForGood( item.id )
-			.then( () => {
+	const menuItems = ( item ) => {
+		if ( item.status === 'trash' ) {
+			return [
+				{
+					label: __( 'Restore', 'scriptdock' ),
+					icon: 'restore',
+					onClick: () => restore( item ),
+				},
+				{
+					label: __( 'Delete permanently', 'scriptdock' ),
+					icon: 'trash',
+					danger: true,
+					onClick: () => setConfirm( { kind: 'delete', item } ),
+				},
+			];
+		}
+		const page = firstPage( item );
+		return [
+			{
+				label: __( 'Edit', 'scriptdock' ),
+				icon: 'edit',
+				href: item.edit_url,
+			},
+			{
+				label: __( 'Duplicate', 'scriptdock' ),
+				icon: 'copy',
+				disabled: ! item.can_edit,
+				reason: boot.phpReason,
+				onClick: () => duplicate( item ),
+			},
+			page && {
+				label: sprintf(
+					/* translators: %s: page title. */
+					__( 'See it on %s', 'scriptdock' ),
+					page.title
+				),
+				icon: 'page',
+				href: pageUrl( boot.urls.pages, page ),
+			},
+			{ separator: true },
+			{
+				label: __( 'Move to trash', 'scriptdock' ),
+				icon: 'trash',
+				danger: true,
+				onClick: () => trash( item ),
+			},
+		].filter( Boolean );
+	};
+
+	/**
+	 * Runs a bulk action on the selection. Each snippet succeeds or fails on
+	 * its own; the toast offers Undo for the ones that changed.
+	 *
+	 * @param {string} action activate, deactivate, trash or untrash.
+	 */
+	const runBulk = ( action ) => {
+		const chosen = items.filter( ( item ) => selected.includes( item.id ) );
+		// Switching on skips snippets with an error or a change to review:
+		// those are fixed or approved in the editor.
+		const ids = chosen
+			.filter( ( item ) => action !== 'activate' || ! lockReason( item ) )
+			.map( ( item ) => item.id );
+		if ( ! ids.length ) {
+			toast.show( {
+				message: __(
+					'Snippets with an error or a change to review are turned on from the editor.',
+					'scriptdock'
+				),
+			} );
+			return;
+		}
+		const wasOn = chosen
+			.filter( ( item ) => item.active )
+			.map( ( item ) => item.id );
+		api.bulk( action, ids )
+			.then( ( response ) => {
+				setSelected( [] );
 				load( { quiet: true } );
-				speak(
-					sprintf(
-						/* translators: %s: snippet title. */
-						__( '%s deleted for good.', 'scriptdock' ),
-						item.title
-					)
+				const done = response.done;
+				let changed = done;
+				if ( action === 'activate' ) {
+					changed = done.filter( ( id ) => ! wasOn.includes( id ) );
+				} else if ( action === 'deactivate' ) {
+					changed = done.filter( ( id ) => wasOn.includes( id ) );
+				}
+				const undo = {
+					activate: () =>
+						api
+							.bulk( 'deactivate', changed )
+							.then( () => load( { quiet: true } ) ),
+					deactivate: () =>
+						api
+							.bulk( 'activate', changed )
+							.then( () => load( { quiet: true } ) ),
+					trash: () =>
+						untrashSome(
+							done,
+							done.filter( ( id ) => wasOn.includes( id ) )
+						),
+					untrash: () =>
+						api
+							.bulk( 'trash', done )
+							.then( () => load( { quiet: true } ) ),
+				}[ action ];
+				toast.show( {
+					message: bulkMessage( action, done.length ),
+					undo: changed.length
+						? () => undo().catch( showError )
+						: undefined,
+				} );
+				response.failed.forEach( ( failure ) =>
+					toast.show( {
+						tone: 'error',
+						message: sprintf(
+							/* translators: 1: snippet title, 2: why. */
+							__( '“%1$s”: %2$s', 'scriptdock' ),
+							failure.title,
+							failure.message
+						),
+						duration: 8000,
+					} )
 				);
 			} )
-			.catch( ( error ) =>
-				toast.show( {
-					tone: 'error',
-					message: api.errorMessage( error ),
-				} )
-			);
+			.catch( ( error ) => {
+				load( { quiet: true } );
+				showError( error );
+			} );
 	};
 
 	const savePerPage = ( value ) => {
@@ -596,46 +554,9 @@ export default function App( { boot } ) {
 		api.savePreferences( { per_page: value } ).catch( () => {} );
 	};
 
-	const saveDensity = ( value ) => {
-		setDensity( value );
-		api.savePreferences( { density: value } ).catch( () => {} );
-	};
-
-	const clearFilters = () =>
-		setQuery( ( current ) => withoutFilters( current ) );
-
-	const noResultsHint = () => {
-		const names = [];
-		facets.forEach( ( facet ) => {
-			const value = query[ facet.key ];
-			if (
-				( Array.isArray( value ) && value.length ) ||
-				( ! Array.isArray( value ) && value )
-			) {
-				names.push( facet.label );
-			}
-		} );
-		if ( query.search && ! names.length ) {
-			return __(
-				'Try fewer words, or search for part of the code.',
-				'scriptdock'
-			);
-		}
-		if ( names.length === 1 && query.search ) {
-			return sprintf(
-				/* translators: %s: filter name, for example "Location". */
-				__( 'Try fewer words, or clear the %s filter.', 'scriptdock' ),
-				names[ 0 ]
-			);
-		}
-		if ( names.length === 1 ) {
-			return sprintf(
-				/* translators: %s: filter name, for example "Location". */
-				__( 'Clear the %s filter to see more.', 'scriptdock' ),
-				names[ 0 ]
-			);
-		}
-		return __( 'Clear a filter or two to see more.', 'scriptdock' );
+	const filterByTag = ( id ) => {
+		setTagsOpen( false );
+		changeQuery( { tag: id } );
 	};
 
 	const trashing = query.view === 'trash';
@@ -643,128 +564,114 @@ export default function App( { boot } ) {
 	const nothingAtAll = counts.all === 0 && counts.trash === 0 && ! loading;
 	const total = data ? data.total : 0;
 
+	const pagination = total > perPage && (
+		<Pagination
+			page={ data ? data.page : 1 }
+			perPage={ perPage }
+			total={ total }
+			onChange={ ( page ) => changeQuery( { page } ) }
+		>
+			<span className="sd-snippets__per-page">
+				<Select
+					label={ __( 'Per page', 'scriptdock' ) }
+					value={ String( perPage ) }
+					// Screen Options allows any number; show it too.
+					options={ [ ...new Set( [ ...PER_PAGE_CHOICES, perPage ] ) ]
+						.sort( ( a, b ) => a - b )
+						.map( ( value ) => ( {
+							value: String( value ),
+							label: String( value ),
+						} ) ) }
+					onChange={ ( value ) => savePerPage( Number( value ) ) }
+				/>
+			</span>
+		</Pagination>
+	);
+	const empty = (
+		<NoRows trash={ trashing } narrowed={ isNarrowed( query ) } />
+	);
+
 	let body;
 	if ( loadError && ! data ) {
 		body = <LoadError message={ loadError } onRetry={ () => load() } />;
 	} else if ( nothingAtAll ) {
 		body = <EmptyList urls={ boot.urls } />;
-	} else if ( trashing ) {
+	} else if ( phone ) {
 		body = (
-			<TrashView
-				items={ items }
-				total={ counts.trash }
-				loading={ loading }
-				days={ boot.trashDays }
-				busy={ busy }
-				onRestore={ untrash }
-				onDelete={ ( item ) => setConfirm( { kind: 'delete', item } ) }
-				onEmpty={ () => setConfirm( { kind: 'empty' } ) }
-			/>
-		);
-	} else if ( ! loading && ! items.length && isNarrowed( query ) ) {
-		body = (
-			<NoResults
-				search={ query.search }
-				hint={ noResultsHint() }
-				onClear={ clearFilters }
-			/>
-		);
-	} else if ( ! loading && ! items.length ) {
-		body = <EmptyView view={ query.view } />;
-	} else {
-		const shared = {
-			items,
-			busy,
-			onToggle: toggle,
-			onBlocked: ( item ) =>
-				setQuick( { item, changes: ! item.trusted } ),
-			onQuickView: ( item ) => setQuick( { item, changes: false } ),
-			menuItems,
-		};
-		const pagination = (
-			<Pagination
-				page={ data ? data.page : 1 }
-				perPage={ perPage }
-				total={ total }
-				onChange={ ( page ) => changeQuery( { page } ) }
-			>
-				<span className="sd-snippets__per-page">
-					<Select
-						label={ __( 'Per page', 'scriptdock' ) }
-						value={ String( perPage ) }
-						// Screen Options allows any number; show it too.
-						options={ [
-							...new Set( [ ...PER_PAGE_CHOICES, perPage ] ),
-						]
-							.sort( ( a, b ) => a - b )
-							.map( ( value ) => ( {
-								value: String( value ),
-								label: String( value ),
-							} ) ) }
-						onChange={ ( value ) => savePerPage( Number( value ) ) }
-					/>
-				</span>
-			</Pagination>
-		);
-		body = phone ? (
 			<>
-				<SnippetCards { ...shared } loading={ loading } />
+				<SnippetCards
+					items={ items }
+					loading={ loading }
+					trash={ trashing }
+					busy={ busy }
+					onToggle={ toggle }
+					onLocked={ onLocked }
+					menuItems={ menuItems }
+				/>
+				{ ! loading && ! items.length && empty }
 				{ pagination }
 			</>
-		) : (
-			<div className="sd-snippets__table">
-				<SnippetTable
-					{ ...shared }
-					loading={ loading }
-					skeletons={ Math.min( perPage, 6 ) }
-					density={ density }
-					hidden={ hidden }
-					folded={ tablet ? [ 'badges', 'priority' ] : [] }
-					reviewing={ reviewing }
-					query={ query }
-					onSort={ ( orderby, order ) =>
-						changeQuery( { orderby, order } )
-					}
-					selection={ {
-						selected,
-						onChange: setSelected,
-						label: ( item ) =>
-							sprintf(
-								/* translators: %s: snippet title. */
-								__( 'Select %s', 'scriptdock' ),
-								item.title
-							),
-					} }
-				/>
-				{ pagination }
-			</div>
+		);
+	} else {
+		body = (
+			<SnippetTable
+				items={ items }
+				loading={ loading }
+				skeletons={ Math.min( perPage, 6 ) }
+				hidden={ hidden }
+				folded={ tablet ? [ 'badges', 'priority' ] : [] }
+				trash={ trashing }
+				busy={ busy }
+				onToggle={ toggle }
+				onLocked={ onLocked }
+				onTag={ ( id ) => changeQuery( { tag: id } ) }
+				menuItems={ menuItems }
+				selection={ {
+					selected,
+					width: '51px',
+					onChange: setSelected,
+					label: ( item ) =>
+						sprintf(
+							/* translators: %s: snippet title. */
+							__( 'Select %s', 'scriptdock' ),
+							item.title
+						),
+				} }
+				empty={ empty }
+				footer={ pagination }
+			/>
 		);
 	}
 
 	return (
-		<div className={ `sd-snippets__screen is-${ density }` }>
-			<Header count={ counts.all } urls={ boot.urls } small={ tablet } />
+		<div className="sd-snippets__screen">
+			<Header
+				count={ counts.all }
+				urls={ boot.urls }
+				onManageTags={ () => setTagsOpen( true ) }
+			/>
 			{ ! nothingAtAll && (
 				<>
 					<StatusPills
 						counts={ counts }
 						query={ query }
 						base={ boot.urls.list }
-						short={ phone }
 						onSelect={ ( view ) => changeQuery( { view } ) }
 					/>
-					{ ! trashing && (
-						<Toolbar
-							query={ query }
-							onQuery={ changeQuery }
-							facets={ facets }
-							compact={ tablet }
-							density={ density }
-							onDensity={ saveDensity }
-							onManageTags={ () => setTagsOpen( true ) }
-							total={ total }
-						/>
-					) }
+					<Toolbar
+						query={ query }
+						onQuery={ changeQuery }
+						tags={ tags }
+					>
+						{ trashing && (
+							<EmptyTrashButton
+								count={ counts.trash }
+								onEmpty={ () =>
+									setConfirm( { kind: 'empty' } )
+								}
+							/>
+						) }
+					</Toolbar>
 					{ reviewing && counts.review > 0 && (
 						<ReviewBanner
 							count={ counts.review }
@@ -775,6 +682,44 @@ export default function App( { boot } ) {
 								setConfirm( { kind: 'approve' } )
 							}
 						/>
+					) }
+					{ selected.length > 0 && (
+						<BulkBar
+							count={ selected.length }
+							onClear={ () => setSelected( [] ) }
+						>
+							{ trashing ? (
+								<Button
+									variant="on-ink"
+									onClick={ () => runBulk( 'untrash' ) }
+								>
+									{ __( 'Restore', 'scriptdock' ) }
+								</Button>
+							) : (
+								<>
+									<Button
+										variant="on-ink"
+										onClick={ () => runBulk( 'activate' ) }
+									>
+										{ __( 'Turn on', 'scriptdock' ) }
+									</Button>
+									<Button
+										variant="on-ink"
+										onClick={ () =>
+											runBulk( 'deactivate' )
+										}
+									>
+										{ __( 'Turn off', 'scriptdock' ) }
+									</Button>
+									<Button
+										variant="on-ink"
+										onClick={ () => runBulk( 'trash' ) }
+									>
+										{ __( 'Move to trash', 'scriptdock' ) }
+									</Button>
+								</>
+							) }
+						</BulkBar>
 					) }
 					{ loadError && data && (
 						<LoadError
@@ -791,70 +736,6 @@ export default function App( { boot } ) {
 				{ body }
 			</div>
 
-			{ selected.length > 0 && ! trashing && (
-				<div className="sd-snippets__bulk">
-					<BulkBar
-						count={ selected.length }
-						onClear={ () => setSelected( [] ) }
-					>
-						<Button
-							variant="on-ink"
-							onClick={ () => runBulk( 'activate' ) }
-						>
-							{ __( 'Activate', 'scriptdock' ) }
-						</Button>
-						<Button
-							variant="on-ink"
-							onClick={ () => runBulk( 'deactivate' ) }
-						>
-							{ __( 'Deactivate', 'scriptdock' ) }
-						</Button>
-						{ reviewing && (
-							<Button
-								variant="on-ink"
-								onClick={ () => runBulk( 'approve' ) }
-							>
-								{ __( 'Approve', 'scriptdock' ) }
-							</Button>
-						) }
-						<Button
-							variant="on-ink"
-							onClick={ () => setTagging( true ) }
-						>
-							{ __( 'Add tag', 'scriptdock' ) }
-						</Button>
-						<Button
-							variant="on-ink"
-							onClick={ () => exportSome( selected ) }
-						>
-							{ __( 'Export', 'scriptdock' ) }
-						</Button>
-						<Button
-							variant="on-ink"
-							className="sd-button--danger-text"
-							onClick={ () => runBulk( 'trash' ) }
-						>
-							{ __( 'Move to trash', 'scriptdock' ) }
-						</Button>
-					</BulkBar>
-				</div>
-			) }
-
-			{ quick && (
-				<QuickView
-					item={
-						items.find( ( row ) => row.id === quick.item.id ) ||
-						quick.item
-					}
-					showChanges={ quick.changes }
-					onClose={ () => setQuick( null ) }
-					onApprove={ approve }
-					onDuplicate={ duplicate }
-					onExport={ ( item ) => exportSome( [ item.id ] ) }
-					onTrash={ trash }
-				/>
-			) }
-
 			<TagsModal
 				open={ tagsOpen }
 				tags={ tags }
@@ -862,18 +743,8 @@ export default function App( { boot } ) {
 					setTags( list );
 					load( { quiet: true } );
 				} }
+				onFilter={ filterByTag }
 				onClose={ () => setTagsOpen( false ) }
-			/>
-
-			<AddTag
-				open={ tagging }
-				count={ selected.length }
-				tags={ tags }
-				onClose={ () => setTagging( false ) }
-				onAdd={ ( name ) => {
-					setTagging( false );
-					runBulk( 'add_tag', { tag: name } );
-				} }
 			/>
 
 			<Confirmations
@@ -906,16 +777,23 @@ export default function App( { boot } ) {
 								),
 							} );
 						} )
-						.catch( ( error ) =>
-							toast.show( {
-								tone: 'error',
-								message: api.errorMessage( error ),
-							} )
-						);
+						.catch( showError );
 				} }
 			/>
 		</div>
 	);
+}
+
+/**
+ * The Pages screen with one page selected.
+ *
+ * @param {string} base Pages screen URL.
+ * @param {Object} page id and kind (post or term).
+ * @return {string} URL.
+ */
+function pageUrl( base, page ) {
+	const separator = base.includes( '?' ) ? '&' : '?';
+	return `${ base }${ separator }item=${ page.kind }-${ page.id }`;
 }
 
 /**
@@ -931,8 +809,8 @@ function bulkMessage( action, done ) {
 			return sprintf(
 				/* translators: %d: number of snippets. */
 				_n(
-					'%d snippet switched on.',
-					'%d snippets switched on.',
+					'%d snippet turned on',
+					'%d snippets turned on',
 					done,
 					'scriptdock'
 				),
@@ -942,19 +820,8 @@ function bulkMessage( action, done ) {
 			return sprintf(
 				/* translators: %d: number of snippets. */
 				_n(
-					'%d snippet switched off.',
-					'%d snippets switched off.',
-					done,
-					'scriptdock'
-				),
-				done
-			);
-		case 'approve':
-			return sprintf(
-				/* translators: %d: number of snippets. */
-				_n(
-					'%d snippet approved.',
-					'%d snippets approved.',
+					'%d snippet turned off',
+					'%d snippets turned off',
 					done,
 					'scriptdock'
 				),
@@ -964,8 +831,8 @@ function bulkMessage( action, done ) {
 			return sprintf(
 				/* translators: %d: number of snippets. */
 				_n(
-					'%d snippet moved to the trash.',
-					'%d snippets moved to the trash.',
+					'%d snippet moved to trash',
+					'%d snippets moved to trash',
 					done,
 					'scriptdock'
 				),
@@ -975,81 +842,14 @@ function bulkMessage( action, done ) {
 			return sprintf(
 				/* translators: %d: number of snippets. */
 				_n(
-					'Tag added to %d snippet.',
-					'Tag added to %d snippets.',
+					'%d snippet restored',
+					'%d snippets restored',
 					done,
 					'scriptdock'
 				),
 				done
 			);
 	}
-}
-
-/**
- * Add a tag to the selected snippets: pick one or type a new one.
- *
- * @param {Object}   props         Props.
- * @param {boolean}  props.open    Open.
- * @param {number}   props.count   Snippets selected.
- * @param {Array}    props.tags    Existing tags.
- * @param {Function} props.onClose Closes it.
- * @param {Function} props.onAdd   Called with the tag name.
- * @return {Element} The dialog.
- */
-function AddTag( { open, count, tags, onClose, onAdd } ) {
-	const [ value, setValue ] = useState( [] );
-	useEffect( () => {
-		if ( open ) {
-			setValue( [] );
-		}
-	}, [ open ] );
-	const choice = value[ 0 ];
-	return (
-		<Modal
-			open={ open }
-			onClose={ onClose }
-			size="sm"
-			title={ sprintf(
-				/* translators: %d: number of snippets. */
-				_n(
-					'Add a tag to %d snippet',
-					'Add a tag to %d snippets',
-					count,
-					'scriptdock'
-				),
-				count
-			) }
-			footer={
-				<>
-					<Button variant="tertiary" onClick={ onClose }>
-						{ __( 'Cancel', 'scriptdock' ) }
-					</Button>
-					<Button
-						variant="primary"
-						disabled={ ! choice }
-						onClick={ () => onAdd( choice.label ) }
-					>
-						{ __( 'Add tag', 'scriptdock' ) }
-					</Button>
-				</>
-			}
-		>
-			<TokenInput
-				label={ __( 'Tag', 'scriptdock' ) }
-				value={ value }
-				onChange={ ( next ) => setValue( next.slice( -1 ) ) }
-				suggestions={ tags.map( ( tag ) => ( {
-					value: tag.id,
-					label: tag.name,
-				} ) ) }
-				allowCreate
-				placeholder={ __(
-					'Pick a tag or type a new one',
-					'scriptdock'
-				) }
-			/>
-		</Modal>
-	);
 }
 
 /**
@@ -1097,7 +897,7 @@ function Confirmations( {
 					confirm.item.title
 				),
 				text: __(
-					'Its code and its history go with it. This can’t be undone.',
+					'This removes the snippet and all of its history. You can’t undo it.',
 					'scriptdock'
 				),
 				button: __( 'Delete permanently', 'scriptdock' ),
@@ -1121,7 +921,7 @@ function Confirmations( {
 			onCancel={ onCancel }
 			actions={
 				copy && (
-					<Fragment>
+					<>
 						<Button variant="secondary" onClick={ onCancel }>
 							{ __( 'Cancel', 'scriptdock' ) }
 						</Button>
@@ -1131,7 +931,7 @@ function Confirmations( {
 						>
 							{ copy.button }
 						</Button>
-					</Fragment>
+					</>
 				)
 			}
 		>

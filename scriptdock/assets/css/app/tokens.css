@@ -283,6 +283,8 @@
 	--sd-code-light-comment: #6b6c69;
 	--sd-code-light-error-bg: #fcf0f1;
 	--sd-code-light-error-edge: #d63638;
+	--sd-code-light-review-bg: #fcf9e8; /* warning-bg: a line to review */
+	--sd-code-light-review-text: #8a6100; /* warning-text, 5.6:1 on the wash */
 	--sd-code-light-selection: #ffe6d5; /* not drawn; ember-100 */
 
 	/* Code editor, dark theme. */
@@ -302,6 +304,8 @@
 	--sd-code-dark-error-bg: #3b1414;
 	--sd-code-dark-error-edge: #d63638;
 	--sd-code-dark-error-text: #ff9a9b;
+	--sd-code-dark-review-bg: #33290c;
+	--sd-code-dark-review-text: #f2c94c;
 	--sd-code-dark-success-text: #7ee2a8;
 	--sd-code-dark-type-php: #9d8cf5; /* the PHP file marker on dark chrome */
 	--sd-code-dark-selection: #3a2a1c; /* not drawn; warm, 1.5:1 on the dark bg */

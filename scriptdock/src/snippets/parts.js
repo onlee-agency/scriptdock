@@ -1,28 +1,22 @@
 /**
  * The screen's smaller parts: the header, the status pills, the needs-review
- * banner, and the empty and no-results states.
+ * banner, and the empty states.
  */
-import { __, sprintf } from '@wordpress/i18n';
-import {
-	Banner,
-	Button,
-	EmptyState,
-	Illustration,
-	Icon,
-	Pills,
-} from '../components';
+import { __ } from '@wordpress/i18n';
+import { Banner, Button, EmptyState, Illustration, Pills } from '../components';
 import { queryUrl } from './query';
 
 /**
- * Title with the snippet count, the line under it, Import and New snippet.
+ * Title with the snippet count, the line under it, Manage tags and Import.
+ * New snippet lives in the top bar.
  *
- * @param {Object}  props       Props.
- * @param {number}  props.count All snippets outside the trash.
- * @param {Object}  props.urls  Screen URLs.
- * @param {boolean} props.small Narrow screen: no subtitle or Import.
+ * @param {Object}   props              Props.
+ * @param {number}   props.count        All snippets outside the trash.
+ * @param {Object}   props.urls         Screen URLs.
+ * @param {Function} props.onManageTags Opens Manage tags.
  * @return {Element} The header.
  */
-export function Header( { count, urls, small } ) {
+export function Header( { count, urls, onManageTags } ) {
 	return (
 		<div className="sd-snippets__header">
 			<div className="sd-snippets__heading">
@@ -30,30 +24,29 @@ export function Header( { count, urls, small } ) {
 					<h1 className="sd-snippets__title">
 						{ __( 'Snippets', 'scriptdock' ) }
 					</h1>
-					<span className="sd-count-chip">
+					<span className="sd-snippets__count">
 						{ count }
 						<span className="sd-visually-hidden">
 							{ ' ' + __( 'snippets', 'scriptdock' ) }
 						</span>
 					</span>
 				</div>
-				{ ! small && (
-					<p className="sd-snippets__subtitle">
-						{ __(
-							'Every piece of code on your site, in one place.',
-							'scriptdock'
-						) }
-					</p>
-				) }
+				<p className="sd-snippets__subtitle">
+					{ __(
+						'Every piece of code on your site, in one place.',
+						'scriptdock'
+					) }
+				</p>
 			</div>
 			<div className="sd-snippets__actions">
-				{ ! small && (
-					<Button href={ urls.import }>
-						{ __( 'Import', 'scriptdock' ) }
-					</Button>
-				) }
-				<Button variant="primary" dot="plus" href={ urls.new }>
-					{ __( 'New snippet', 'scriptdock' ) }
+				<Button
+					className="sd-snippets__manage-tags"
+					onClick={ onManageTags }
+				>
+					{ __( 'Manage tags', 'scriptdock' ) }
+				</Button>
+				<Button href={ urls.import }>
+					{ __( 'Import', 'scriptdock' ) }
 				</Button>
 			</div>
 		</div>
@@ -61,52 +54,36 @@ export function Header( { count, urls, small } ) {
 }
 
 /**
- * The status views with their counts. Needs review and Errors only appear
- * while there is something in them, or while they are open.
+ * The six status views with their counts. Needs review and Errors turn red
+ * while there is something in them.
  *
  * @param {Object}   props          Props.
  * @param {Object}   props.counts   Counts per view.
  * @param {Object}   props.query    Query.
  * @param {string}   props.base     Screen URL.
- * @param {boolean}  props.short    Short labels (phones).
  * @param {Function} props.onSelect Called with a view.
  * @return {Element} The pills.
  */
-export function StatusPills( { counts, query, base, short, onSelect } ) {
+export function StatusPills( { counts, query, base, onSelect } ) {
 	const views = [
 		{ id: 'all', label: __( 'All', 'scriptdock' ) },
 		{ id: 'active', label: __( 'Active', 'scriptdock' ) },
 		{ id: 'inactive', label: __( 'Inactive', 'scriptdock' ) },
 		{
 			id: 'review',
-			label: short
-				? __( 'Review', 'scriptdock' )
-				: __( 'Needs review', 'scriptdock' ),
-			tone: 'danger',
-			optional: true,
+			label: __( 'Needs review', 'scriptdock' ),
+			alert: true,
 		},
-		{
-			id: 'error',
-			label: __( 'Errors', 'scriptdock' ),
-			tone: 'error',
-			optional: true,
-		},
+		{ id: 'error', label: __( 'Errors', 'scriptdock' ), alert: true },
 		{ id: 'trash', label: __( 'Trash', 'scriptdock' ) },
 	];
-	const items = views
-		.filter(
-			( view ) =>
-				! view.optional ||
-				counts[ view.id ] > 0 ||
-				query.view === view.id
-		)
-		.map( ( view ) => ( {
-			id: view.id,
-			label: view.label,
-			count: counts[ view.id ],
-			tone: view.tone,
-			href: queryUrl( base, { ...query, view: view.id, page: 1 } ),
-		} ) );
+	const items = views.map( ( view ) => ( {
+		id: view.id,
+		label: view.label,
+		count: counts[ view.id ] || 0,
+		tone: view.alert && counts[ view.id ] > 0 ? 'danger' : undefined,
+		href: queryUrl( base, { ...query, view: view.id, page: 1 } ),
+	} ) );
 	return (
 		<Pills
 			label={ __( 'Snippet status', 'scriptdock' ) }
@@ -190,59 +167,29 @@ export function EmptyList( { urls } ) {
 }
 
 /**
- * Nothing matches the search or filters.
+ * Nothing in this view, inside the table card.
  *
- * @param {Object}   props         Props.
- * @param {string}   props.search  The search.
- * @param {string}   props.hint    Which filter to clear first.
- * @param {Function} props.onClear Clears the search and filters.
- * @return {Element} The card.
+ * @param {Object}  props          Props.
+ * @param {boolean} props.trash    The Trash view.
+ * @param {boolean} props.narrowed A search, type or tag is set.
+ * @return {Element} The message.
  */
-export function NoResults( { search, hint, onClear } ) {
+export function NoRows( { trash, narrowed } ) {
+	let title = __( 'No snippets here yet.', 'scriptdock' );
+	if ( narrowed ) {
+		title = __( 'No snippets match these filters.', 'scriptdock' );
+	} else if ( trash ) {
+		title = __( 'Trash is empty.', 'scriptdock' );
+	}
 	return (
-		<div className="sd-snippets__state">
-			<Icon name="search" size={ 40 } stroke={ 1.2 } />
-			<h2 className="sd-snippets__state-title">
-				{ search
-					? sprintf(
-							/* translators: %s: the search. */
-							__( 'No snippets match “%s”', 'scriptdock' ),
-							search
-						)
-					: __( 'No snippets match these filters', 'scriptdock' ) }
-			</h2>
-			<p className="sd-snippets__state-text">{ hint }</p>
-			<Button size="sm" onClick={ onClear }>
-				{ __( 'Clear filters', 'scriptdock' ) }
-			</Button>
-		</div>
-	);
-}
-
-/**
- * A view with nothing in it (no errors, nothing to review).
- *
- * @param {Object} props      Props.
- * @param {string} props.view The view.
- * @return {Element} The card.
- */
-export function EmptyView( { view } ) {
-	const text = {
-		active: __( 'No snippets are switched on.', 'scriptdock' ),
-		inactive: __( 'Every snippet is switched on.', 'scriptdock' ),
-		review: __(
-			'Nothing to review. Every snippet matches the code ScriptDock saved.',
-			'scriptdock'
-		),
-		error: __(
-			'No errors recorded. Every snippet ran cleanly.',
-			'scriptdock'
-		),
-	}[ view ];
-	return (
-		<div className="sd-snippets__state">
-			<Icon name="check" size={ 32 } stroke={ 1.6 } />
-			<p className="sd-snippets__state-text">{ text }</p>
+		<div className="sd-snippets__none" role="status">
+			<p className="sd-snippets__none-title">{ title }</p>
+			<p className="sd-snippets__none-text">
+				{ __(
+					'Try another filter, or start a new snippet.',
+					'scriptdock'
+				) }
+			</p>
 		</div>
 	);
 }

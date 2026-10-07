@@ -511,13 +511,16 @@ export function parseConditions( conditions ) {
 			: null;
 	}
 
-	// Rules repeated in every group are the visitor and time rules.
+	// Rules repeated in every group are the visitor and time rules. Content
+	// rules never are, even when there is only one group to repeat them.
 	const shared = set.groups.reduce(
 		( kept, group ) =>
 			kept.filter( ( candidate ) =>
 				group.some( ( other ) => same( candidate, other ) )
 			),
-		set.groups[ 0 ].slice()
+		set.groups[ 0 ].filter(
+			( item ) => ! CONTENT_RULES.includes( item.rule )
+		)
 	);
 	const extras = readExtras( shared );
 	if ( ! extras ) {

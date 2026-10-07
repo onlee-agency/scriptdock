@@ -116,6 +116,108 @@ final class Targeting_Summary {
 	}
 
 	/**
+	 * Which pages a snippet runs on, for the list's "Where it runs" column
+	 * and its "See it on" menu item.
+	 *
+	 * @param Snippet $snippet Snippet.
+	 * @return array {
+	 *     @type string $mode  all, pick, except, custom, placed (shortcode)
+	 *                         or demand (on demand).
+	 *     @type string $text  The short line: "Entire site", "Pricing",
+	 *                         "4 pages", "Except Cart, Checkout".
+	 *     @type array  $items Pages, posts, products and terms picked, in
+	 *                         the order they were picked: id, kind (post or
+	 *                         term), title.
+	 * }
+	 */
+	public static function scope( Snippet $snippet ) {
+		if ( 'on_demand' === $snippet->location ) {
+			return array(
+				'mode'  => 'demand',
+				'text'  => __( 'When you run it', 'scriptdock' ),
+				'items' => array(),
+			);
+		}
+		$rules = self::rules( $snippet->conditions );
+		if ( $rules['custom'] ) {
+			return array(
+				'mode'  => 'custom',
+				'text'  => __( 'Custom rules', 'scriptdock' ),
+				'items' => array(),
+			);
+		}
+		if ( ! $rules['content'] ) {
+			$placed = 'shortcode' === $snippet->location;
+			return array(
+				'mode'  => $placed ? 'placed' : 'all',
+				'text'  => $placed ? __( 'You place it', 'scriptdock' ) : __( 'Entire site', 'scriptdock' ),
+				'items' => array(),
+			);
+		}
+
+		// The pages and terms picked, from the content rules themselves.
+		$items = array();
+		$other = false;
+		foreach ( (array) $snippet->conditions['groups'] as $group ) {
+			foreach ( (array) $group as $rule ) {
+				if ( 'post' === $rule['rule'] ) {
+					foreach ( (array) $rule['value'] as $id ) {
+						$items[ 'post-' . (int) $id ] = array(
+							'id'    => (int) $id,
+							'kind'  => 'post',
+							'title' => self::post_title( (int) $id ),
+						);
+					}
+				} elseif ( 'taxonomy_term' === $rule['rule'] ) {
+					foreach ( (array) $rule['value'] as $id ) {
+						$term = get_term( (int) $id );
+						$items[ 'term-' . (int) $id ] = array(
+							'id'    => (int) $id,
+							'kind'  => 'term',
+							'title' => $term instanceof \WP_Term ? $term->name : '#' . (int) $id,
+						);
+					}
+				} elseif ( in_array( $rule['rule'], self::CONTENT_RULES, true ) && 'page_type' !== $rule['rule'] ) {
+					$other = true;
+				}
+			}
+		}
+		$items = array_values( $items );
+		$mode  = $rules['except'] ? 'except' : 'pick';
+
+		// Rules that choose by type, author, URL and so on read as they do
+		// elsewhere in the list.
+		if ( $other || ! $items ) {
+			$summary = self::summary( $rules );
+			return array(
+				'mode'  => $mode,
+				'text'  => $summary ? $summary[0] : '',
+				'items' => $items,
+			);
+		}
+
+		$titles = wp_list_pluck( $items, 'title' );
+		$count  = count( $titles );
+		if ( 'except' === $mode ) {
+			$sep  = _x( ', ', 'separator between page titles', 'scriptdock' );
+			$list = $count > 2
+				/* translators: 1: two page titles, 2: number of other pages. */
+				? sprintf( __( '%1$s +%2$d', 'scriptdock' ), implode( $sep, array_slice( $titles, 0, 2 ) ), $count - 2 )
+				: implode( $sep, $titles );
+			/* translators: %s: page titles, for example "Cart, Checkout +1". */
+			$text = sprintf( __( 'Except %s', 'scriptdock' ), $list );
+		} else {
+			/* translators: %d: number of pages. */
+			$text = 1 === $count ? $titles[0] : sprintf( _n( '%d page', '%d pages', $count, 'scriptdock' ), $count );
+		}
+		return array(
+			'mode'  => $mode,
+			'text'  => $text,
+			'items' => $items,
+		);
+	}
+
+	/**
 	 * The placement clause: a template with one chip.
 	 *
 	 * @param Snippet $snippet Snippet.

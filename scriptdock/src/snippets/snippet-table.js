@@ -1,35 +1,46 @@
 /**
  * The snippet table: status, snippet, type, where it runs, badges,
- * priority, updated and the row menu, as the design lays them out.
+ * priority, updated and the row menu.
+ *
+ * Rows with an error are tinted; rows with an error or a change to review
+ * have a locked switch that opens the editor. In the Trash the switch
+ * column goes and rows no longer open the editor.
  */
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
-	Button,
 	DropdownMenu,
-	Icon,
 	Switch,
 	Table,
-	TYPE_LABELS,
 	Tooltip,
 	TypeChip,
 	cx,
 } from '../components';
-import { badgeProps, subline, switchLabel, whereLines } from './messages';
+import {
+	ago,
+	listBadge,
+	lockReason,
+	subline,
+	switchLabel,
+	whereLines,
+} from './messages';
 
 /**
- * Column widths: fixed columns in pixels, the rest shared 2.2 : 1.5 : 1.1
- * like the design's grid.
+ * Column widths from the design's grid: 30 · 56 · 2.2fr · 112 · 1.5fr ·
+ * 120 · 60 · 100 · 40, with 10px between columns and 16px at the edges.
+ * A cell's width includes its padding, so each fixed width here adds 5px
+ * a side (16px at an edge).
  */
 const FIXED = {
-	status: 62,
-	type: 116,
-	priority: 68,
-	updated: 92,
-	menu: 44,
+	status: 66,
+	type: 122,
+	badges: 130,
+	priority: 70,
+	updated: 110,
+	menu: 61,
 };
-const FLEX = { snippet: 2.2, where: 1.5, badges: 1.1 };
-const SELECT = 56;
+const FLEX = { snippet: 2.2, where: 1.5 };
+const SELECT = 51;
 
 /**
  * Width for each visible column.
@@ -57,44 +68,43 @@ function widths( keys ) {
 }
 
 /**
- * @param {Object}   props             Props.
- * @param {Array}    props.items       Snippet rows.
- * @param {boolean}  props.loading     Show skeleton rows.
- * @param {number}   props.skeletons   How many skeleton rows.
- * @param {string}   props.density     comfortable or compact.
- * @param {string[]} props.hidden      Columns hidden in Screen Options.
- * @param {string[]} props.folded      Columns folded into the snippet cell
- *                                     on narrow screens.
- * @param {Object}   props.selection   Table selection.
- * @param {Object}   props.query       List query (for sorting).
- * @param {Function} props.onSort      Called with orderby and order.
- * @param {Object}   props.busy        Snippet IDs whose switch is saving.
- * @param {Function} props.onToggle    Called with a row and the new state.
- * @param {Function} props.onBlocked   Called with a row whose switch is
- *                                     paused or locked.
- * @param {Function} props.onQuickView Called with a row.
- * @param {Function} props.menuItems   Row => row menu items.
- * @param {boolean}  props.reviewing   The needs-review view is open.
+ * @param {Object}   props           Props.
+ * @param {Array}    props.items     Snippet rows.
+ * @param {boolean}  props.loading   Show skeleton rows.
+ * @param {number}   props.skeletons How many skeleton rows.
+ * @param {string[]} props.hidden    Columns hidden in Screen Options.
+ * @param {string[]} props.folded    Columns left out on narrow screens.
+ * @param {boolean}  props.trash     The Trash view.
+ * @param {Object}   props.selection Table selection.
+ * @param {Object}   props.busy      Snippet IDs whose switch is saving.
+ * @param {Function} props.onToggle  Called with a row and the new state.
+ * @param {Function} props.onLocked  Called with a row whose switch is locked.
+ * @param {Function} props.onTag     Called with a tag ID to filter by.
+ * @param {Function} props.menuItems Row => row menu items.
+ * @param {Element}  props.empty     Shown when there are no rows.
+ * @param {Element}  props.footer    Under the rows (pagination).
  * @return {Element} The table.
  */
 export default function SnippetTable( {
 	items,
 	loading,
 	skeletons,
-	density,
 	hidden,
 	folded,
+	trash,
 	selection,
-	query,
-	onSort,
 	busy,
 	onToggle,
-	onBlocked,
-	onQuickView,
+	onLocked,
+	onTag,
 	menuItems,
-	reviewing,
+	empty,
+	footer,
 } ) {
-	const hides = ( key ) => hidden.includes( key ) || folded.includes( key );
+	const hides = ( key ) =>
+		hidden.includes( key ) ||
+		folded.includes( key ) ||
+		( trash && key === 'status' );
 	const keys = [
 		'status',
 		'snippet',
@@ -116,36 +126,24 @@ export default function SnippetTable( {
 					checked={ item.active }
 					label={ switchLabel( item ) }
 					busy={ !! busy[ item.id ] }
-					paused={ item.paused }
-					locked={
-						! item.paused && ! item.active && ! item.can_activate
-					}
+					locked={ !! lockReason( item ) }
 					onChange={ ( on ) => onToggle( item, on ) }
-					onBlockedClick={ () => onBlocked( item ) }
+					onBlockedClick={ () => onLocked( item ) }
 				/>
 			),
 		},
 		{
 			key: 'snippet',
 			label: __( 'Snippet', 'scriptdock' ),
-			sortable: true,
 			render: ( item ) => (
-				<SnippetCell
-					item={ item }
-					busy={ !! busy[ item.id ] }
-					folded={ folded }
-					detailed={ reviewing }
-				/>
+				<SnippetCell item={ item } trash={ trash } onTag={ onTag } />
 			),
 		},
 		{
 			key: 'type',
 			label: __( 'Type', 'scriptdock' ),
-			sortable: true,
 			screenOption: true,
-			render: ( item ) => (
-				<TypeButton item={ item } onQuickView={ onQuickView } />
-			),
+			render: ( item ) => <TypeChip type={ item.type } size="list" />,
 		},
 		{
 			key: 'where',
@@ -157,18 +155,11 @@ export default function SnippetTable( {
 			key: 'badges',
 			label: __( 'Badges', 'scriptdock' ),
 			screenOption: true,
-			render: ( item ) => (
-				<BadgesCell
-					item={ item }
-					reviewing={ reviewing }
-					onCompare={ () => onBlocked( item ) }
-				/>
-			),
+			render: ( item ) => <BadgeCell item={ item } />,
 		},
 		{
 			key: 'priority',
 			label: __( 'Priority', 'scriptdock' ),
-			sortable: true,
 			screenOption: true,
 			render: ( item ) => (
 				<span className="sd-snippets__priority">{ item.priority }</span>
@@ -177,7 +168,6 @@ export default function SnippetTable( {
 		{
 			key: 'updated',
 			label: __( 'Updated', 'scriptdock' ),
-			sortable: true,
 			screenOption: true,
 			render: ( item ) => <UpdatedCell item={ item } />,
 		},
@@ -203,149 +193,94 @@ export default function SnippetTable( {
 		width: width[ column.key ],
 	} ) );
 
-	const sortKey = query.orderby === 'modified' ? 'updated' : query.orderby;
-	const defaultOrder = [ 'modified', 'created' ].includes( query.orderby )
-		? 'desc'
-		: 'asc';
-
 	return (
 		<Table
 			caption={ __( 'Snippets', 'scriptdock' ) }
 			columns={ columns }
 			rows={ items }
 			selection={ selection }
-			sort={ {
-				key: sortKey === 'title' ? 'snippet' : sortKey,
-				direction: query.order || defaultOrder,
-				onChange: ( key, direction ) => {
-					const orderby =
-						{ updated: 'modified', snippet: 'title' }[ key ] || key;
-					onSort( orderby, direction );
-				},
-			} }
-			density={ density }
 			loading={ loading }
 			skeletonRows={ skeletons }
-			onRowClick={ ( item ) => window.location.assign( item.edit_url ) }
+			onRowClick={
+				trash
+					? undefined
+					: ( item ) => window.location.assign( item.edit_url )
+			}
 			rowClassName={ ( item ) =>
 				cx(
-					item.error && ! item.active && 'is-danger',
-					item.paused && 'is-paused'
+					item.error && 'is-danger',
+					lockReason( item ) === 'review' && 'is-review'
 				)
 			}
+			empty={ empty }
+			footer={ footer }
 		/>
 	);
 }
 
 /**
- * Title, then the most useful line about the snippet. On narrow screens the
- * badges fold into that line as words, and the tags make room for them.
+ * Title, then the most useful line about the snippet and its tags. Clicking
+ * a tag filters the list by it.
  *
- * @param {Object}   props          Props.
- * @param {Object}   props.item     Snippet row.
- * @param {boolean}  props.busy     Switch saving.
- * @param {string[]} props.folded   Folded columns.
- * @param {boolean}  props.detailed Say what changed (needs-review view).
+ * @param {Object}   props       Props.
+ * @param {Object}   props.item  Snippet row.
+ * @param {boolean}  props.trash The Trash view: the title is not a link.
+ * @param {Function} props.onTag Called with a tag ID.
  * @return {Element} The cell.
  */
-function SnippetCell( { item, busy, folded, detailed } ) {
-	const line = subline( item, busy, detailed );
-	const folds = folded.includes( 'badges' );
-	// An error or a change already leads the line; its badge would repeat it.
-	const extra =
-		folds && ! [ 'error', 'review' ].includes( line.kind )
-			? item.badges.map( ( badge ) => badge.label ).join( ' · ' )
-			: '';
-	const showTags = line.kind === 'notes' && item.tags.length > 0 && ! folds;
+function SnippetCell( { item, trash, onTag } ) {
+	const line = subline( item );
 	return (
 		<div className="sd-table__title">
-			<a className="sd-table__primary" href={ item.edit_url } dir="auto">
-				{ item.title }
-			</a>
-			<span className={ cx( 'sd-snippets__sub', `is-${ line.kind }` ) }>
-				{ line.kind === 'error' && (
-					<Icon name="alert" size={ 13 } stroke={ 2 } />
-				) }
-				{ line.kind === 'locked' && (
-					<Icon name="lock" size={ 12 } stroke={ 2.2 } />
-				) }
-				{ line.text && (
-					<span
-						className="sd-snippets__sub-text"
-						dir={ line.kind === 'shortcode' ? 'ltr' : undefined }
-					>
-						{ line.text }
-					</span>
-				) }
-				{ extra && (
-					<span className="sd-snippets__sub-extra">
-						{ line.text ? `· ${ extra }` : extra }
-					</span>
-				) }
-				{ showTags && <Tags tags={ item.tags } /> }
-			</span>
+			{ trash ? (
+				<span className="sd-table__primary" dir="auto">
+					{ item.title }
+				</span>
+			) : (
+				<a
+					className="sd-table__primary"
+					href={ item.edit_url }
+					dir="auto"
+				>
+					{ item.title }
+				</a>
+			) }
+			{ ( line.text || item.tags.length > 0 ) && (
+				<span className="sd-snippets__sub-row">
+					{ line.text && (
+						<span
+							className={ cx(
+								'sd-snippets__sub',
+								`is-${ line.kind }`
+							) }
+							dir={ line.kind === 'shortcode' ? 'ltr' : 'auto' }
+						>
+							{ line.text }
+						</span>
+					) }
+					{ item.tags.map( ( tag ) => (
+						<button
+							key={ tag.id }
+							type="button"
+							className="sd-snippets__tag"
+							onClick={ () => onTag( tag.id ) }
+							aria-label={ sprintf(
+								/* translators: %s: tag name. */
+								__( 'Show snippets tagged %s', 'scriptdock' ),
+								tag.name
+							) }
+						>
+							{ tag.name }
+						</button>
+					) ) }
+				</span>
+			) }
 		</div>
 	);
 }
 
 /**
- * Up to two tag chips, then a count.
- *
- * @param {Object} props      Props.
- * @param {Array}  props.tags Tags.
- * @return {Element} The chips.
- */
-function Tags( { tags } ) {
-	const shown = tags.slice( 0, 2 );
-	const more = tags.length - shown.length;
-	return (
-		<>
-			{ shown.map( ( tag ) => (
-				<span key={ tag.id } className="sd-snippets__tag">
-					{ tag.name }
-				</span>
-			) ) }
-			{ more > 0 && (
-				<span className="sd-snippets__tag">
-					{ sprintf(
-						/* translators: %d: number of other tags. */
-						__( '+%d', 'scriptdock' ),
-						more
-					) }
-				</span>
-			) }
-		</>
-	);
-}
-
-/**
- * The type chip as a button that opens the quick view.
- *
- * @param {Object}   props             Props.
- * @param {Object}   props.item        Snippet row.
- * @param {Function} props.onQuickView Opens the quick view.
- * @return {Element} The button.
- */
-function TypeButton( { item, onQuickView } ) {
-	return (
-		<button
-			type="button"
-			className="sd-snippets__type"
-			onClick={ () => onQuickView( item ) }
-			aria-label={ sprintf(
-				/* translators: 1: code type, 2: snippet title. */
-				__( '%1$s. Quick view of %2$s', 'scriptdock' ),
-				TYPE_LABELS[ item.type ],
-				item.title
-			) }
-		>
-			<TypeChip type={ item.type } size="row" />
-		</button>
-	);
-}
-
-/**
- * Placement, then where it applies.
+ * Placement, then the pages.
  *
  * @param {Object} props      Props.
  * @param {Object} props.item Snippet row.
@@ -356,76 +291,29 @@ function WhereCell( { item } ) {
 	return (
 		<div className="sd-snippets__where">
 			<span className="sd-snippets__place">{ place }</span>
-			<span className="sd-snippets__reach">{ reach }</span>
+			<span className="sd-snippets__reach" dir="auto">
+				{ reach }
+			</span>
 		</div>
 	);
 }
 
 /**
- * The most important badge, with the rest in a count.
+ * The one badge the list shows.
  *
- * @param {Object} props        Props.
- * @param {Array}  props.badges Badges.
- * @return {Element} The badge.
+ * @param {Object} props      Props.
+ * @param {Object} props.item Snippet row.
+ * @return {Element|null} The badge.
  */
-function FirstBadge( { badges } ) {
-	const [ first, ...rest ] = badges;
-	const props = badgeProps( first );
-	return (
-		<span className="sd-snippets__badges">
-			<Badge
-				size="sm"
-				tone={ props.tone }
-				icon={ props.icon }
-				title={ first.detail }
-			>
-				{ first.label }
-			</Badge>
-			{ rest.length > 0 && (
-				<Tooltip
-					text={ rest.map( ( badge ) => badge.label ).join( ' · ' ) }
-				>
-					<span className="sd-snippets__more-badges">
-						{ sprintf(
-							/* translators: %d: number of other badges. */
-							__( '+%d', 'scriptdock' ),
-							rest.length
-						) }
-						<span className="sd-visually-hidden">
-							{ ': ' +
-								rest
-									.map( ( badge ) => badge.label )
-									.join( ', ' ) }
-						</span>
-					</span>
-				</Tooltip>
-			) }
-		</span>
-	);
-}
-
-/**
- * Badges, and in the review view a Compare button.
- *
- * @param {Object}   props           Props.
- * @param {Object}   props.item      Snippet row.
- * @param {boolean}  props.reviewing Review view.
- * @param {Function} props.onCompare Opens the comparison.
- * @return {Element} The cell.
- */
-function BadgesCell( { item, reviewing, onCompare } ) {
-	if ( ! item.badges.length ) {
-		return <span className="sd-snippets__none">—</span>;
+function BadgeCell( { item } ) {
+	const badge = listBadge( item );
+	if ( ! badge ) {
+		return null;
 	}
 	return (
-		<span className="sd-snippets__badge-cell">
-			<FirstBadge badges={ item.badges } />
-			{ reviewing && ! item.trusted && (
-				<Button variant="primary" size="sm" onClick={ onCompare }>
-					{ __( 'Compare', 'scriptdock' ) }
-				</Button>
-			) }
-		</span>
+		<Badge size="sm" tone={ badge.tone } title={ badge.detail }>
+			{ badge.label }
+		</Badge>
 	);
 }
 
@@ -450,24 +338,10 @@ function UpdatedCell( { item } ) {
 		<Tooltip text={ detail }>
 			<span className="sd-snippets__updated">
 				<time dateTime={ item.modified.gmt }>
-					{ item.modified.human }
+					{ ago( item.modified.gmt ) || item.modified.human }
 				</time>
 				<span className="sd-visually-hidden">{ `, ${ detail }` }</span>
 			</span>
 		</Tooltip>
-	);
-}
-
-/**
- * How many snippets a count of rows is, for the table's status line.
- *
- * @param {number} count Count.
- * @return {string} Text.
- */
-export function snippetCount( count ) {
-	return sprintf(
-		/* translators: %d: number of snippets. */
-		_n( '%d snippet', '%d snippets', count, 'scriptdock' ),
-		count
 	);
 }

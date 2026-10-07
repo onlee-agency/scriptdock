@@ -35,6 +35,13 @@ final class Snippet {
 	const META_APPROVED = '_scriptdock_approved';
 
 	/**
+	 * Parts added together from one library template: id (shared by every
+	 * part of one install) and name (the template's). The editor shows them
+	 * as "Part of …" with a button for each part.
+	 */
+	const META_GROUP = '_scriptdock_group';
+
+	/**
 	 * Consent categories from the WP Consent API.
 	 */
 	const CONSENT_CATEGORIES = array( 'functional', 'preferences', 'statistics', 'statistics-anonymous', 'marketing' );

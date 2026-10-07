@@ -41,6 +41,12 @@
 	stroke-width: 1.9;
 }
 
+.sd-app .sd-type-chip--list {
+	block-size: 26px;
+	padding-inline: 11px;
+	font-size: 11px;
+}
+
 .sd-app .sd-type-chip--sm {
 	block-size: 24px;
 	padding-inline: 10px;
@@ -555,39 +561,63 @@
 /* Bulk bar: floats over the list while rows are selected. ---------------- */
 
 .sd-app .sd-bulkbar {
-	display: inline-flex;
+	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px;
-	min-block-size: 52px;
-	padding-block: 8px;
-	padding-inline: 20px 10px;
+	gap: 10px;
+	padding-block: 10px;
+	padding-inline: 18px 12px;
 	border-radius: var(--sd-radius-pill);
 	background: var(--sd-ink-900);
-	box-shadow: var(--sd-shadow-lg);
 }
 
 .sd-app .sd-bulkbar__count {
-	margin-inline-end: 8px;
 	color: var(--sd-white);
-	font: 700 14px/20px var(--sd-font-sans);
+	font: 700 13px/20px var(--sd-font-sans);
 	white-space: nowrap;
 }
 
-.sd-app .sd-bulkbar .sd-button {
-	block-size: var(--sd-control-height-compact);
-	font-size: 13px;
+.sd-app .sd-bulkbar__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
 }
 
-.sd-app .sd-bulkbar .sd-icon-button {
-	inline-size: var(--sd-control-height-compact);
-	block-size: var(--sd-control-height-compact);
+.sd-app .sd-bulkbar .sd-bulkbar__actions .sd-button,
+.sd-app .sd-bulkbar .sd-bulkbar__actions .sd-button:focus {
+	block-size: 32px;
+	padding-inline: 14px;
+	border: 0;
+	background: rgba(255, 255, 255, 0.14);
+	color: var(--sd-white);
+	font: 700 12px/1 var(--sd-font-sans);
 }
 
-.sd-app .sd-bulkbar .sd-icon-button svg {
-	inline-size: 14px;
-	block-size: 14px;
-	stroke-width: 2.2;
+.sd-app .sd-bulkbar .sd-bulkbar__actions .sd-button:hover {
+	background: rgba(255, 255, 255, 0.24);
+	color: var(--sd-white);
+}
+
+.sd-app .sd-bulkbar__clear {
+	block-size: 32px;
+	margin-inline-start: auto;
+	padding-block: 0;
+	padding-inline: 12px;
+	border: 0;
+	border-radius: var(--sd-radius-pill);
+	background: transparent;
+	color: var(--sd-ember-200);
+	font: 700 12px/1 var(--sd-font-sans);
+	cursor: pointer;
+}
+
+.sd-app .sd-bulkbar__clear:hover {
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.sd-app .sd-bulkbar :is(.sd-button, .sd-bulkbar__clear):focus-visible {
+	outline: none;
+	box-shadow: var(--sd-focus-ring);
 }
 
 /* Pagination. ------------------------------------------------------------ */

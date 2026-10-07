@@ -267,7 +267,9 @@ foreach ( $data['snippets'] as $row ) {
 			Snippet::META_ERROR,
 			array(
 				'message' => $row['errMsg'],
-				'line'    => (int) $row['errLine'],
+				// ScriptDock stores PHP without its opening <?php line, so the
+				// design's line numbers are one ahead of the stored code.
+				'line'    => (int) $row['errLine'] - ( 0 === strpos( ltrim( $row['code'] ), '<?php' ) ? 1 : 0 ),
 				'time'    => $now - $row['upd'] * MINUTE_IN_SECONDS,
 				'fatal'   => true,
 				'url'     => $row['errWhere'],
@@ -290,6 +292,10 @@ foreach ( $data['snippets'] as $row ) {
 WP_CLI::log( 'Page code' );
 // Products carry page code too (Ethiopia Yirgacheffe).
 ScriptDock\Settings::update( array( 'page_post_types' => array( 'post', 'page', 'product' ) ) );
+// The design ships with every addon module off. Until the Addon Modules
+// screen exists (build step 6), the demo turns them on so the editor's
+// module tabs can be checked.
+ScriptDock\Settings::update( array( 'modules' => array_fill_keys( ScriptDock\Settings::MODULES, true ) ) );
 $skipped = array();
 foreach ( $data['pageCode'] as $item => $slots ) {
 	if ( ! isset( $ids[ $item ] ) ) {

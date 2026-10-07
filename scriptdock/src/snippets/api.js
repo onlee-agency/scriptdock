@@ -8,7 +8,7 @@ import { __ } from '@wordpress/i18n';
 const BASE = '/scriptdock/v1';
 
 /**
- * List parameters for a query: lists as comma lists, defaults left out.
+ * List parameters for a query, defaults left out.
  *
  * @param {Object} query   Query.
  * @param {number} perPage Snippets per page.
@@ -23,19 +23,14 @@ export function listParams( query, perPage ) {
 	if ( query.search ) {
 		params.search = query.search;
 	}
-	[ 'type', 'location', 'tag', 'targeting' ].forEach( ( key ) => {
-		if ( query[ key ].length ) {
-			params[ key ] = query[ key ].join( ',' );
-		}
-	} );
-	if ( query.month ) {
-		params.month = query.month;
+	if ( query.type ) {
+		params.type = query.type;
+	}
+	if ( query.tag ) {
+		params.tag = query.tag;
 	}
 	if ( query.orderby !== 'modified' ) {
 		params.orderby = query.orderby;
-	}
-	if ( query.order ) {
-		params.order = query.order;
 	}
 	return params;
 }
@@ -48,12 +43,6 @@ export const fetchList = ( query, perPage, signal ) =>
 		),
 		signal,
 	} );
-
-export const fetchSnippet = ( id ) =>
-	apiFetch( { path: `${ BASE }/snippets/${ id }` } );
-
-export const fetchChanges = ( id ) =>
-	apiFetch( { path: `${ BASE }/snippets/${ id }/changes` } );
 
 /**
  * A one-snippet action: activate, deactivate, approve, duplicate, untrash.

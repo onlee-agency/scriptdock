@@ -110,7 +110,17 @@ export default function App( { boot, onClose } ) {
 				return;
 			}
 			onClose();
-			window.location.href = item.href;
+			// A screen with unsaved changes can stop this and ask first (the
+			// editor's leave guard listens for it).
+			const proceed = window.dispatchEvent(
+				new window.CustomEvent( 'sd:navigate', {
+					cancelable: true,
+					detail: { url: item.href },
+				} )
+			);
+			if ( proceed ) {
+				window.location.href = item.href;
+			}
 		},
 		[ onClose ]
 	);
@@ -341,11 +351,28 @@ function stateLabel( snippet ) {
  * @return {Array} Commands.
  */
 function buildCommands( boot ) {
+	const goTo = __( 'Go to', 'scriptdock' );
 	const actions = __( 'Actions', 'scriptdock' );
 	const settings = __( 'Settings', 'scriptdock' );
 	const urls = boot.urls;
 
 	const items = [
+		{
+			id: 'pages',
+			group: goTo,
+			icon: 'page-code',
+			label: __( 'Pages', 'scriptdock' ),
+			href: urls.pages,
+			keywords: 'page code per page posts products head footer',
+		},
+		{
+			id: 'modules',
+			group: goTo,
+			icon: 'plugin',
+			label: __( 'Addon Modules', 'scriptdock' ),
+			href: urls.modules,
+			keywords: 'audience devices schedule url rules targeting',
+		},
 		{
 			id: 'new',
 			group: actions,

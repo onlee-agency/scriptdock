@@ -1,75 +1,160 @@
 /**
- * The sidebar: Details, Safety, Run now (on-demand PHP), History and
- * Options. On phones the same cards sit in tabs.
+ * The editor's smaller cards: Details and Options in the main column; Run
+ * now (on-demand PHP), Modules on and History in the rail. On phones they
+ * sit in tabs.
  */
+import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import {
-	Avatar,
-	Button,
-	Icon,
-	NumberStepper,
-	SettingsRow,
-	Switch,
-	TextArea,
-	TokenInput,
-	cx,
-} from '../components';
+import { Button, Icon, SettingsRow, Switch, TextArea, cx } from '../components';
 
 /**
- * Notes, tags and priority.
+ * Details: description, tags and test mode.
  *
  * @param {Object}   props          Props.
  * @param {Object}   props.draft    Draft.
  * @param {Function} props.onChange Called with changed fields.
+ * @param {Function} props.onOption Called with changed options.
  * @param {Array}    props.tags     Existing tag names, for suggestions.
  * @param {boolean}  props.readOnly Nothing can change.
  * @return {Element} The card.
  */
-export function DetailsCard( { draft, onChange, tags, readOnly } ) {
+export function DetailsCard( { draft, onChange, onOption, tags, readOnly } ) {
+	const [ typed, setTyped ] = useState( '' );
+	const addTag = () => {
+		const name = typed.trim().toLowerCase();
+		if ( name && ! draft.tags.includes( name ) ) {
+			onChange( { tags: [ ...draft.tags, name ] } );
+		}
+		setTyped( '' );
+	};
 	return (
 		<section
-			className="sd-card sd-side-card"
+			className="sd-card sd-editor-card sd-details"
 			aria-labelledby="sd-details-label"
 		>
-			<h2 id="sd-details-label" className="sd-overline">
+			<h2 id="sd-details-label" className="sd-editor-card__title">
 				{ __( 'Details', 'scriptdock' ) }
 			</h2>
 			<TextArea
-				label={ __( 'Notes', 'scriptdock' ) }
+				label={ __( 'Description', 'scriptdock' ) }
 				value={ draft.notes }
 				onChange={ ( notes ) => onChange( { notes } ) }
-				placeholder={ __( 'What does it do, and why?', 'scriptdock' ) }
+				placeholder={ __(
+					'What this snippet does, for your future self',
+					'scriptdock'
+				) }
+				rows={ 1 }
 				autoGrow
 				readOnly={ readOnly }
+				className="sd-details__description"
 			/>
-			<TokenInput
-				label={ __( 'Tags', 'scriptdock' ) }
-				value={ draft.tags.map( ( name ) => ( {
-					value: name,
-					label: name,
-				} ) ) }
-				onChange={ ( items ) =>
-					onChange( { tags: items.map( ( item ) => item.label ) } )
-				}
-				suggestions={ tags.map( ( name ) => ( {
-					value: name,
-					label: name,
-				} ) ) }
-				allowCreate
-				neutral
-				placeholder={ __( 'Add a tag…', 'scriptdock' ) }
-				disabled={ readOnly }
-			/>
-			<NumberStepper
-				className="sd-side-card__priority"
-				label={ __( 'Priority', 'scriptdock' ) }
-				help={ __( 'Lower runs first', 'scriptdock' ) }
-				value={ draft.priority }
-				onChange={ ( priority ) => onChange( { priority } ) }
-				min={ -9999 }
-				max={ 9999 }
-				disabled={ readOnly }
-			/>
+			<div className="sd-details__tags">
+				<span className="sd-details__label" id="sd-details-tags">
+					{ __( 'Tags', 'scriptdock' ) }
+				</span>
+				<div
+					className="sd-details__tag-row"
+					role="group"
+					aria-labelledby="sd-details-tags"
+				>
+					{ draft.tags.map( ( name ) => (
+						<span
+							key={ name }
+							className="sd-details__tag"
+							dir="auto"
+						>
+							{ name }
+							{ ! readOnly && (
+								<button
+									type="button"
+									className="sd-details__tag-remove"
+									aria-label={ sprintf(
+										/* translators: %s: tag name. */
+										__( 'Remove tag %s', 'scriptdock' ),
+										name
+									) }
+									onClick={ () =>
+										onChange( {
+											tags: draft.tags.filter(
+												( tag ) => tag !== name
+											),
+										} )
+									}
+								>
+									<Icon
+										name="close"
+										size={ 8 }
+										stroke={ 3.4 }
+									/>
+								</button>
+							) }
+						</span>
+					) ) }
+					{ ! readOnly && (
+						<>
+							<input
+								type="text"
+								className="sd-details__tag-input"
+								aria-label={ __( 'Add tag', 'scriptdock' ) }
+								placeholder={ __(
+									'Add a tag, press Enter',
+									'scriptdock'
+								) }
+								list="sd-details-tag-list"
+								value={ typed }
+								onChange={ ( event ) =>
+									setTyped( event.target.value )
+								}
+								onKeyDown={ ( event ) => {
+									if ( event.key === 'Enter' ) {
+										event.preventDefault();
+										addTag();
+									} else if (
+										event.key === 'Backspace' &&
+										! typed &&
+										draft.tags.length
+									) {
+										onChange( {
+											tags: draft.tags.slice( 0, -1 ),
+										} );
+									}
+								} }
+								onBlur={ addTag }
+								maxLength={ 60 }
+							/>
+							<datalist id="sd-details-tag-list">
+								{ tags
+									.filter(
+										( name ) =>
+											! draft.tags.includes( name )
+									)
+									.map( ( name ) => (
+										<option key={ name } value={ name } />
+									) ) }
+							</datalist>
+						</>
+					) }
+				</div>
+			</div>
+			<div className="sd-details__test">
+				<span className="sd-details__test-text">
+					<span className="sd-details__label" id="sd-test-mode">
+						{ __( 'Test mode', 'scriptdock' ) }
+					</span>
+					<span className="sd-details__help">
+						{ __(
+							'Only admins see the snippet on the live site.',
+							'scriptdock'
+						) }
+					</span>
+				</span>
+				<Switch
+					checked={ !! draft.options.test_mode }
+					onChange={ ( on ) => onOption( { test_mode: on } ) }
+					aria-labelledby="sd-test-mode"
+					locked={ readOnly }
+				/>
+			</div>
 		</section>
 	);
 }
@@ -117,71 +202,6 @@ function Signature( { item } ) {
 }
 
 /**
- * Test mode, the signature and the last error.
- *
- * @param {Object}   props          Props.
- * @param {Object}   props.draft    Draft.
- * @param {Object}   props.item     Saved snippet.
- * @param {Function} props.onOption Called with changed options.
- * @param {boolean}  props.readOnly Nothing can change.
- * @return {Element} The card.
- */
-export function SafetyCard( { draft, item, onOption, readOnly } ) {
-	const error = item.error;
-	return (
-		<section
-			className="sd-card sd-side-card"
-			aria-labelledby="sd-safety-label"
-		>
-			<h2 id="sd-safety-label" className="sd-overline">
-				{ __( 'Safety', 'scriptdock' ) }
-			</h2>
-			<SettingsRow
-				id="sd-test-mode"
-				title={ __( 'Test mode', 'scriptdock' ) }
-				description={ __( 'Only admins see it', 'scriptdock' ) }
-				control={
-					<Switch
-						checked={ !! draft.options.test_mode }
-						onChange={ ( on ) => onOption( { test_mode: on } ) }
-						aria-labelledby="sd-test-mode"
-						locked={ readOnly }
-					/>
-				}
-			/>
-			<Signature item={ item } />
-			{ error && (
-				<div className="sd-last-error">
-					<span className="sd-last-error__title">
-						{ error.human
-							? sprintf(
-									/* translators: %s: time since, for example "25 mins ago". */
-									__( 'Last error · %s', 'scriptdock' ),
-									error.human
-								)
-							: __( 'Last error', 'scriptdock' ) }
-					</span>
-					<span className="sd-last-error__detail" dir="ltr">
-						{ [
-							error.message,
-							error.line &&
-								sprintf(
-									/* translators: %d: line number. */
-									__( 'line %d', 'scriptdock' ),
-									error.line
-								),
-							error.url,
-						]
-							.filter( Boolean )
-							.join( ' · ' ) }
-					</span>
-				</div>
-			) }
-		</section>
-	);
-}
-
-/**
  * Run now, for on-demand PHP.
  *
  * @param {Object}   props         Props.
@@ -207,13 +227,13 @@ export function RunCard( { dirty, running, blocked, onRun } ) {
 	}
 	return (
 		<section
-			className="sd-card sd-side-card"
+			className="sd-card sd-rail-card"
 			aria-labelledby="sd-run-label"
 		>
-			<h2 id="sd-run-label" className="sd-overline">
+			<h2 id="sd-run-label" className="sd-rail-card__overline">
 				{ __( 'Run now', 'scriptdock' ) }
 			</h2>
-			<p className="sd-side-card__text">{ note }</p>
+			<p className="sd-rail-card__text">{ note }</p>
 			<Button
 				variant="primary"
 				dot="run"
@@ -229,64 +249,80 @@ export function RunCard( { dirty, running, blocked, onRun } ) {
 }
 
 /**
- * Revisions and who saved last.
+ * History: how many versions, the signature, and Open history.
  *
  * @param {Object}   props        Props.
  * @param {Object}   props.item   Saved snippet.
- * @param {Function} props.onOpen Opens the history drawer.
+ * @param {Function} props.onOpen Opens the history drawer (null while the
+ *                                snippet is new).
  * @return {Element} The card.
  */
 export function HistoryCard( { item, onOpen } ) {
-	const count = item.revisions.count;
+	const count = item.revisions ? item.revisions.count : 0;
 	return (
 		<section
-			className="sd-card sd-side-card"
+			className="sd-card sd-rail-card"
 			aria-labelledby="sd-history-label"
 		>
-			<h2 id="sd-history-label" className="sd-overline">
+			<h2 id="sd-history-label" className="sd-rail-card__overline">
 				{ __( 'History', 'scriptdock' ) }
 			</h2>
-			<div className="sd-history-line">
-				{ item.modified.author && (
-					<Avatar name={ item.modified.author } size="md" />
-				) }
-				<span className="sd-history-line__text">
-					<span className="sd-history-line__count">
-						{ sprintf(
-							/* translators: %d: number of revisions. */
+			<span className="sd-rail-card__text">
+				{ count
+					? sprintf(
+							/* translators: %d: number of saved versions. */
 							_n(
-								'%d revision',
-								'%d revisions',
+								'%d version',
+								'%d versions',
 								count,
 								'scriptdock'
 							),
 							count
+						)
+					: __( 'No versions yet', 'scriptdock' ) }
+			</span>
+			<Signature item={ item } />
+			{ onOpen && (
+				<button
+					type="button"
+					className="sd-rail-card__link"
+					onClick={ onOpen }
+				>
+					{ __( 'Open history', 'scriptdock' ) }
+				</button>
+			) }
+		</section>
+	);
+}
+
+/**
+ * The addon modules switched on.
+ *
+ * @param {Object} props         Props.
+ * @param {Array}  props.modules Names of the modules that are on.
+ * @param {string} props.url     The Addon Modules screen.
+ * @return {Element} The card.
+ */
+export function ModulesCard( { modules, url } ) {
+	return (
+		<section
+			className="sd-card sd-rail-card"
+			aria-labelledby="sd-modules-label"
+		>
+			<h2 id="sd-modules-label" className="sd-rail-card__overline">
+				{ __( 'Modules on', 'scriptdock' ) }
+			</h2>
+			<span className="sd-rail-card__text">
+				{ modules.length
+					? modules.join( ', ' )
+					: __(
+							'None yet. Placement and pages are always available.',
+							'scriptdock'
 						) }
-					</span>
-					{ item.modified.human && (
-						<span className="sd-history-line__when">
-							{ item.modified.author
-								? sprintf(
-										/* translators: 1: time since, 2: person's name. */
-										__(
-											'Last saved %1$s by %2$s',
-											'scriptdock'
-										),
-										item.modified.human,
-										item.modified.author
-									)
-								: sprintf(
-										/* translators: %s: time since. */
-										__( 'Last saved %s', 'scriptdock' ),
-										item.modified.human
-									) }
-						</span>
-					) }
-				</span>
-			</div>
-			<Button size="compact" onClick={ onOpen }>
-				{ __( 'View history', 'scriptdock' ) }
-			</Button>
+			</span>
+			<a className="sd-rail-card__link" href={ url }>
+				{ __( 'Addon Modules', 'scriptdock' ) }
+			</a>
 		</section>
 	);
 }
@@ -306,10 +342,10 @@ export function OptionsCard( { draft, onOption, readOnly } ) {
 	}
 	return (
 		<section
-			className="sd-card sd-side-card"
+			className="sd-card sd-editor-card"
 			aria-labelledby="sd-options-label"
 		>
-			<h2 id="sd-options-label" className="sd-overline">
+			<h2 id="sd-options-label" className="sd-editor-card__title">
 				{ __( 'Options', 'scriptdock' ) }
 			</h2>
 			<SettingsRow

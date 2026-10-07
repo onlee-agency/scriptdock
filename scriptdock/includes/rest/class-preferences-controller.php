@@ -14,8 +14,8 @@ use ScriptDock\Safe_Mode;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * /scriptdock/v1/preferences: snippets per page, row density and the code
- * editor's theme, saved per user. Snippets per page is the same setting as
+ * /scriptdock/v1/preferences: snippets per page and the code editor's
+ * theme, saved per user. Snippets per page is the same setting as
  * Screen Options.
  */
 final class Preferences_Controller extends \WP_REST_Controller {
@@ -51,11 +51,6 @@ final class Preferences_Controller extends \WP_REST_Controller {
 							'type'        => 'integer',
 							'minimum'     => 1,
 							'maximum'     => 100,
-						),
-						'density'         => array(
-							'description' => __( 'Row density.', 'scriptdock' ),
-							'type'        => 'string',
-							'enum'        => array( 'comfortable', 'compact' ),
 						),
 						'editor_theme'    => array(
 							'description' => __( 'Code editor theme.', 'scriptdock' ),
@@ -97,9 +92,6 @@ final class Preferences_Controller extends \WP_REST_Controller {
 			update_user_meta( $user_id, Snippets_Page::PER_PAGE_OPTION, (int) $request['per_page'] );
 			delete_user_option( $user_id, Snippets_Page::PER_PAGE_OPTION );
 		}
-		if ( null !== $request['density'] ) {
-			update_user_option( $user_id, Snippets_Page::DENSITY_OPTION, $request['density'] );
-		}
 		if ( null !== $request['editor_theme'] ) {
 			update_user_option( $user_id, Editor_App::THEME_OPTION, $request['editor_theme'] );
 		}
@@ -117,7 +109,6 @@ final class Preferences_Controller extends \WP_REST_Controller {
 	private function current() {
 		return array(
 			'per_page'     => Snippets_Page::per_page(),
-			'density'      => Snippets_Page::density(),
 			'editor_theme' => Editor_App::theme(),
 		);
 	}

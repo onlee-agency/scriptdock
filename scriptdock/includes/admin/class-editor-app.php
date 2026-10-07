@@ -9,6 +9,7 @@
 namespace ScriptDock\Admin;
 
 use ScriptDock\Capabilities;
+use ScriptDock\Compiler;
 use ScriptDock\Registry;
 use ScriptDock\Rest\Rest;
 use ScriptDock\Rest\Snippets_Controller;
@@ -107,6 +108,8 @@ final class Editor_App {
 				'value'       => $key,
 				'label'       => $location['label'],
 				'short'       => Registry::short_label( $key ),
+				'hook'        => Registry::hook_label( $key ),
+				'context'     => Compiler::context_for( $key ),
 				'group'       => isset( $groups[ $location['group'] ] ) ? $groups[ $location['group'] ] : '',
 				'groupKey'    => $location['group'],
 				'types'       => $location['types'],
@@ -136,6 +139,9 @@ final class Editor_App {
 			'theme'       => self::theme(),
 			'assetFiles'  => (bool) Settings::get( 'asset_files' ),
 			'consent'     => self::consent(),
+			'modules'     => Settings::modules(),
+			'timezone'    => wp_timezone_string(),
+			'pageTypes'   => self::page_types(),
 			'safeMode'    => array(
 				'active'  => Safe_Mode::is_active(),
 				'forced'  => Safe_Mode::is_forced(),
@@ -148,8 +154,34 @@ final class Editor_App {
 				'list'     => Snippets::list_url(),
 				'new'      => Snippets::edit_url(),
 				'revision' => admin_url( 'revision.php' ),
+				'pages'    => Pages_Page::url(),
+				'modules'  => admin_url( 'admin.php?page=' . Modules_Page::SLUG ),
 			),
 		);
+	}
+
+	/**
+	 * The content tabs of the page picker: Pages, Posts, Products (when the
+	 * post type exists) and Categories.
+	 *
+	 * @return array value (post type, or "terms"), label.
+	 */
+	private static function page_types() {
+		$tabs = array();
+		foreach ( array( 'page', 'post', 'product' ) as $type ) {
+			$object = get_post_type_object( $type );
+			if ( $object ) {
+				$tabs[] = array(
+					'value' => $type,
+					'label' => $object->labels->name,
+				);
+			}
+		}
+		$tabs[] = array(
+			'value' => 'terms',
+			'label' => __( 'Categories', 'scriptdock' ),
+		);
+		return $tabs;
 	}
 
 	/**

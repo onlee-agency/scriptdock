@@ -105,10 +105,10 @@ export default function LoadingCard( {
 
 	return (
 		<section
-			className="sd-card sd-loading"
+			className="sd-card sd-editor-card sd-loading"
 			aria-labelledby="sd-loading-label"
 		>
-			<h2 id="sd-loading-label" className="sd-overline">
+			<h2 id="sd-loading-label" className="sd-editor-card__title">
 				{ __( 'Loading', 'scriptdock' ) }
 			</h2>
 

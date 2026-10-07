@@ -1,28 +1,42 @@
 /**
  * The words the list shows about a snippet: the line under its title, the
- * switch's name, where it runs and its status.
+ * switch's name, where it runs, its badge and when it changed.
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 /**
- * The line under a snippet's title. The most useful fact wins: saving, an
- * error, a change to review, a lock, the shortcode, then the notes.
+ * Whether a snippet's switch is locked in the list. A snippet with an
+ * error or one that changed outside ScriptDock is fixed or approved in the
+ * editor; one that needs PHP rights the viewer lacks cannot be switched on.
  *
- * @param {Object}  item     Snippet row.
- * @param {boolean} busy     Whether its switch is saving.
- * @param {boolean} detailed Say what changed, not just that it changed (the
- *                           needs-review view).
- * @return {Object} kind (saving, error, review, locked, shortcode, notes)
- *                  and text.
+ * @param {Object} item Snippet row.
+ * @return {string} Why: error, review, rights, or '' when it is free.
  */
-export function subline( item, busy, detailed = false ) {
-	if ( busy ) {
-		return { kind: 'saving', text: __( 'Saving…', 'scriptdock' ) };
+export function lockReason( item ) {
+	if ( item.error ) {
+		return 'error';
 	}
+	if ( ! item.trusted ) {
+		return 'review';
+	}
+	if ( ! item.can_activate && ! item.active ) {
+		return 'rights';
+	}
+	return '';
+}
+
+/**
+ * The line under a snippet's title. The most useful fact wins: an error, a
+ * change to review, a lock, then the description.
+ *
+ * @param {Object} item Snippet row.
+ * @return {Object} kind (error, review, locked, notes, shortcode) and text.
+ */
+export function subline( item ) {
 	if ( item.error ) {
 		const line = item.error.line;
 		let text;
-		if ( item.error.fatal && ! item.active ) {
+		if ( item.error.fatal ) {
 			text = line
 				? sprintf(
 						/* translators: %d: line number. */
@@ -45,19 +59,9 @@ export function subline( item, busy, detailed = false ) {
 		return { kind: 'error', text };
 	}
 	if ( ! item.trusted ) {
-		const change =
-			detailed && item.review
-				? item.review.text
-				: __( 'Changed outside ScriptDock', 'scriptdock' );
 		return {
 			kind: 'review',
-			text: item.paused
-				? sprintf(
-						/* translators: %s: what changed, for example "1 line added". */
-						__( '%s · paused', 'scriptdock' ),
-						change
-					)
-				: change,
+			text: __( 'Changed outside ScriptDock · paused', 'scriptdock' ),
 		};
 	}
 	if ( ! item.can_activate && ! item.active ) {
@@ -69,113 +73,139 @@ export function subline( item, busy, detailed = false ) {
 			),
 		};
 	}
-	if ( item.shortcode ) {
+	if ( ! item.notes && item.shortcode ) {
 		return { kind: 'shortcode', text: item.shortcode };
 	}
 	return { kind: 'notes', text: item.notes };
 }
 
 /**
- * The switch's accessible name. On and off come from the switch itself;
- * the name adds why it cannot be used, when it cannot.
+ * The switch's accessible name: the snippet, and why it is locked when it
+ * is.
  *
  * @param {Object} item Snippet row.
  * @return {string} Name.
  */
 export function switchLabel( item ) {
-	if ( item.paused ) {
-		return sprintf(
-			/* translators: %s: snippet title. */
-			__( '%s, paused until you review the change', 'scriptdock' ),
-			item.title
-		);
+	switch ( lockReason( item ) ) {
+		case 'error':
+			return sprintf(
+				/* translators: %s: snippet title. */
+				__(
+					'%s, locked after an error. Opens the editor.',
+					'scriptdock'
+				),
+				item.title
+			);
+		case 'review':
+			return sprintf(
+				/* translators: %s: snippet title. */
+				__( '%s, paused for review. Opens the editor.', 'scriptdock' ),
+				item.title
+			);
+		case 'rights':
+			return sprintf(
+				/* translators: %s: snippet title. */
+				__(
+					'%s, locked: only an administrator who can edit PHP can switch it on',
+					'scriptdock'
+				),
+				item.title
+			);
 	}
-	if ( ! item.can_activate && ! item.active ) {
-		return sprintf(
-			/* translators: %s: snippet title. */
-			__(
-				'%s, locked: only an administrator who can edit PHP can switch it on',
-				'scriptdock'
-			),
-			item.title
-		);
-	}
-	return item.title;
+	return sprintf(
+		/* translators: %s: snippet title. */
+		__( '%s on or off', 'scriptdock' ),
+		item.title
+	);
 }
 
 /**
- * Where it runs, as the list's two lines: placement, then targeting.
+ * Where it runs, as the list's two lines: the placement, then the pages.
  *
  * @param {Object} item Snippet row.
  * @return {string[]} The two lines.
  */
 export function whereLines( item ) {
-	const summary = item.targeting.summary;
 	return [
 		item.placement.short,
-		summary.length ? summary.join( ' · ' ) : '—',
+		( item.scope && item.scope.text ) || __( 'Entire site', 'scriptdock' ),
 	];
 }
 
 /**
- * The snippet's state in a word or two, for the quick view.
+ * The first page a snippet was picked for, when it runs on chosen pages:
+ * what "See it on …" opens.
  *
  * @param {Object} item Snippet row.
- * @return {Object} state (running, off, error, paused, scheduled, expired)
- *                  and label.
+ * @return {Object|null} id, kind and title, or null.
  */
-export function status( item ) {
-	if ( item.status === 'trash' ) {
-		return { state: 'off', label: __( 'In the trash', 'scriptdock' ) };
+export function firstPage( item ) {
+	const scope = item.scope;
+	if ( ! scope || scope.mode !== 'pick' || ! scope.items.length ) {
+		return null;
 	}
-	if ( item.paused ) {
-		return {
-			state: 'paused',
-			label: __( 'Paused for review', 'scriptdock' ),
-		};
-	}
-	if ( item.running ) {
-		return { state: 'running', label: __( 'Running', 'scriptdock' ) };
-	}
-	if ( item.active && item.schedule.state === 'scheduled' ) {
-		return { state: 'scheduled', label: __( 'Scheduled', 'scriptdock' ) };
-	}
-	if ( item.active && item.schedule.state === 'expired' ) {
-		return { state: 'expired', label: __( 'Expired', 'scriptdock' ) };
-	}
-	if ( item.active && item.placement.key === 'on_demand' ) {
-		return {
-			state: 'off',
-			label: __( 'Runs when you run it', 'scriptdock' ),
-		};
-	}
-	if ( item.error ) {
-		return {
-			state: 'error',
-			label: __( 'Switched off after an error', 'scriptdock' ),
-		};
-	}
-	return { state: 'off', label: __( 'Switched off', 'scriptdock' ) };
+	return scope.items[ 0 ];
 }
 
 /**
- * Badge component props for a badge from the API.
+ * The one badge the list shows: an error, then needs review, then test
+ * mode, then a schedule that has not started or has ended. Targeting and
+ * loading details are left to the Where column and the editor.
  *
- * @param {Object} badge Badge: key, label, tone, detail.
- * @return {Object} Badge props: tone and icon.
+ * @param {Object} item Snippet row.
+ * @return {Object|null} key, label, detail and tone, or null.
  */
-export function badgeProps( badge ) {
-	if ( badge.key === 'review' ) {
-		return { tone: 'danger', icon: 'shield-alert' };
-	}
-	if ( badge.key === 'error' ) {
-		return { tone: 'outline-danger' };
-	}
+export function listBadge( item ) {
 	const tones = {
-		danger: 'danger',
-		warning: 'warning',
-		info: 'info',
-		neutral: 'muted',
+		error: 'outline-danger',
+		review: 'danger',
+		test_mode: 'info',
+		scheduled: 'muted',
+		expired: 'warning',
 	};
-	return { tone: tones[ badge.tone ] || 'muted' };
+	const badge = item.badges.find( ( entry ) => tones[ entry.key ] );
+	return badge ? { ...badge, tone: tones[ badge.key ] } : null;
+}
+
+/**
+ * When it changed, the way the list says it: "Just now", "5 min ago",
+ * "2 hours ago", "Yesterday", "3 days ago", "2 weeks ago".
+ *
+ * @param {string} gmt ISO date (UTC).
+ * @param {number} now Current time in milliseconds.
+ * @return {string} Text.
+ */
+export function ago( gmt, now = Date.now() ) {
+	const then = Date.parse( gmt );
+	if ( ! then ) {
+		return '';
+	}
+	const minutes = Math.max( 0, Math.floor( ( now - then ) / 60000 ) );
+	if ( minutes < 1 ) {
+		return __( 'Just now', 'scriptdock' );
+	}
+	if ( minutes < 60 ) {
+		/* translators: %d: number of minutes. */
+		return sprintf( __( '%d min ago', 'scriptdock' ), minutes );
+	}
+	if ( minutes < 1440 ) {
+		const hours = Math.round( minutes / 60 );
+		return sprintf(
+			/* translators: %d: number of hours. */
+			_n( '%d hour ago', '%d hours ago', hours, 'scriptdock' ),
+			hours
+		);
+	}
+	const days = Math.round( minutes / 1440 );
+	if ( days === 1 ) {
+		return __( 'Yesterday', 'scriptdock' );
+	}
+	if ( days < 14 ) {
+		/* translators: %d: number of days. */
+		return sprintf( __( '%d days ago', 'scriptdock' ), days );
+	}
+	const weeks = Math.round( days / 7 );
+	/* translators: %d: number of weeks. */
+	return sprintf( __( '%d weeks ago', 'scriptdock' ), weeks );
 }

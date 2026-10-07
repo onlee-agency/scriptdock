@@ -48,11 +48,6 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	const VIEWS = array( 'all', 'active', 'inactive', 'review', 'error', 'trash' );
 
 	/**
-	 * Targeting filter values.
-	 */
-	const TARGETING = array( 'everywhere', 'conditional', 'scheduled', 'shortcode' );
-
-	/**
 	 * Sort keys.
 	 */
 	const ORDERBY = array( 'modified', 'created', 'title', 'priority', 'type' );
@@ -345,32 +340,11 @@ final class Snippets_Controller extends \WP_REST_Controller {
 				),
 				'default'     => array(),
 			),
-			'location'  => array(
-				'description' => __( 'Placements.', 'scriptdock' ),
-				'type'        => 'array',
-				'items'       => array( 'type' => 'string' ),
-				'default'     => array(),
-			),
 			'tag'       => array(
 				'description' => __( 'Tag IDs; a snippet matches when it has any of them.', 'scriptdock' ),
 				'type'        => 'array',
 				'items'       => array( 'type' => 'integer' ),
 				'default'     => array(),
-			),
-			'targeting' => array(
-				'description' => __( 'Targeting kinds; a snippet matches when it has any of them.', 'scriptdock' ),
-				'type'        => 'array',
-				'items'       => array(
-					'type' => 'string',
-					'enum' => self::TARGETING,
-				),
-				'default'     => array(),
-			),
-			'month'     => array(
-				'description' => __( 'Month created, as YYYYMM.', 'scriptdock' ),
-				'type'        => 'string',
-				'pattern'     => '^(\d{6})?$',
-				'default'     => '',
 			),
 			'orderby'   => array(
 				'description' => __( 'Sort key.', 'scriptdock' ),
@@ -400,8 +374,7 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * The list: one page of snippets, the counts for every view and the
-	 * months that have snippets.
+	 * The list: one page of snippets and the counts for every view.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
@@ -412,7 +385,6 @@ final class Snippets_Controller extends \WP_REST_Controller {
 		$rows  = $this->rows( $trash );
 
 		$counts = $this->counts( $trash ? $this->rows( false ) : $rows );
-		$months = $this->months( $rows );
 
 		$rows = array_values(
 			array_filter(
@@ -441,7 +413,6 @@ final class Snippets_Controller extends \WP_REST_Controller {
 				'page'        => $page,
 				'per_page'    => $per_page,
 				'counts'      => $counts,
-				'months'      => $months,
 			)
 		);
 		$response->header( 'X-WP-Total', (string) $total );
@@ -1546,8 +1517,9 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Whether a row belongs to a status view. Active and inactive split the
-	 * whole list; needs review and errors cut across them.
+	 * Whether a row belongs to a status view. A snippet that needs review or
+	 * has an error is counted there, not as active or inactive, so its
+	 * locked switch is never mistaken for an ordinary one.
 	 *
 	 * @param array  $row  Row.
 	 * @param string $view View.
@@ -1555,42 +1527,18 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	 */
 	private function in_view( array $row, $view ) {
 		$state = $row['state'];
+		$ok    = $state['trusted'] && ! $state['error'];
 		switch ( $view ) {
 			case 'active':
-				return $row['snippet']->active;
+				return $ok && $row['snippet']->active;
 			case 'inactive':
-				return ! $row['snippet']->active;
+				return $ok && ! $row['snippet']->active;
 			case 'review':
 				return ! $state['trusted'];
 			case 'error':
 				return $state['error'];
 		}
 		return true;
-	}
-
-	/**
-	 * Months that have snippets, newest first, for the month filter.
-	 *
-	 * @param array $rows Rows.
-	 * @return array value (YYYYMM) and label.
-	 */
-	private function months( array $rows ) {
-		global $wp_locale;
-		$months = array();
-		foreach ( $rows as $row ) {
-			$months[ mysql2date( 'Ym', $row['post']->post_date ) ] = true;
-		}
-		krsort( $months );
-		$list = array();
-		foreach ( array_keys( $months ) as $value ) {
-			$value  = (string) $value;
-			$list[] = array(
-				'value' => $value,
-				/* translators: 1: month name, 2: four-digit year. */
-				'label' => sprintf( __( '%1$s %2$d', 'scriptdock' ), $wp_locale->get_month( substr( $value, 4, 2 ) ), (int) substr( $value, 0, 4 ) ),
-			);
-		}
-		return $list;
 	}
 
 	/**
@@ -1609,16 +1557,7 @@ final class Snippets_Controller extends \WP_REST_Controller {
 		if ( $request['type'] && ! in_array( $snippet->type, (array) $request['type'], true ) ) {
 			return false;
 		}
-		if ( $request['location'] && ! in_array( $snippet->location, (array) $request['location'], true ) ) {
-			return false;
-		}
 		if ( $request['tag'] && ! array_intersect( array_map( 'intval', (array) $request['tag'] ), wp_list_pluck( $row['terms'], 'term_id' ) ) ) {
-			return false;
-		}
-		if ( $request['targeting'] && ! array_intersect( (array) $request['targeting'], $this->targeting_kinds( $row ) ) ) {
-			return false;
-		}
-		if ( '' !== $request['month'] && mysql2date( 'Ym', $row['post']->post_date ) !== $request['month'] ) {
 			return false;
 		}
 
@@ -1631,30 +1570,6 @@ final class Snippets_Controller extends \WP_REST_Controller {
 			}
 		}
 		return true;
-	}
-
-	/**
-	 * Targeting kinds of a snippet, for the targeting filter.
-	 *
-	 * @param array $row Row.
-	 * @return string[]
-	 */
-	private function targeting_kinds( array $row ) {
-		$snippet = $row['snippet'];
-		$kinds   = array();
-		if ( Conditions::is_active( $snippet->conditions ) ) {
-			$kinds[] = 'conditional';
-		}
-		if ( $row['state']['start'] || $row['state']['end'] ) {
-			$kinds[] = 'scheduled';
-		}
-		if ( 'shortcode' === $snippet->location ) {
-			$kinds[] = 'shortcode';
-		}
-		if ( ! $kinds ) {
-			$kinds[] = 'everywhere';
-		}
-		return $kinds;
 	}
 
 	/**
@@ -1738,6 +1653,8 @@ final class Snippets_Controller extends \WP_REST_Controller {
 			),
 			'shortcode'     => 'shortcode' === $snippet->location ? sprintf( '[scriptdock id="%d"]', $snippet->id ) : '',
 			'targeting'     => Targeting_Summary::describe( $snippet ),
+			'scope'         => Targeting_Summary::scope( $snippet ),
+			'test_mode'     => ! empty( $snippet->options['test_mode'] ),
 			'schedule'      => array(
 				'start' => $snippet->schedule['start'],
 				'end'   => $snippet->schedule['end'],
@@ -1815,8 +1732,61 @@ final class Snippets_Controller extends \WP_REST_Controller {
 					'latest' => $latest,
 				),
 				'file_output'   => $this->file_output( $snippet ),
+				'group'         => $this->group( $snippet ),
 				'usage'         => 'shortcode' === $snippet->location ? $this->shortcode_usage( $snippet->id ) : null,
 			)
+		);
+	}
+
+	/**
+	 * The linked parts a snippet was added with from the library, in the
+	 * order they were made, or null when it stands alone.
+	 *
+	 * @param Snippet $snippet Snippet.
+	 * @return array|null id, name, parts (id, title, placement, edit_url).
+	 */
+	private function group( Snippet $snippet ) {
+		if ( ! $snippet->id ) {
+			return null;
+		}
+		$group = get_post_meta( $snippet->id, Snippet::META_GROUP, true );
+		if ( ! is_array( $group ) || empty( $group['id'] ) ) {
+			return null;
+		}
+		$posts = get_posts(
+			array(
+				'post_type'   => Post_Type::NAME,
+				'post_status' => array( 'publish', 'draft' ),
+				'numberposts' => 20,
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- A handful of snippets, read only when one is opened.
+				'meta_query'  => array(
+					array(
+						'key'     => Snippet::META_GROUP,
+						'value'   => '"' . sanitize_key( $group['id'] ) . '"',
+						'compare' => 'LIKE',
+					),
+				),
+			)
+		);
+		$parts = array();
+		foreach ( $posts as $post ) {
+			$part    = Snippet::from_post( $post );
+			$parts[] = array(
+				'id'        => $part->id,
+				'title'     => $part->title,
+				'placement' => Registry::short_label( $part->location, $part->location_args ),
+				'edit_url'  => Snippets::edit_url( $part->id ),
+			);
+		}
+		if ( count( $parts ) < 2 ) {
+			return null;
+		}
+		return array(
+			'id'    => sanitize_key( $group['id'] ),
+			'name'  => isset( $group['name'] ) ? (string) $group['name'] : '',
+			'parts' => $parts,
 		);
 	}
 
@@ -1874,7 +1844,7 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Status badges, most important first: needs review, error, test mode,
+	 * Status badges, most important first: error, needs review, test mode,
 	 * scheduled or expired, consent, delayed loading, cached file and
 	 * conditional. The list shows the first and counts the rest.
 	 *
@@ -1884,11 +1854,11 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	 */
 	private function badges( Snippet $snippet, array $state ) {
 		$badges = array();
-		if ( ! $state['trusted'] ) {
-			$badges[] = $this->badge( 'review', __( 'Needs review', 'scriptdock' ), 'danger', __( 'Changed outside ScriptDock. Review the code before approving it.', 'scriptdock' ) );
-		}
 		if ( $state['error'] ) {
 			$badges[] = $this->badge( 'error', __( 'Error', 'scriptdock' ), 'danger', $snippet->last_error['message'] );
+		}
+		if ( ! $state['trusted'] ) {
+			$badges[] = $this->badge( 'review', __( 'Needs review', 'scriptdock' ), 'danger', __( 'Changed outside ScriptDock. Review the code before approving it.', 'scriptdock' ) );
 		}
 		if ( ! empty( $snippet->options['test_mode'] ) ) {
 			$badges[] = $this->badge( 'test_mode', __( 'Test mode', 'scriptdock' ), 'info', __( 'Only administrators see it.', 'scriptdock' ) );

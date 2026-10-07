@@ -22,6 +22,8 @@
 	--sd-editor-danger: var(--sd-danger-text);
 	--sd-editor-error-bg: var(--sd-code-light-error-bg);
 	--sd-editor-error-edge: var(--sd-code-light-error-edge);
+	--sd-editor-review-bg: var(--sd-code-light-review-bg);
+	--sd-editor-review-text: var(--sd-code-light-review-text);
 	--sd-editor-selection: var(--sd-code-light-selection);
 	--sd-editor-cursor: var(--sd-ink-900);
 	--sd-editor-keyword: var(--sd-code-light-keyword);
@@ -56,6 +58,8 @@
 	--sd-editor-danger: var(--sd-code-dark-error-text);
 	--sd-editor-error-bg: var(--sd-code-dark-error-bg);
 	--sd-editor-error-edge: var(--sd-code-dark-error-edge);
+	--sd-editor-review-bg: var(--sd-code-dark-review-bg);
+	--sd-editor-review-text: var(--sd-code-dark-review-text);
 	--sd-editor-selection: var(--sd-code-dark-selection);
 	--sd-editor-cursor: var(--sd-ember-400);
 	--sd-editor-keyword: var(--sd-code-dark-keyword);
@@ -145,9 +149,9 @@
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
-	min-inline-size: 30px;
-	block-size: 30px;
-	padding-inline: 11px;
+	min-inline-size: 32px;
+	block-size: 32px;
+	padding-inline: 12px;
 	border: 1px solid var(--sd-editor-control-border);
 	border-radius: var(--sd-radius-pill);
 	background: var(--sd-editor-control-bg);
@@ -161,6 +165,10 @@
 .sd-app .sd-editor__tool[aria-pressed="true"] {
 	border-color: var(--sd-editor-text);
 	color: var(--sd-editor-text);
+}
+
+.sd-app .sd-editor__tool-braces {
+	font: 500 12px/1 var(--sd-font-mono);
 }
 
 .sd-app .sd-editor__tool--icon {
@@ -410,15 +418,9 @@
 	text-decoration: underline wavy var(--sd-editor-error-edge);
 }
 
-/* Lint: the error line gets a wash, a 2px edge and a marked gutter. */
+/* Lint: the error line gets a red wash and a bold red gutter number. */
 .sd-app .sd-editor .sd-cm-error-line {
 	background: var(--sd-editor-error-bg);
-	box-shadow: inset 2px 0 0 var(--sd-editor-error-edge);
-}
-
-.rtl .sd-app .sd-editor .sd-cm-error-line,
-.sd-app [dir="rtl"] .sd-editor .sd-cm-error-line {
-	box-shadow: inset -2px 0 0 var(--sd-editor-error-edge);
 }
 
 .sd-app .sd-editor .sd-cm-error-gutter .CodeMirror-linenumber {
@@ -426,8 +428,15 @@
 	font-weight: 700;
 }
 
-.sd-app .sd-editor .sd-cm-error-gutter .CodeMirror-linenumber::after {
-	content: " ●";
+/* A line to review (added outside ScriptDock): a yellow wash and a bold
+   gutter number. */
+.sd-app .sd-editor .sd-cm-review-line {
+	background: var(--sd-editor-review-bg);
+}
+
+.sd-app .sd-editor .sd-cm-review-gutter .CodeMirror-linenumber {
+	color: var(--sd-editor-review-text);
+	font-weight: 700;
 }
 
 .sd-app .sd-editor .sd-cm-error-token {

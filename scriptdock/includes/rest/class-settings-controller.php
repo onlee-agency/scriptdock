@@ -169,6 +169,7 @@ final class Settings_Controller extends \WP_REST_Controller {
 				'editor_theme'        => (string) $settings['editor_theme'],
 				'revisions'           => (int) $settings['revisions'],
 				'delete_on_uninstall' => (bool) $settings['delete_on_uninstall'],
+				'modules'             => Settings::modules(),
 			),
 			'types'   => $types,
 			'email'   => $user->user_email,

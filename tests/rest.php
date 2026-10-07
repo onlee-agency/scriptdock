@@ -161,19 +161,72 @@ $ids[] = $make_tracked(
 $t = $sentence( end( $ids ) );
 $check( 'hook name is a code chip', 'Runs on the rest_test_hook action.' === $t['text'] && ! empty( $t['parts'][1]['code'] ), $t['text'] );
 
+WP_CLI::log( 'Linked library parts' );
+$part_a = $make_tracked( array( 'title' => 'REST test part A' ) );
+$part_b = $make_tracked( array( 'title' => 'REST test part B', 'location' => 'site_footer' ) );
+foreach ( array( $part_a, $part_b ) as $part ) {
+	update_post_meta( $part, ScriptDock\Snippet::META_GROUP, array( 'id' => 'resttestgroup', 'name' => 'REST test template' ) );
+}
+list( , $data ) = $call( 'GET', '/snippets/' . $part_b );
+$check( 'a part names its set and every part', 'REST test template' === $data['group']['name'] && array( $part_a, $part_b ) === wp_list_pluck( $data['group']['parts'], 'id' ), wp_json_encode( $data['group'] ) );
+list( , $data ) = $call( 'GET', '/snippets/' . $ids[0] );
+$check( 'a snippet on its own has no set', null === $data['group'] );
+
+WP_CLI::log( 'Scope for the list (Where it runs, See it on)' );
+$scope_of = static function ( $id ) use ( $call ) {
+	list( , $data ) = $call( 'GET', '/snippets/' . $id );
+	return $data['scope'];
+};
+$picked = $make_tracked(
+	array(
+		'title'      => 'REST test scope pick',
+		'location'   => 'site_header',
+		'conditions' => array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'post', 'operator' => 'is', 'value' => array( $page ) ) ) ),
+		),
+	)
+);
+$scope = $scope_of( $picked );
+$check( 'one page picked reads as its title', 'pick' === $scope['mode'] && get_the_title( $page ) === $scope['text'] && $page === $scope['items'][0]['id'] && 'post' === $scope['items'][0]['kind'], wp_json_encode( $scope ) );
+$except = $make_tracked(
+	array(
+		'title'      => 'REST test scope except',
+		'location'   => 'site_footer',
+		'conditions' => array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'post', 'operator' => 'is_not', 'value' => array( $page ) ) ) ),
+		),
+	)
+);
+$scope = $scope_of( $except );
+$check( 'all except reads Except <title>', 'except' === $scope['mode'] && 'Except ' . get_the_title( $page ) === $scope['text'], wp_json_encode( $scope ) );
+$scope = $scope_of( $make_tracked( array( 'title' => 'REST test scope all' ) ) );
+$check( 'no rules reads Entire site', 'all' === $scope['mode'] && 'Entire site' === $scope['text'], wp_json_encode( $scope ) );
+
 WP_CLI::log( 'List, filters and counts' );
 list( $status, $all ) = $call( 'GET', '/snippets', array( 'per_page' => 100 ) );
 $check( 'list answers 200', 200 === $status );
 $counts = $all['counts'];
-$check( 'all is active + inactive', $counts['all'] === $counts['active'] + $counts['inactive'], wp_json_encode( $counts ) );
+// Snippets with an error or a change to review count there, not as active or inactive.
+$flagged = count(
+	array_filter(
+		$all['items'],
+		static function ( $item ) {
+			return $item['error'] || ! $item['trusted'];
+		}
+	)
+);
+$check( 'all is active + inactive + flagged', $counts['all'] === $counts['active'] + $counts['inactive'] + $flagged, wp_json_encode( $counts ) );
+$check( 'rows carry scope and test mode', isset( $all['items'][0]['scope']['mode'], $all['items'][0]['scope']['text'] ) && array_key_exists( 'test_mode', $all['items'][0] ) );
 list( , $php ) = $call( 'GET', '/snippets', array( 'type' => array( 'php' ), 'per_page' => 100 ) );
 $check( 'type filter', $php['items'] && ! array_diff( array_unique( wp_list_pluck( $php['items'], 'type' ) ), array( 'php' ) ) );
 list( , $found ) = $call( 'GET', '/snippets', array( 'search' => 'REST test union' ) );
 $check( 'search by title', 1 === $found['total'], (string) $found['total'] );
 list( , $found ) = $call( 'GET', '/snippets', array( 'search' => 'rest test -->' ) );
 $check( 'search in code', $found['total'] >= 5, (string) $found['total'] );
-list( , $found ) = $call( 'GET', '/snippets', array( 'targeting' => array( 'conditional' ), 'search' => 'REST test' ) );
-$check( 'targeting filter', 5 === $found['total'], (string) $found['total'] );
 list( , $found ) = $call( 'GET', '/snippets', array( 'orderby' => 'title', 'order' => 'asc', 'search' => 'REST test' ) );
 $titles = wp_list_pluck( $found['items'], 'title' );
 $sorted = $titles;
@@ -181,9 +234,7 @@ natcasesort( $sorted );
 $check( 'sort by title', array_values( $sorted ) === $titles, implode( ', ', $titles ) );
 list( , $paged ) = $call( 'GET', '/snippets', array( 'per_page' => 2, 'page' => 2 ) );
 $check( 'pagination', 2 === count( $paged['items'] ) && 2 === $paged['page'] && $paged['total_pages'] >= 2 );
-$check( 'months facet', ! empty( $all['months'] ) && preg_match( '/^\d{6}$/', $all['months'][0]['value'] ) );
-list( , $month ) = $call( 'GET', '/snippets', array( 'month' => $all['months'][0]['value'], 'search' => 'REST test' ) );
-$check( 'month filter', $month['total'] >= 6, (string) $month['total'] );
+$check( 'no months facet (filters dropped in 2.0)', ! isset( $all['months'] ) );
 list( $status ) = $call( 'GET', '/snippets', array( 'view' => 'nonsense' ) );
 $check( 'bad view is rejected', 400 === $status, (string) $status );
 
@@ -228,6 +279,7 @@ $kinds = wp_list_pluck( $data['lines'], 'type' );
 $check( 'changes carry the added line', in_array( 'add', $kinds, true ) && ! in_array( 'remove', $kinds, true ) );
 list( , $row ) = $call( 'GET', '/snippets/' . $tampered );
 $check( 'the row carries the change summary', isset( $row['review']['text'] ) && $row['review']['text'] === $data['text'] );
+$check( 'and the added line, for the editor to mark', 2 === $row['review']['line'], wp_json_encode( $row['review']['line'] ) );
 list( $status ) = $call( 'POST', '/snippets/' . $tampered . '/duplicate' );
 $check( 'a changed snippet cannot be duplicated before review', 409 === $status, (string) $status );
 list( $status, $data ) = $call( 'PUT', '/snippets/' . $tampered, array( 'title' => 'REST test changed, renamed' ) );
@@ -656,6 +708,12 @@ list( , $new_link ) = $call( 'POST', '/settings/safe-link' );
 $check( 'a new safe mode link replaces the old one', $new_link['item']['safe']['url'] !== $old_link );
 list( , $chosen ) = $call( 'POST', '/settings', array( 'values' => array( 'safe_mode_key' => 'aaaaaaaaaaaaaaaaaaaaaaaa' ) ) );
 $check( 'nobody can choose the safe mode key', $chosen['item']['safe']['url'] === $new_link['item']['safe']['url'] );
+$modules_before = ScriptDock\Settings::modules();
+list( , $mods ) = $call( 'POST', '/settings', array( 'values' => array( 'modules' => array( 'audience' => true, 'bogus' => true ) ) ) );
+$check( 'addon modules save, unknown ones are dropped', array( 'audience' => true, 'devices' => false, 'schedule' => false, 'url' => false ) === $mods['item']['values']['modules'], wp_json_encode( $mods['item']['values']['modules'] ) );
+list( , $mods ) = $call( 'POST', '/settings', array( 'values' => array( 'minify_css' => true ) ) );
+$check( 'and stay when other settings save', true === $mods['item']['values']['modules']['audience'] );
+$call( 'POST', '/settings', array( 'values' => array( 'modules' => $modules_before ) ) );
 $had_page_types = get_option( ScriptDock\Rest\Settings_Controller::PAGE_TYPES_OPTION );
 $call( 'POST', '/settings', array( 'values' => array( 'page_post_types' => $before_settings['page_post_types'] ) ) );
 $check( 'saving page-script types ticks the checklist', (bool) get_option( ScriptDock\Rest\Settings_Controller::PAGE_TYPES_OPTION ) );
@@ -935,8 +993,9 @@ wp_delete_post( $page, true );
 
 WP_CLI::log( 'Preferences' );
 list( , $before ) = $call( 'GET', '/preferences' );
-list( $status, $data ) = $call( 'POST', '/preferences', array( 'per_page' => 50, 'density' => 'compact' ) );
-$check( 'preferences save', 200 === $status && 50 === $data['per_page'] && 'compact' === $data['density'] );
+list( $status, $data ) = $call( 'POST', '/preferences', array( 'per_page' => 50 ) );
+$check( 'preferences save', 200 === $status && 50 === $data['per_page'] );
+$check( 'row density is gone (dropped in 2.0)', ! isset( $data['density'] ) );
 list( $status ) = $call( 'POST', '/preferences', array( 'per_page' => 500 ) );
 $check( 'per page is capped', 400 === $status, (string) $status );
 $call( 'POST', '/preferences', $before );

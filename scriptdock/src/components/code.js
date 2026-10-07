@@ -24,7 +24,7 @@ import { TypeChip } from './display';
 import { cx, isApple, useOutsidePointer } from './utils';
 
 /**
- * No syntax errors · Line 3 · … · Checking… · Read-only.
+ * No problems · Line 3: … · Checking… · Read-only.
  *
  * @param {Object}   props         Props.
  * @param {string}   props.state   ok, error, checking or readonly.
@@ -37,7 +37,7 @@ export function LintStatus( { state = 'ok', text, onClick, size = 'md' } ) {
 	const label =
 		text ||
 		{
-			ok: __( 'No syntax errors', 'scriptdock' ),
+			ok: __( 'No problems', 'scriptdock' ),
 			checking: __( 'Checking…', 'scriptdock' ),
 			readonly: __( 'Read-only', 'scriptdock' ),
 			error: __( 'Syntax error', 'scriptdock' ),
@@ -129,10 +129,14 @@ const FILE_EXTENSION = {
  * @param {Function} props.lintPhp           code => Promise<{ line, message } |
  *                                           null>, for PHP.
  * @param {Function} props.onLint            Called with the current errors.
+ * @param {Array}    props.marks             Lines to mark for review: { line }.
+ *                                           A yellow wash and gutter number.
  * @param {Function} props.onSave            ⌘S / Ctrl+S.
  * @param {Element}  props.smartTags         SmartTagPalette groups, or null to
  *                                           hide the button.
  * @param {Element}  props.toolbarExtra      Extra toolbar content.
+ * @param {Element}  props.tools             Extra buttons at the toolbar's end,
+ *                                           after Smart tags (History).
  * @param {string}   props.placeholder       Shown while there is no code.
  * @param {string}   props.title             Snippet title, for the full-screen
  *                                           bar.
@@ -156,9 +160,11 @@ function CodeEditor(
 		errors = [],
 		lintPhp,
 		onLint,
+		marks = [],
 		onSave,
 		smartTags = null,
 		toolbarExtra,
+		tools,
 		placeholder,
 		title,
 		fullscreenActions,
@@ -366,7 +372,39 @@ function CodeEditor(
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ allErrors ] );
 
-	// Mark error lines: wash, 2px edge, red gutter number with a dot.
+	// Mark lines to review: a yellow wash and a bold gutter number. An
+	// error on the same line wins.
+	const reviewLines = marks.map( ( mark ) => mark.line ).join();
+	useEffect( () => {
+		const cm = cmRef.current;
+		if ( ! cm ) {
+			return;
+		}
+		const errorLines = allErrors.map( ( error ) => error.line );
+		const marked = marks
+			.map( ( mark ) => mark.line )
+			.filter( ( line ) => ! errorLines.includes( line ) )
+			.map( ( line ) => line - 1 )
+			.filter( ( line ) => line >= 0 && line < cm.lineCount() );
+		marked.forEach( ( line ) => {
+			cm.addLineClass( line, 'background', 'sd-cm-review-line' );
+			cm.addLineClass( line, 'gutter', 'sd-cm-review-gutter' );
+		} );
+		return () =>
+			marked.forEach( ( line ) => {
+				if ( line < cm.lineCount() ) {
+					cm.removeLineClass(
+						line,
+						'background',
+						'sd-cm-review-line'
+					);
+					cm.removeLineClass( line, 'gutter', 'sd-cm-review-gutter' );
+				}
+			} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ reviewLines, allErrors, lines ] );
+
+	// Mark error lines: a red wash and a bold red gutter number.
 	useEffect( () => {
 		const cm = cmRef.current;
 		if ( ! cm ) {
@@ -506,7 +544,7 @@ function CodeEditor(
 		lintState = 'error';
 		lintText = sprintf(
 			/* translators: 1: line number, 2: error message. */
-			__( 'Line %1$d · %2$s', 'scriptdock' ),
+			__( 'Line %1$d: %2$s', 'scriptdock' ),
 			first.line,
 			first.message
 		);
@@ -572,6 +610,12 @@ function CodeEditor(
 									setPaletteOpen( ( open ) => ! open )
 								}
 							>
+								<span
+									className="sd-editor__tool-braces"
+									aria-hidden="true"
+								>
+									{ '{ }' }
+								</span>
 								{ __( 'Smart tags', 'scriptdock' ) }
 							</button>
 							{ paletteOpen && (
@@ -593,6 +637,7 @@ function CodeEditor(
 							) }
 						</div>
 					) }
+					{ ! fullscreen && tools }
 					{ onThemeChange && ! fullscreen && (
 						<button
 							type="button"

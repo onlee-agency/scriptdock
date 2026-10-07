@@ -1,71 +1,105 @@
 /**
- * Banners under the editor bar: changed outside ScriptDock, the last error,
- * read-only, safe mode and the trash. Each says what happened and offers
- * the next step.
+ * Banners under the editor bar: paused for review, the last error, linked
+ * library parts, unfilled values, test mode, read-only, safe mode and the
+ * trash. Each says what happened and offers the next step.
  */
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Banner, Button } from '../components';
 
 /**
- * The code changed outside ScriptDock.
+ * Paused for review: the code changed outside ScriptDock. Approve and turn
+ * on saves what is in the editor and switches it on; Remove the added line
+ * takes a single added line out of the draft; Keep paused goes back to the
+ * list.
  *
  * @param {Object}   props           Props.
  * @param {Object}   props.item      Saved snippet.
- * @param {Function} props.onHistory Opens the history drawer.
  * @param {boolean}  props.approving Approving now.
- * @param {Function} props.onApprove Approves the current code.
+ * @param {Function} props.onApprove Approves and switches it on.
+ * @param {Function} props.onRemove  Removes the added line (or null).
+ * @param {Function} props.onKeep    Keeps it paused and leaves.
  * @return {Element} The banner.
  */
-export function TamperedBanner( { item, onHistory, approving, onApprove } ) {
-	const change = item.review && item.review.text;
-	let text = item.paused
-		? __(
-				'The snippet is paused until you approve it. Compare the changes first.',
-				'scriptdock'
+export function ReviewBanner( {
+	item,
+	approving,
+	onApprove,
+	onRemove,
+	onKeep,
+} ) {
+	const review = item.review || {};
+	const parts = [
+		item.modified && item.modified.human
+			? sprintf(
+					/* translators: %s: time since, for example "2 hours ago". */
+					__(
+						'This code changed outside ScriptDock %s.',
+						'scriptdock'
+					),
+					item.modified.human
+				)
+			: __( 'This code changed outside ScriptDock.', 'scriptdock' ),
+	];
+	if ( review.line && review.domains && review.domains.length ) {
+		parts.push(
+			sprintf(
+				/* translators: 1: line number, 2: web address. */
+				__(
+					'Line %1$d was added and loads a script from %2$s, a domain this snippet did not use before.',
+					'scriptdock'
+				),
+				review.line,
+				review.domains[ 0 ]
 			)
-		: __(
-				'It is switched off. Compare the changes before you approve them.',
-				'scriptdock'
-			);
-	if ( change ) {
-		text = sprintf(
-			/* translators: 1: what changed, for example "1 line added, loading from cdn.example.com", 2: the next sentence. */
-			__( '%1$s. %2$s', 'scriptdock' ),
-			change,
-			text
 		);
+	} else if ( review.text ) {
+		parts.push( `${ review.text }.` );
 	}
+	parts.push(
+		item.paused
+			? __( 'The snippet is paused until you approve it.', 'scriptdock' )
+			: __( 'It stays switched off until you approve it.', 'scriptdock' )
+	);
 	return (
 		<Banner
-			tone="danger"
-			icon="shield-alert"
-			className="sd-banner--side-actions"
-			title={ __( 'This code changed outside ScriptDock', 'scriptdock' ) }
+			tone="warning"
+			icon="shield"
+			className="sd-banner--review"
+			title={ __( 'Paused for review', 'scriptdock' ) }
 			actions={
 				<>
-					<Button
-						variant="outline"
-						size="compact"
-						onClick={ onHistory }
-					>
-						{ __( 'Compare and restore', 'scriptdock' ) }
-					</Button>
 					{ item.can_edit && (
 						<Button
-							variant="danger-solid"
+							variant="primary"
 							size="compact"
 							onClick={ onApprove }
 							loading={ approving }
 							loadingLabel={ __( 'Approving…', 'scriptdock' ) }
 						>
-							{ __( 'Approve', 'scriptdock' ) }
+							{ __( 'Approve and turn on', 'scriptdock' ) }
 						</Button>
 					) }
+					{ item.can_edit && onRemove && (
+						<Button
+							variant="outline"
+							size="compact"
+							onClick={ onRemove }
+						>
+							{ __( 'Remove the added line', 'scriptdock' ) }
+						</Button>
+					) }
+					<Button
+						variant="tertiary"
+						size="compact"
+						onClick={ onKeep }
+					>
+						{ __( 'Keep paused', 'scriptdock' ) }
+					</Button>
 				</>
 			}
 		>
-			{ text }
+			{ parts.join( ' ' ) }
 		</Banner>
 	);
 }
@@ -79,10 +113,7 @@ export function TamperedBanner( { item, onHistory, approving, onApprove } ) {
  */
 function errorTitle( error, off ) {
 	if ( error.fatal && off ) {
-		return __(
-			'This snippet was switched off to keep your site running',
-			'scriptdock'
-		);
+		return __( 'Switched off after a fatal error', 'scriptdock' );
 	}
 	if ( off ) {
 		return __(
@@ -133,25 +164,6 @@ export function ErrorBanner( { item, onJump } ) {
 		message: <code>{ error.message }</code>,
 		url: <code>{ error.url }</code>,
 	} );
-	const after = [];
-	if ( error.human ) {
-		after.push(
-			sprintf(
-				/* translators: %s: time since, for example "25 mins ago". */
-				__( 'It happened %s.', 'scriptdock' ),
-				error.human
-			)
-		);
-	}
-	if ( error.emailed ) {
-		after.push(
-			sprintf(
-				/* translators: %s: email address. */
-				__( 'We emailed %s.', 'scriptdock' ),
-				error.emailed
-			)
-		);
-	}
 	return (
 		<Banner
 			tone="danger"
@@ -174,8 +186,132 @@ export function ErrorBanner( { item, onJump } ) {
 			}
 		>
 			{ detail }
-			{ after.length > 0 && ' ' + after.join( ' ' ) }
+			{ off &&
+				' ' +
+					__(
+						'Fix the code and save, then turn it back on.',
+						'scriptdock'
+					) }
 		</Banner>
+	);
+}
+
+/**
+ * Part of a set added together from the library, with a button for each
+ * part. The open one is filled.
+ *
+ * @param {Object}   props         Props.
+ * @param {Object}   props.group   id, name, parts (id, title, placement,
+ *                                 edit_url).
+ * @param {number}   props.current The open snippet's ID.
+ * @param {Function} props.onOpen  Opens another part (through the leave
+ *                                 guard).
+ * @return {Element} The bar.
+ */
+export function GroupBar( { group, current, onOpen } ) {
+	return (
+		<div className="sd-editor-group">
+			<span className="sd-editor-group__text">
+				<span className="sd-editor-group__title">
+					{ sprintf(
+						/* translators: %s: library template name, for example "Google Tag Manager". */
+						__( 'Part of %s', 'scriptdock' ),
+						group.name
+					) }
+				</span>
+				<span className="sd-editor-group__note">
+					{ __(
+						'These were added together from the library and share the same ID. Changes to one do not change the other.',
+						'scriptdock'
+					) }
+				</span>
+			</span>
+			<span className="sd-editor-group__parts">
+				{ group.parts.map( ( part ) => (
+					<button
+						key={ part.id }
+						type="button"
+						className="sd-editor-group__part"
+						aria-current={
+							part.id === current ? 'page' : undefined
+						}
+						onClick={ () =>
+							part.id !== current && onOpen( part.edit_url )
+						}
+					>
+						<span className="sd-editor-group__part-name" dir="auto">
+							{ part.title }
+						</span>
+						<span className="sd-editor-group__part-where">
+							{ part.placement }
+						</span>
+					</button>
+				) ) }
+			</span>
+		</div>
+	);
+}
+
+/**
+ * Placeholder values left in the code, such as %%CONTAINER_ID%%.
+ *
+ * @param {Object}   props        Props.
+ * @param {string[]} props.tokens The placeholders.
+ * @return {Element} The note.
+ */
+export function TokensBanner( { tokens } ) {
+	return (
+		<div className="sd-editor-note sd-editor-note--warning" role="status">
+			<strong>
+				{ __( 'Fill in the highlighted values.', 'scriptdock' ) }
+			</strong>
+			<span>
+				{ createInterpolateElement(
+					__(
+						'Replace <tokens /> with your own ID before turning this on.',
+						'scriptdock'
+					),
+					{
+						tokens: (
+							<span className="sd-editor-note__tokens" dir="ltr">
+								{ tokens.join( ', ' ) }
+							</span>
+						),
+					}
+				) }
+			</span>
+		</div>
+	);
+}
+
+/**
+ * Test mode is on.
+ *
+ * @param {Object}   props         Props.
+ * @param {Function} props.onOff   Turns test mode off (in the draft).
+ * @param {boolean}  props.canEdit May change it.
+ * @return {Element} The note.
+ */
+export function TestBanner( { onOff, canEdit } ) {
+	return (
+		<div className="sd-editor-note">
+			<strong>{ __( 'Test mode is on.', 'scriptdock' ) }</strong>
+			<span>
+				{ __(
+					'Only admins see this snippet, so you can check it on the live site first.',
+					'scriptdock'
+				) }
+			</span>
+			{ canEdit && (
+				<button
+					type="button"
+					className="sd-editor-note__action"
+					onClick={ onOff }
+				>
+					{ __( 'Turn off test mode', 'scriptdock' ) }
+				</button>
+			) }
+		</div>
 	);
 }
 

@@ -317,6 +317,34 @@ final class Registry {
 	}
 
 	/**
+	 * The hook a placement prints or runs on, for the editor's hook line:
+	 * "wp_head", "the_content · before", "plugins_loaded · PHP".
+	 *
+	 * @param string $location Location key.
+	 * @return string
+	 */
+	public static function hook_label( $location ) {
+		if ( isset( self::ACTION_LOCATIONS[ $location ] ) ) {
+			return self::ACTION_LOCATIONS[ $location ][0];
+		}
+		$hooks = array(
+			'php_everywhere'   => 'plugins_loaded · PHP',
+			'php_frontend'     => 'plugins_loaded · PHP',
+			'php_admin'        => 'plugins_loaded · PHP',
+			'before_content'   => 'the_content · before',
+			'after_content'    => 'the_content · after',
+			'before_paragraph' => 'the_content',
+			'after_paragraph'  => 'the_content',
+			'before_excerpt'   => 'the_excerpt · before',
+			'after_excerpt'    => 'the_excerpt · after',
+			'between_posts'    => 'the_post',
+			'block_editor'     => 'enqueue_block_editor_assets',
+			'shortcode'        => '[scriptdock]',
+		);
+		return isset( $hooks[ $location ] ) ? $hooks[ $location ] : '';
+	}
+
+	/**
 	 * Whether WooCommerce is active.
 	 *
 	 * @return bool
