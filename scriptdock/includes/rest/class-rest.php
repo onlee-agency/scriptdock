@@ -46,6 +46,7 @@ final class Rest {
 		( new Settings_Controller() )->register_routes();
 		( new Preferences_Controller() )->register_routes();
 		( new Onboarding_Controller() )->register_routes();
+		( new Pages_Controller() )->register_routes();
 	}
 
 	/**

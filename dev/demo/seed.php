@@ -296,29 +296,29 @@ ScriptDock\Settings::update( array( 'page_post_types' => array( 'post', 'page', 
 // screen exists (build step 6), the demo turns them on so the editor's
 // module tabs can be checked.
 ScriptDock\Settings::update( array( 'modules' => array_fill_keys( ScriptDock\Settings::MODULES, true ) ) );
-$skipped = array();
 foreach ( $data['pageCode'] as $item => $slots ) {
-	if ( ! isset( $ids[ $item ] ) ) {
-		// Category page code needs term storage, which arrives with the Pages
-		// screen (build step 4).
-		$skipped[] = $item;
-		continue;
-	}
-	$position = isset( $data['pagePosition'][ $item ] ) ? $data['pagePosition'][ $item ] : 'after';
-	$code     = array();
-	foreach ( array( 'header' => 'head', 'body' => 'body', 'footer' => 'footer' ) as $from => $to ) {
-		if ( isset( $slots[ $from ] ) ) {
-			$code[ $to ] = $slots[ $from ];
-		}
-	}
-	if ( isset( $slots['content'] ) ) {
-		$code[ 'before' === $position ? 'before' : 'after' ] = $slots['content'];
-	}
-	ScriptDock\Page_Scripts::save( $ids[ $item ], $code );
+	$kind = isset( $ids[ $item ] ) ? 'post' : 'term';
+	$id   = 'post' === $kind ? $ids[ $item ] : $terms[ $item ];
+	$code = array(
+		'head'     => isset( $slots['header'] ) ? $slots['header'] : '',
+		'body'     => isset( $slots['body'] ) ? $slots['body'] : '',
+		'content'  => isset( $slots['content'] ) ? $slots['content'] : '',
+		'position' => isset( $data['pagePosition'][ $item ] ) ? $data['pagePosition'][ $item ] : 'after',
+		'footer'   => isset( $slots['footer'] ) ? $slots['footer'] : '',
+	);
+	ScriptDock\Page_Scripts::save_for( $kind, $id, $code );
 }
-if ( $skipped ) {
-	WP_CLI::warning( 'Page code not seeded yet for: ' . implode( ', ', $skipped ) . ' (term archives come with build step 4).' );
-}
+// The demo starts in the 2.0 shape, so there is nothing to migrate.
+update_option(
+	ScriptDock\Page_Code_Migration::OPTION,
+	array(
+		'converted' => array(),
+		'split'     => array(),
+		'notice'    => false,
+		'time'      => time(),
+	),
+	false
+);
 
 WP_CLI::log( 'Header & Footer and site files' );
 ScriptDock\Global_Scripts::save( $data['globals'] );
@@ -334,4 +334,4 @@ ScriptDock\Virtual_Files::save( $files );
 
 ScriptDock\Compiler::rebuild();
 wp_cache_flush();
-WP_CLI::success( sprintf( 'Seeded %d snippets and page code on %d pages.', count( $made ), count( $data['pageCode'] ) - count( $skipped ) ) );
+WP_CLI::success( sprintf( 'Seeded %d snippets and page code on %d pages.', count( $made ), count( $data['pageCode'] ) ) );

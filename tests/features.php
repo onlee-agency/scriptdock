@@ -223,11 +223,11 @@ $page_id = (int) get_option( 'sd_smoke_post' );
 Page_Scripts::save(
 	$page_id,
 	array(
-		'head'    => '<meta name="sd-page-head" content="{{post_id}}">',
-		'css'     => '.sd-page-css{color:green}',
-		'js'      => 'window.sdPageJs = "{{post_title}}";',
-		'before'  => '<p class="sd-page-before">Page before</p>',
-		'disable' => array( 16 ),
+		'head'     => "<meta name=\"sd-page-head\" content=\"{{post_id}}\">\n<style id=\"scriptdock-page-css\">.sd-page-css{color:green}</style>",
+		'content'  => '<p class="sd-page-before">Page before</p>',
+		'position' => 'before',
+		'footer'   => '<script>window.sdPageJs = "{{post_title}}";</script>',
+		'disable'  => array( 16 ),
 	)
 );
 $check( 'page scripts are signed', Page_Scripts::is_trusted( $page_id, Page_Scripts::get( $page_id ) ) );

@@ -918,8 +918,9 @@ $page_meta = static function ( $value ) use ( $page ) {
 
 list( $status, $saved ) = $page_meta(
 	array(
-		'css'         => ".rest-test { color: red; }\n.two {}",
 		'head'        => '<meta name="rest-test" content="1">',
+		'content'     => '<p>rest content</p>',
+		'position'    => 'before',
 		'disable'     => array( 11, 11, 0, 12 ),
 		'disable_all' => false,
 	)
@@ -927,27 +928,37 @@ list( $status, $saved ) = $page_meta(
 $check( 'the block editor can save page code', 200 === $status, (string) $status );
 $check( 'the signature comes back with it', $saved && $saved['sig'], 'so the editor is not left dirty' );
 $check( 'the switched-off list is tidied', $saved && array( 11, 12 ) === $saved['disable'], wp_json_encode( $saved ? $saved['disable'] : null ) );
+$check( 'the Content position is kept', $saved && 'before' === $saved['position'] );
 
 $stored = ScriptDock\Page_Scripts::get( $page );
 $check( 'saved page code is trusted', ScriptDock\Page_Scripts::is_trusted( $page, $stored ) );
-$check( 'code put straight into the database is not', ! ScriptDock\Page_Scripts::is_trusted( $page, array_merge( $stored, array( 'css' => 'body{display:none}' ) ) ) );
+$check( 'code put straight into the database is not', ! ScriptDock\Page_Scripts::is_trusted( $page, array_merge( $stored, array( 'head' => '<script>bad()</script>' ) ) ) );
+$check( 'nor is a moved Content block', ! ScriptDock\Page_Scripts::is_trusted( $page, array_merge( $stored, array( 'position' => 'after' ) ) ) );
 
-list( , $saved ) = $page_meta( array( 'css' => '', 'head' => '', 'disable' => array(), 'disable_all' => false ) );
+list( , $saved ) = $page_meta( array( 'head' => '', 'content' => '', 'disable' => array(), 'disable_all' => false ) );
 $check( 'clearing it removes the meta', ! metadata_exists( 'post', $page, ScriptDock\Page_Scripts::META ) );
 
 $page_editor = wp_insert_user( array( 'user_login' => 'rest_test_page_editor', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
 wp_set_current_user( $page_editor );
-$page_meta( array( 'css' => 'body { display: none; }' ) );
+$page_meta( array( 'head' => '<style>body { display: none; }</style>' ) );
 wp_set_current_user( $admin );
-$check( 'an editor without ScriptDock rights cannot add page code', '' === trim( ScriptDock\Page_Scripts::get( $page )['css'] ) );
+$check( 'an editor without ScriptDock rights cannot add page code', '' === trim( ScriptDock\Page_Scripts::get( $page )['head'] ) );
 
-// Older versions stored "all" as a string; pages saved then must still work.
-update_post_meta( $page, ScriptDock\Page_Scripts::META, array( 'css' => '.old {}', 'disable' => 'all' ) );
+// Pages saved before 2.0 read in the new shape until they are migrated.
+update_post_meta( $page, ScriptDock\Page_Scripts::META, array( 'css' => '.old {}', 'js' => 'old();', 'before' => '<p>b</p>', 'disable' => 'all' ) );
+$page_cache = new ReflectionProperty( ScriptDock\Page_Scripts::class, 'cache' );
+$page_cache->setAccessible( true );
+$page_cache->setValue( null, array() );
 $legacy = ScriptDock\Page_Scripts::get( $page );
 $check( 'page code in the older shape still reads', true === $legacy['disable_all'] && array() === $legacy['disable'] );
+$check( 'old CSS reads as a style tag in Head', false !== strpos( $legacy['head'], "<style>\n.old {}\n</style>" ), $legacy['head'] );
+$check( 'old JavaScript reads as a script tag in Footer', false !== strpos( $legacy['footer'], "<script>\nold();\n</script>" ), $legacy['footer'] );
+$check( 'old before-content reads as Content, before', '<p>b</p>' === $legacy['content'] && 'before' === $legacy['position'] );
 
 // The classic editor keeps its meta box, and the panel steps aside for it.
 require_once ABSPATH . 'wp-admin/includes/post.php';
+delete_post_meta( $page, ScriptDock\Page_Scripts::META );
+$page_cache->setValue( null, array() );
 $page_post = get_post( $page );
 $check( 'the panel handles a block editor page', ScriptDock\Admin\Block_Editor::applies( $page_post ) );
 add_filter( 'use_block_editor_for_post', '__return_false' );
@@ -956,24 +967,23 @@ remove_filter( 'use_block_editor_for_post', '__return_false' );
 
 $_POST['scriptdock_page_nonce'] = wp_create_nonce( ScriptDock\Admin\Page_Meta_Box::NONCE );
 $_POST['post_ID']               = $page;
-$_POST['scriptdock_page']       = array( 'css' => '.classic {}', 'disable_mode' => 'all' );
+$_POST['scriptdock_page']       = array( 'head' => '<style>.classic {}</style>', 'position' => 'before', 'disable_mode' => 'all' );
 ScriptDock\Admin\Page_Meta_Box::save( $page, $page_post );
 $classic = ScriptDock\Page_Scripts::get( $page );
-$check( 'the classic box still saves, signed', '.classic {}' === $classic['css'] && $classic['disable_all'] && ScriptDock\Page_Scripts::is_trusted( $page, $classic ) );
-$_POST['scriptdock_page'] = array( 'css' => '.classic {}', 'disable_mode' => 'some', 'disable' => array( '11', '12', 'x' ) );
+$check( 'the classic box still saves, signed', '<style>.classic {}</style>' === $classic['head'] && 'before' === $classic['position'] && $classic['disable_all'] && ScriptDock\Page_Scripts::is_trusted( $page, $classic ) );
+$_POST['scriptdock_page'] = array( 'head' => '<style>.classic {}</style>', 'disable_mode' => 'some', 'disable' => array( '11', '12', 'x' ) );
 ScriptDock\Admin\Page_Meta_Box::save( $page, $page_post );
 $check( 'the classic box saves a chosen few', array( 11, 12 ) === ScriptDock\Page_Scripts::get( $page )['disable'] );
+$check( 'and a form without the position keeps it', 'before' === ScriptDock\Page_Scripts::get( $page )['position'] );
 
 // Code changed outside ScriptDock is not approved by an ordinary update of the post.
-$stored = get_post_meta( $page, ScriptDock\Page_Scripts::META, true );
-$stored['css'] = '.injected {}';
+$stored         = get_post_meta( $page, ScriptDock\Page_Scripts::META, true );
+$stored['head'] = '<style>.injected {}</style>';
 $wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( $stored ) ), array( 'post_id' => $page, 'meta_key' => ScriptDock\Page_Scripts::META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 wp_cache_delete( $page, 'post_meta' );
 // A fresh request would read it from the database; this one has it cached.
-$page_cache = new ReflectionProperty( ScriptDock\Page_Scripts::class, 'cache' );
-$page_cache->setAccessible( true );
 $page_cache->setValue( null, array() );
-$_POST['scriptdock_page'] = array( 'css' => '.injected {}', 'disable_mode' => 'all' );
+$_POST['scriptdock_page'] = array( 'head' => '<style>.injected {}</style>', 'disable_mode' => 'all' );
 ScriptDock\Admin\Page_Meta_Box::save( $page, $page_post );
 $check( 'updating the post does not approve changed page code', ! ScriptDock\Page_Scripts::is_trusted( $page, ScriptDock\Page_Scripts::get( $page ) ) );
 $_POST['scriptdock_page']['approve'] = '1';
@@ -981,11 +991,141 @@ ScriptDock\Admin\Page_Meta_Box::save( $page, $page_post );
 $check( 'ticking the box approves it', ScriptDock\Page_Scripts::is_trusted( $page, ScriptDock\Page_Scripts::get( $page ) ) );
 
 // Another post saved in the same request keeps its own page code.
-$_POST['post_ID'] = $page + 1000000;
-$_POST['scriptdock_page'] = array( 'css' => '.other {}', 'disable_mode' => 'all' );
+$_POST['post_ID']         = $page + 1000000;
+$_POST['scriptdock_page'] = array( 'head' => '<style>.other {}</style>', 'disable_mode' => 'all' );
 ScriptDock\Admin\Page_Meta_Box::save( $page, $page_post );
-$check( 'the box only saves the post in the form', '.injected {}' === ScriptDock\Page_Scripts::get( $page )['css'] );
+$check( 'the box only saves the post in the form', '<style>.injected {}</style>' === ScriptDock\Page_Scripts::get( $page )['head'] );
 unset( $_POST['scriptdock_page'], $_POST['scriptdock_page_nonce'], $_POST['post_ID'] );
+
+WP_CLI::log( 'Moving page code from seven slots to four (2.0)' );
+$migration_before = get_option( ScriptDock\Page_Code_Migration::OPTION );
+delete_option( ScriptDock\Page_Code_Migration::OPTION );
+$old_page = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'REST test old page', 'post_status' => 'publish' ) );
+$old      = array(
+	'head'    => '<meta name="old">',
+	'css'     => '.old {}',
+	'js'      => 'old();',
+	'before'  => '<p>before</p>',
+	'after'   => '<p>after</p>',
+	'disable' => array( 7 ),
+);
+$old['sig'] = ScriptDock\Signer::sign( ScriptDock\Page_Scripts::legacy_payload( $old_page, $old ) );
+update_post_meta( $old_page, ScriptDock\Page_Scripts::META, $old );
+$untrusted_page = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'REST test tampered old page', 'post_status' => 'publish' ) );
+update_post_meta( $untrusted_page, ScriptDock\Page_Scripts::META, array( 'before' => '<p>x</p>', 'after' => '<p>y</p>', 'sig' => 'nope' ) );
+$page_cache->setValue( null, array() );
+// Written now, they are moved as they are written; run() picks up the rest.
+$log      = ScriptDock\Page_Code_Migration::run();
+$migrated = ScriptDock\Page_Scripts::get( $old_page );
+$check( 'old page code is kept as a backup', $old['css'] === get_post_meta( $old_page, ScriptDock\Page_Code_Migration::BACKUP, true )['css'] );
+$check( 'after-content code stays in Content, after', '<p>after</p>' === $migrated['content'] && 'after' === $migrated['position'] );
+$check( 'CSS and JavaScript move into Head and Footer', 0 === strpos( $migrated['head'], "<style>\n.old {}\n</style>" ) && false !== strpos( $migrated['footer'], 'old();' ) );
+$check( 'the switched-off list survives', array( 7 ) === $migrated['disable'] );
+$check( 'approved code stays approved', ScriptDock\Page_Scripts::is_trusted( $old_page, $migrated ) );
+$split = array_values( wp_list_filter( $log['split'], array( 'post' => $old_page ) ) );
+$moved = $split ? ScriptDock\Snippet::from_post( get_post( $split[0]['snippet'] ) ) : null;
+$check( 'before-content code becomes a snippet for that page only', $moved && 'REST test old page · before content' === $moved->title && 'before_content' === $moved->location && '<p>before</p>' === $moved->code && $moved->active, $moved ? $moved->title : 'none' );
+$check( 'and it runs only there', $moved && 'pick' === ScriptDock\Targeting_Summary::scope( $moved )['mode'] && $old_page === ScriptDock\Targeting_Summary::scope( $moved )['items'][0]['id'] );
+$tampered_split = array_values( wp_list_filter( $log['split'], array( 'post' => $untrusted_page ) ) );
+$tampered_moved = $tampered_split ? ScriptDock\Snippet::from_post( get_post( $tampered_split[0]['snippet'] ) ) : null;
+$check( 'code waiting for review keeps waiting, and its snippet stays off', $tampered_moved && ! $tampered_moved->active && ! ScriptDock\Page_Scripts::is_trusted( $untrusted_page, ScriptDock\Page_Scripts::get( $untrusted_page ) ) );
+$again = ScriptDock\Page_Code_Migration::run();
+$check( 'running it again changes nothing', count( $again['split'] ) === count( $log['split'] ) && 1 === count( wp_list_filter( $again['split'], array( 'post' => $old_page ) ) ) );
+foreach ( $log['split'] as $entry ) {
+	if ( in_array( (int) $entry['post'], array( $old_page, $untrusted_page ), true ) ) {
+		wp_delete_post( (int) $entry['snippet'], true );
+	}
+}
+wp_delete_post( $old_page, true );
+wp_delete_post( $untrusted_page, true );
+if ( false === $migration_before ) {
+	delete_option( ScriptDock\Page_Code_Migration::OPTION );
+} else {
+	update_option( ScriptDock\Page_Code_Migration::OPTION, $migration_before, false );
+}
+
+WP_CLI::log( 'Pages screen' );
+ScriptDock\Page_Scripts::save_for( 'post', $page, array( 'head' => '<meta name="plan">', 'content' => '<p>c</p>', 'position' => 'before', 'footer' => '', 'disable' => array(), 'disable_all' => false ) );
+$site_wide = $make_tracked( array( 'title' => 'REST test plan site-wide', 'location' => 'site_footer', 'active' => true ) );
+$only_here = $make_tracked(
+	array(
+		'title'      => 'REST test plan only here',
+		'location'   => 'site_header',
+		'active'     => true,
+		'conditions' => array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'post', 'operator' => 'is', 'value' => array( (string) $page ) ) ) ),
+		),
+	)
+);
+$elsewhere = $make_tracked(
+	array(
+		'title'      => 'REST test plan elsewhere',
+		'location'   => 'site_header',
+		'active'     => true,
+		'conditions' => array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'post', 'operator' => 'is', 'value' => array( '999999' ) ) ) ),
+		),
+	)
+);
+$visitors = $make_tracked(
+	array(
+		'title'      => 'REST test plan visitors',
+		'location'   => 'site_footer',
+		'active'     => true,
+		'conditions' => array(
+			'enabled' => true,
+			'action'  => 'show',
+			'groups'  => array( array( array( 'rule' => 'logged_in', 'operator' => 'is', 'value' => array( 'logged_out' ) ) ) ),
+		),
+	)
+);
+ScriptDock\Compiler::rebuild();
+list( $status, $plan ) = $call( 'GET', '/pages/post/' . $page );
+$find = static function ( $plan, $key ) {
+	$found = wp_list_filter( $plan['blocks'], array( 'key' => $key ) );
+	return $found ? reset( $found ) : null;
+};
+$check( 'a page plan answers', 200 === $status && 4 === count( wp_list_filter( $plan['blocks'], array( 'kind' => 'page' ) ) ), (string) $status );
+$check( 'snippets picked for other pages are left out', null === $find( $plan, 'snippet-' . $elsewhere ) );
+$check( 'a snippet only for this page is editable here', $find( $plan, 'snippet-' . $only_here )['editable'], wp_json_encode( $find( $plan, 'snippet-' . $only_here ) ) );
+$check( 'a site-wide snippet is read-only and can be turned off here', ! $find( $plan, 'snippet-' . $site_wide )['editable'] && $find( $plan, 'snippet-' . $site_wide )['snippet']['canTurnOff'] );
+$check( 'a visitor rule makes it Conditional', 'conditional' === $find( $plan, 'snippet-' . $visitors )['status'] && '' !== $find( $plan, 'snippet-' . $visitors )['condition'], wp_json_encode( $find( $plan, 'snippet-' . $visitors ) ) );
+$hooks = wp_list_pluck( $plan['blocks'], 'hook', 'key' );
+$check( 'page code hooks', 'wp_head · 50' === $hooks['page-head'] && 'wp_body_open · 20' === $hooks['page-body'] && 'the_content · before · 10' === $hooks['page-content'] && 'wp_footer · 21' === $hooks['page-footer'], wp_json_encode( $hooks ) );
+$keys     = wp_list_pluck( $plan['blocks'], 'key' );
+$sections = wp_list_pluck( $plan['blocks'], 'section' );
+$check( 'blocks are in page order', array_values( array_unique( $sections ) ) === array_values( array_intersect( array( 'head', 'body', 'content', 'footer' ), $sections ) ) );
+$check( 'the footer prints site-wide snippets at 10 before page code at 21', array_search( 'snippet-' . $site_wide, $keys, true ) < array_search( 'page-footer', $keys, true ) );
+list( $status, $turned ) = $call( 'POST', '/pages/post/' . $page . '/snippets/' . $site_wide, array( 'off' => true ) );
+$block = $find( $turned['plan'], 'snippet-' . $site_wide );
+$check( 'turning a snippet off on one page skips it there', 200 === $status && 'skipped' === $block['status'] && 'turned off on this page' === $block['reason'] );
+$check( 'without touching the page code approval', ScriptDock\Page_Scripts::is_trusted( $page, ScriptDock\Page_Scripts::get( $page ) ) );
+list( , $turned ) = $call( 'POST', '/pages/post/' . $page . '/snippets/' . $site_wide, array( 'off' => false ) );
+$check( 'and back on', 'runs' === $find( $turned['plan'], 'snippet-' . $site_wide )['status'] );
+list( $status, $saved_plan ) = $call(
+	'POST',
+	'/pages/post/' . $page,
+	array(
+		'page'     => array( 'head' => '<meta name="plan2">', 'position' => 'after' ),
+		'snippets' => array( (string) $only_here => '<!-- edited here -->', (string) $site_wide => '<!-- not allowed -->' ),
+	)
+);
+$check( 'saving page code here signs it', 200 === $status && ScriptDock\Page_Scripts::is_trusted( $page, ScriptDock\Page_Scripts::get( $page ) ) && 'after' === ScriptDock\Page_Scripts::get( $page )['position'] && '<p>c</p>' === ScriptDock\Page_Scripts::get( $page )['content'] );
+$check( 'a page-only snippet saves from here', '<!-- edited here -->' === ScriptDock\Snippet::from_post( get_post( $only_here ) )->code );
+$check( 'a site-wide one does not', '<!-- not allowed -->' !== ScriptDock\Snippet::from_post( get_post( $site_wide ) )->code );
+list( $status, $preview ) = $call( 'POST', '/pages/post/' . $page . '/preview', array( 'page' => array( 'head' => '<meta name="try">' ) ) );
+$check( 'Test as me answers with a page address', 200 === $status && false !== strpos( $preview['url'], 'scriptdock_preview=' ) );
+list( $status, $listed ) = $call( 'GET', '/pages', array( 'tab' => 'page', 'search' => 'REST test page' ) );
+$row = $listed['items'] ? $listed['items'][0] : null;
+$check( 'the list counts page code and picked snippets', 200 === $status && $row && 2 === $row['page'] && 1 === $row['snippets'], wp_json_encode( $row ) );
+list( , $only ) = $call( 'GET', '/pages', array( 'tab' => 'page', 'only' => true ) );
+$check( '"Only with code" leaves plain pages out', ! array_filter( $only['items'], static function ( $item ) { return ! $item['page'] && ! $item['snippets']; } ) );
+list( $status ) = $call( 'GET', '/pages/post/999999' );
+$check( 'a page that is not there answers 404', 404 === $status, (string) $status );
 
 require_once ABSPATH . 'wp-admin/includes/user.php';
 wp_delete_user( $page_editor );

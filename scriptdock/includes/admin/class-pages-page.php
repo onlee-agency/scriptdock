@@ -7,13 +7,14 @@
 
 namespace ScriptDock\Admin;
 
+use ScriptDock\Rest\Rest;
+use ScriptDock\Snippets;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Prints the root the Pages app mounts on.
- *
- * Until the app is built (2.0.0 build step 4) the screen holds its place in
- * the menu and the top bar with a short note.
+ * Prints the root the Pages app mounts on, with the first list and plan
+ * inlined so the screen draws without waiting for a request.
  */
 final class Pages_Page {
 
@@ -66,40 +67,107 @@ final class Pages_Page {
 	}
 
 	/**
-	 * Prints the screen.
+	 * Prints the mount point.
 	 */
 	public static function render() {
-		$item = self::requested_item();
 		?>
 		<div class="wrap sd-wrap">
 			<hr class="wp-header-end">
 			<div id="sd-pages" class="sd-app sd-pages-screen">
-				<div class="sd-empty">
-					<div class="sd-empty__body">
-						<h1 class="sd-empty__title"><?php esc_html_e( 'Pages', 'scriptdock' ); ?></h1>
-						<p class="sd-empty__text"><?php esc_html_e( 'This screen is still being built.', 'scriptdock' ); ?></p>
-						<?php if ( $item ) : ?>
-							<p class="sd-empty__text" data-selected-item="<?php echo esc_attr( $item['kind'] . '-' . $item['id'] ); ?>">
-								<?php
-								/* translators: %s: page, post, product or category title. */
-								echo esc_html( sprintf( __( 'Selected: %s', 'scriptdock' ), $item['title'] ) );
-								?>
-							</p>
-						<?php endif; ?>
-					</div>
-				</div>
+				<noscript>
+					<p><?php esc_html_e( 'The Pages screen needs JavaScript. Turn it on in your browser to see the code on each page.', 'scriptdock' ); ?></p>
+				</noscript>
 			</div>
 		</div>
 		<?php
 	}
 
 	/**
-	 * Loads the design system on this screen.
+	 * Enqueues the app on this screen.
 	 */
 	public static function assets() {
-		if ( Admin::is_screen( self::SLUG ) ) {
-			Shell::register();
-			wp_enqueue_style( 'scriptdock-ui' );
+		if ( ! Admin::is_screen( self::SLUG ) ) {
+			return;
 		}
+		$asset_file = SCRIPTDOCK_DIR . 'build/pages.asset.php';
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+		$asset = include $asset_file;
+
+		// Also loads the linters (HTMLHint, CSSLint, JSHint) the screen checks
+		// code with. False when the viewer turned syntax highlighting off.
+		$editors = Admin::code_editor_settings( array( 'html', 'css', 'js' ) );
+
+		Shell::register();
+		wp_enqueue_style( 'scriptdock-pages', SCRIPTDOCK_URL . 'assets/css/app/pages.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/pages.css' ) );
+		wp_enqueue_script( 'scriptdock-pages', SCRIPTDOCK_URL . 'build/pages.js', $asset['dependencies'], $asset['version'], true );
+		wp_set_script_translations( 'scriptdock-pages', 'scriptdock' );
+		wp_add_inline_script( 'scriptdock-pages', 'window.sdPages = ' . wp_json_encode( self::bootstrap( $editors ), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
+	}
+
+	/**
+	 * What the app needs before its first request: the list for the first
+	 * tab and the plan for the page that opens.
+	 *
+	 * @param array|false $editors Code editor settings per type.
+	 * @return array
+	 */
+	private static function bootstrap( $editors ) {
+		$item = self::requested_item();
+		$tab  = 'page';
+		if ( $item && 'term' === $item['kind'] ) {
+			$tab = 'terms';
+		} elseif ( $item ) {
+			$tab = get_post_type( $item['id'] );
+		}
+		$list = self::rest( 'GET', '/pages', array( 'tab' => $tab ) );
+
+		// Without a page asked for, open the first one that has code.
+		if ( ! $item && $list && $list['items'] ) {
+			$first = $list['items'][0];
+			foreach ( $list['items'] as $candidate ) {
+				if ( $candidate['page'] || $candidate['snippets'] ) {
+					$first = $candidate;
+					break;
+				}
+			}
+			$item = array(
+				'kind' => $first['kind'],
+				'id'   => $first['id'],
+			);
+		}
+		$plan = $item ? self::rest( 'GET', '/pages/' . $item['kind'] . '/' . (int) $item['id'] ) : null;
+
+		return array(
+			'list'        => $list,
+			'plan'        => $plan,
+			'lint'        => $editors ? array(
+				'html' => isset( $editors['html']['htmlhint'] ) ? $editors['html']['htmlhint'] : null,
+				'css'  => isset( $editors['css']['csslint'] ) ? $editors['css']['csslint'] : null,
+				'js'   => isset( $editors['js']['jshint'] ) ? $editors['js']['jshint'] : null,
+			) : null,
+			'canEditCode' => current_user_can( 'unfiltered_html' ),
+			'urls'        => array(
+				'pages'  => self::url(),
+				'global' => admin_url( 'admin.php?page=' . Global_Page::SLUG ),
+				'list'   => Snippets::list_url(),
+			),
+		);
+	}
+
+	/**
+	 * A REST answer from inside the page, or null on an error.
+	 *
+	 * @param string $method Method.
+	 * @param string $route  Route under the namespace.
+	 * @param array  $params Query parameters.
+	 * @return array|null
+	 */
+	private static function rest( $method, $route, array $params = array() ) {
+		$request = new \WP_REST_Request( $method, '/' . Rest::ROUTE_NAMESPACE . $route );
+		$request->set_query_params( $params );
+		$response = rest_do_request( $request );
+		return $response->is_error() ? null : $response->get_data();
 	}
 }

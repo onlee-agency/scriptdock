@@ -43,10 +43,13 @@ function scriptdock_uninstall_site() {
 	}
 	// phpcs:enable
 
-	// Page scripts on posts.
+	// Page code on posts and on category and tag pages, and the copy kept
+	// when 2.0 moved it to four slots.
 	delete_post_meta_by_key( '_scriptdock_page' );
+	delete_post_meta_by_key( '_scriptdock_page_v1' );
+	delete_metadata( 'term', 0, '_scriptdock_page', '', true );
 
-	foreach ( array( 'scriptdock_settings', 'scriptdock_runtime', 'scriptdock_global', 'scriptdock_files', 'scriptdock_error_notices', 'scriptdock_version', 'scriptdock_onboarded', 'scriptdock_imported', 'scriptdock_page_types_chosen' ) as $option ) {
+	foreach ( array( 'scriptdock_settings', 'scriptdock_runtime', 'scriptdock_global', 'scriptdock_files', 'scriptdock_error_notices', 'scriptdock_version', 'scriptdock_onboarded', 'scriptdock_imported', 'scriptdock_page_types_chosen', 'scriptdock_page_code_v2' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_site_transient( 'scriptdock_update_info' );

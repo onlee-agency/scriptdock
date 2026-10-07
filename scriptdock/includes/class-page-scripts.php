@@ -1,6 +1,6 @@
 <?php
 /**
- * Per-page scripts.
+ * Per-page code.
  *
  * @package ScriptDock
  */
@@ -10,26 +10,54 @@ namespace ScriptDock;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Code added to a single post or page from its editor screen, plus the
- * option to switch off site-wide snippets on that page.
+ * Code added to a single post, page, product or category, in four slots,
+ * plus the site-wide snippets switched off there.
  *
- * Stored in one post meta entry and signed like snippets, so code injected
- * straight into the database is ignored.
+ * | Slot      | Hook · priority                    |
+ * |-----------|------------------------------------|
+ * | head      | wp_head · 50                       |
+ * | body      | wp_body_open · 20                  |
+ * | content   | the_content · 10, before or after  |
+ * | footer    | wp_footer · 21 (after footer JS)   |
+ *
+ * Posts keep it in post meta, categories and tags in term meta, under the
+ * same key. It is signed like snippets, so code written straight into the
+ * database is ignored until someone approves it. Archives have no
+ * the_content, so a term's code has no Content slot.
+ *
+ * Before 2.0 there were seven slots (head, body, footer, before, after, css,
+ * js). Page_Code_Migration converts them; until it has run, normalize()
+ * reads them in the same way so nothing stops printing.
  */
 final class Page_Scripts {
 
 	/**
-	 * Meta key.
+	 * Meta key, on posts and on terms.
 	 */
 	const META = '_scriptdock_page';
 
 	/**
-	 * Code fields.
+	 * Code slots.
 	 */
-	const FIELDS = array( 'head', 'body', 'footer', 'before', 'after', 'css', 'js' );
+	const FIELDS = array( 'head', 'body', 'content', 'footer' );
 
 	/**
-	 * Request cache of raw data per post.
+	 * Where each slot prints: hook and priority. Content is a filter.
+	 */
+	const HOOKS = array(
+		'head'    => array( 'wp_head', 50 ),
+		'body'    => array( 'wp_body_open', 20 ),
+		'content' => array( 'the_content', 10 ),
+		'footer'  => array( 'wp_footer', 21 ),
+	);
+
+	/**
+	 * The fields of the pre-2.0 shape.
+	 */
+	const LEGACY_FIELDS = array( 'head', 'body', 'footer', 'before', 'after', 'css', 'js' );
+
+	/**
+	 * Request cache of raw data, keyed "post-12" or "term-5".
 	 *
 	 * @var array
 	 */
@@ -47,12 +75,10 @@ final class Page_Scripts {
 	 * Hooks front-end output.
 	 */
 	public static function init() {
-		add_action( 'wp_head', array( __CLASS__, 'print_head' ), 12 );
-		add_action( 'wp_body_open', array( __CLASS__, 'print_body' ), 12 );
-		add_action( 'wp_footer', array( __CLASS__, 'print_footer' ), 12 );
-		// After footer scripts (priority 20), so page JavaScript can use enqueued libraries.
-		add_action( 'wp_footer', array( __CLASS__, 'print_js' ), 21 );
-		add_filter( 'the_content', array( __CLASS__, 'filter_content' ), 21 );
+		foreach ( array( 'head', 'body', 'footer' ) as $slot ) {
+			add_action( self::HOOKS[ $slot ][0], array( __CLASS__, 'print_' . $slot ), self::HOOKS[ $slot ][1] );
+		}
+		add_filter( 'the_content', array( __CLASS__, 'filter_content' ), self::HOOKS['content'][1] );
 
 		// The block editor saves page code with the post, through this meta.
 		add_action( 'init', array( __CLASS__, 'register_meta' ), 20 );
@@ -61,12 +87,22 @@ final class Page_Scripts {
 	}
 
 	/**
-	 * Post types that get the page scripts box.
+	 * Post types that can have page code.
 	 *
 	 * @return string[]
 	 */
 	public static function post_types() {
 		return array_values( array_filter( (array) Settings::get( 'page_post_types' ), 'post_type_exists' ) );
+	}
+
+	/**
+	 * Taxonomies whose archive pages can have page code: categories, tags
+	 * and product categories.
+	 *
+	 * @return string[]
+	 */
+	public static function taxonomies() {
+		return array_values( array_filter( array( 'category', 'post_tag', 'product_cat' ), 'taxonomy_exists' ) );
 	}
 
 	/**
@@ -119,13 +155,18 @@ final class Page_Scripts {
 		foreach ( self::FIELDS as $field ) {
 			$properties[ $field ] = array( 'type' => 'string' );
 		}
+		$properties['position']    = array(
+			'type' => 'string',
+			'enum' => array( 'before', 'after' ),
+		);
 		$properties['disable']     = array(
 			'type'  => 'array',
 			'items' => array( 'type' => 'integer' ),
 		);
 		$properties['disable_all'] = array( 'type' => 'boolean' );
 		// Written by the plugin after every save; anything sent here is ignored.
-		$properties['sig']         = array( 'type' => 'string' );
+		$properties['sig'] = array( 'type' => 'string' );
+		$properties['v']   = array( 'type' => 'integer' );
 
 		return array(
 			'type'                 => 'object',
@@ -158,7 +199,13 @@ final class Page_Scripts {
 	 * @return array
 	 */
 	public static function sanitize_meta( $value ) {
-		return self::normalize( is_array( $value ) ? $value : array() );
+		$value = is_array( $value ) ? $value : array();
+		// The pre-2.0 shape is stored as it came, so the migration (which
+		// sign_saved() hands it to) still sees every slot.
+		if ( self::is_legacy( $value ) ) {
+			return array_intersect_key( $value, array_flip( array_merge( self::LEGACY_FIELDS, array( 'disable', 'disable_all', 'sig' ) ) ) );
+		}
+		return self::normalize( $value );
 	}
 
 	/**
@@ -180,8 +227,14 @@ final class Page_Scripts {
 		if ( self::META !== $meta_key || self::$writing ) {
 			return;
 		}
+		unset( self::$cache[ 'post-' . (int) $post_id ] );
+		// Code in the pre-2.0 shape (an import from an older site, say) goes
+		// through the migration, which keeps every slot's code.
+		if ( is_array( $value ) && self::is_legacy( $value ) ) {
+			Page_Code_Migration::migrate_post( $post_id );
+			return;
+		}
 		if ( ! self::can_edit_meta( false, $meta_key, $post_id, get_current_user_id() ) ) {
-			unset( self::$cache[ (int) $post_id ] );
 			return;
 		}
 		self::save( $post_id, is_array( $value ) ? $value : array() );
@@ -194,6 +247,7 @@ final class Page_Scripts {
 	 */
 	public static function empty_data() {
 		$data                = array_fill_keys( self::FIELDS, '' );
+		$data['position']    = 'after';
 		$data['disable']     = array();
 		$data['disable_all'] = false;
 		$data['sig']         = '';
@@ -201,20 +255,91 @@ final class Page_Scripts {
 	}
 
 	/**
-	 * Any input, in the stored shape. Missing keys come back empty.
+	 * Whether stored data is in the pre-2.0 shape.
+	 *
+	 * @param array $stored Stored data.
+	 * @return bool
+	 */
+	public static function is_legacy( array $stored ) {
+		if ( isset( $stored['v'] ) && 2 === (int) $stored['v'] ) {
+			return false;
+		}
+		foreach ( array( 'before', 'after', 'css', 'js' ) as $field ) {
+			if ( array_key_exists( $field, $stored ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The four slots made from the seven pre-2.0 ones, as they printed:
+	 * CSS in a style tag ahead of the head code, the footer code then the
+	 * JavaScript, and the content code after the content (or before it when
+	 * that was the only one used). Where both before and after were used,
+	 * the before code is returned separately: the migration turns it into a
+	 * page-only snippet.
+	 *
+	 * @param array $stored Pre-2.0 data.
+	 * @return array data (four slots and position) and before (left over).
+	 */
+	public static function from_legacy( array $stored ) {
+		$text = static function ( $key ) use ( $stored ) {
+			return isset( $stored[ $key ] ) ? str_replace( "\r\n", "\n", (string) $stored[ $key ] ) : '';
+		};
+		$css    = trim( $text( 'css' ) );
+		$js     = trim( $text( 'js' ) );
+		$before = $text( 'before' );
+		$after  = $text( 'after' );
+
+		$head = $text( 'head' );
+		if ( '' !== $css ) {
+			$head = "<style>\n" . $css . "\n</style>" . ( '' !== trim( $head ) ? "\n" . $head : '' );
+		}
+		$footer = $text( 'footer' );
+		if ( '' !== $js ) {
+			$footer = ( '' !== trim( $footer ) ? $footer . "\n" : '' ) . "<script>\n" . $js . "\n</script>";
+		}
+
+		$left     = '';
+		$position = 'after';
+		$content  = $after;
+		if ( '' !== trim( $before ) && '' === trim( $after ) ) {
+			$content  = $before;
+			$position = 'before';
+		} elseif ( '' !== trim( $before ) ) {
+			$left = $before;
+		}
+
+		return array(
+			'data'   => array(
+				'head'     => $head,
+				'body'     => $text( 'body' ),
+				'content'  => $content,
+				'position' => $position,
+				'footer'   => $footer,
+			),
+			'before' => $left,
+		);
+	}
+
+	/**
+	 * Any input, in the stored shape. Missing keys come back empty. The
+	 * pre-2.0 shape is read as from_legacy() converts it.
 	 *
 	 * Earlier builds stored "disable" as either the string "all" or a list
-	 * of IDs; both are still read here, so pages saved before this shape
-	 * existed keep working.
+	 * of IDs; both are still read here.
 	 *
 	 * @param array $input Raw data.
 	 * @return array
 	 */
 	private static function normalize( array $input ) {
-		$data = self::empty_data();
+		$data   = self::empty_data();
+		$source = self::is_legacy( $input ) ? self::from_legacy( $input )['data'] : $input;
 		foreach ( self::FIELDS as $field ) {
-			$data[ $field ] = isset( $input[ $field ] ) ? str_replace( "\r\n", "\n", (string) $input[ $field ] ) : '';
+			$data[ $field ] = isset( $source[ $field ] ) ? str_replace( "\r\n", "\n", (string) $source[ $field ] ) : '';
 		}
+		$data['position'] = isset( $source['position'] ) && 'before' === $source['position'] ? 'before' : 'after';
 
 		$disable = isset( $input['disable'] ) ? $input['disable'] : array();
 		if ( 'all' === $disable || ! empty( $input['disable_all'] ) ) {
@@ -229,88 +354,215 @@ final class Page_Scripts {
 	}
 
 	/**
+	 * Raw stored meta for a post or term.
+	 *
+	 * @param string $kind post or term.
+	 * @param int    $id   ID.
+	 * @return array
+	 */
+	public static function stored( $kind, $id ) {
+		$stored = 'term' === $kind ? get_term_meta( (int) $id, self::META, true ) : get_post_meta( (int) $id, self::META, true );
+		return is_array( $stored ) ? $stored : array();
+	}
+
+	/**
 	 * Stored data for a post, without signature checks.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return array
 	 */
 	public static function get( $post_id ) {
-		$post_id = (int) $post_id;
-		if ( ! isset( self::$cache[ $post_id ] ) ) {
-			$stored                  = get_post_meta( $post_id, self::META, true );
-			self::$cache[ $post_id ] = self::normalize( is_array( $stored ) ? $stored : array() );
-		}
-		return self::$cache[ $post_id ];
+		return self::get_for( 'post', $post_id );
 	}
 
 	/**
-	 * Whether a post has any page code.
+	 * Stored data for a post or term, without signature checks.
+	 *
+	 * @param string $kind post or term.
+	 * @param int    $id   ID.
+	 * @return array
+	 */
+	public static function get_for( $kind, $id ) {
+		$key = $kind . '-' . (int) $id;
+		if ( ! isset( self::$cache[ $key ] ) ) {
+			self::$cache[ $key ] = self::normalize( self::stored( $kind, $id ) );
+			if ( 'term' === $kind ) {
+				self::$cache[ $key ]['content'] = '';
+			}
+		}
+		return self::$cache[ $key ];
+	}
+
+	/**
+	 * Whether there is any page code.
 	 *
 	 * @param array $data Page data.
 	 * @return bool
 	 */
 	public static function has_code( array $data ) {
-		foreach ( self::FIELDS as $field ) {
-			if ( '' !== trim( (string) $data[ $field ] ) ) {
-				return true;
-			}
-		}
-		return false;
+		return (bool) self::used_slots( $data );
 	}
 
 	/**
-	 * Whether stored code matches its signature.
+	 * The slots that hold code.
+	 *
+	 * @param array $data Page data.
+	 * @return string[]
+	 */
+	public static function used_slots( array $data ) {
+		$used = array();
+		foreach ( self::FIELDS as $field ) {
+			if ( isset( $data[ $field ] ) && '' !== trim( (string) $data[ $field ] ) ) {
+				$used[] = $field;
+			}
+		}
+		return $used;
+	}
+
+	/**
+	 * Whether stored post code matches its signature.
 	 *
 	 * @param int   $post_id Post ID.
 	 * @param array $data    Page data.
 	 * @return bool
 	 */
 	public static function is_trusted( $post_id, array $data ) {
-		if ( ! self::has_code( $data ) ) {
-			return true;
-		}
-		return Signer::verify( self::payload( $post_id, $data ), $data['sig'] );
+		return self::is_trusted_for( 'post', $post_id, $data );
 	}
 
 	/**
-	 * Saves page data and signs it.
+	 * Whether stored code matches its signature.
+	 *
+	 * @param string $kind post or term.
+	 * @param int    $id   ID.
+	 * @param array  $data Page data.
+	 * @return bool
+	 */
+	public static function is_trusted_for( $kind, $id, array $data ) {
+		if ( ! self::has_code( $data ) ) {
+			return true;
+		}
+		// Pre-2.0 data is signed over the seven slots.
+		$stored = self::stored( $kind, $id );
+		if ( 'post' === $kind && self::is_legacy( $stored ) ) {
+			return Signer::verify( self::legacy_payload( $id, $stored ), $data['sig'] );
+		}
+		return Signer::verify( self::payload( $kind, $id, $data ), $data['sig'] );
+	}
+
+	/**
+	 * Saves post data and signs it.
 	 *
 	 * @param int   $post_id Post ID.
 	 * @param array $input   Unslashed input.
 	 * @param bool  $sign    Whether to sign the code, which approves it.
 	 */
 	public static function save( $post_id, array $input, $sign = true ) {
-		$data = self::normalize( $input );
+		self::save_for( 'post', $post_id, $input, $sign );
+	}
 
-		unset( self::$cache[ (int) $post_id ] );
+	/**
+	 * Saves data for a post or term and signs it.
+	 *
+	 * Fields left out of the input keep their stored value, so a form that
+	 * does not show the Content position cannot reset it.
+	 *
+	 * @param string $kind  post or term.
+	 * @param int    $id    ID.
+	 * @param array  $input Unslashed input.
+	 * @param bool   $sign  Whether to sign the code, which approves it.
+	 */
+	public static function save_for( $kind, $id, array $input, $sign = true ) {
+		$current = self::get_for( $kind, $id );
+		$merged  = self::is_legacy( $input ) ? $input : array_merge( $current, array_intersect_key( $input, array_flip( array_merge( self::FIELDS, array( 'position', 'disable', 'disable_all' ) ) ) ) );
+		$data    = self::normalize( $merged );
+		if ( 'term' === $kind ) {
+			$data['content'] = '';
+		}
+
+		unset( self::$cache[ $kind . '-' . (int) $id ] );
 
 		self::$writing = true;
 		if ( ! self::has_code( $data ) && ! $data['disable_all'] && ! $data['disable'] ) {
-			delete_post_meta( $post_id, self::META );
+			if ( 'term' === $kind ) {
+				delete_term_meta( (int) $id, self::META );
+			} else {
+				delete_post_meta( (int) $id, self::META );
+			}
 		} else {
-			$data['sig'] = $sign && self::has_code( $data ) ? Signer::sign( self::payload( $post_id, $data ) ) : '';
-			update_post_meta( $post_id, self::META, wp_slash( $data ) );
+			$data['sig'] = $sign && self::has_code( $data ) ? Signer::sign( self::payload( $kind, $id, $data ) ) : '';
+			$data['v']   = 2;
+			if ( 'term' === $kind ) {
+				update_term_meta( (int) $id, self::META, wp_slash( $data ) );
+			} else {
+				update_post_meta( (int) $id, self::META, wp_slash( $data ) );
+			}
 		}
 		self::$writing = false;
+		unset( self::$cache[ $kind . '-' . (int) $id ] );
 	}
 
 	/**
 	 * Data that the signature covers.
 	 *
-	 * @param int   $post_id Post ID.
-	 * @param array $data    Page data.
+	 * @param string $kind post or term.
+	 * @param int    $id   ID.
+	 * @param array  $data Page data.
 	 * @return string
 	 */
-	private static function payload( $post_id, array $data ) {
-		$parts = array( 'page-v1', (int) $post_id );
+	private static function payload( $kind, $id, array $data ) {
+		$parts = array( 'page-v2', $kind, (int) $id );
 		foreach ( self::FIELDS as $field ) {
 			$parts[] = str_replace( "\r\n", "\n", (string) $data[ $field ] );
+		}
+		$parts[] = 'before' === $data['position'] ? 'before' : 'after';
+		return wp_json_encode( $parts );
+	}
+
+	/**
+	 * What a pre-2.0 signature covered.
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $stored  Pre-2.0 data.
+	 * @return string
+	 */
+	public static function legacy_payload( $post_id, array $stored ) {
+		$parts = array( 'page-v1', (int) $post_id );
+		foreach ( self::LEGACY_FIELDS as $field ) {
+			$parts[] = str_replace( "\r\n", "\n", isset( $stored[ $field ] ) ? (string) $stored[ $field ] : '' );
 		}
 		return wp_json_encode( $parts );
 	}
 
 	/**
-	 * ID of the post being viewed, when page scripts apply to it.
+	 * The page being viewed, when page code applies to it: a post of a
+	 * chosen type, or a category, tag or product category archive.
+	 *
+	 * @return array|null kind and id.
+	 */
+	public static function current_target() {
+		if ( is_admin() || ! did_action( 'wp' ) ) {
+			return null;
+		}
+		if ( is_category() || is_tag() || is_tax() ) {
+			$term = get_queried_object();
+			if ( $term instanceof \WP_Term && in_array( $term->taxonomy, self::taxonomies(), true ) ) {
+				return array(
+					'kind' => 'term',
+					'id'   => (int) $term->term_id,
+				);
+			}
+			return null;
+		}
+		$post_id = self::current_post_id();
+		return $post_id ? array(
+			'kind' => 'post',
+			'id'   => $post_id,
+		) : null;
+	}
+
+	/**
+	 * ID of the post being viewed, when page code applies to it.
 	 *
 	 * @return int
 	 */
@@ -326,7 +578,18 @@ final class Page_Scripts {
 	}
 
 	/**
-	 * Verified code for the current page.
+	 * Settings for the page being viewed: the switched-off snippets.
+	 *
+	 * @return array|null Page data, or null when page code does not apply.
+	 */
+	private static function current_data() {
+		$target = self::current_target();
+		return $target ? self::get_for( $target['kind'], $target['id'] ) : null;
+	}
+
+	/**
+	 * Verified code for the current page. "Test as me" swaps in the code
+	 * being edited, for the person testing it only.
 	 *
 	 * @return array|null
 	 */
@@ -334,15 +597,74 @@ final class Page_Scripts {
 		if ( Safe_Mode::is_active() ) {
 			return null;
 		}
-		$post_id = self::current_post_id();
-		if ( ! $post_id ) {
+		$target = self::current_target();
+		if ( ! $target ) {
 			return null;
 		}
-		$data = self::get( $post_id );
-		if ( ! self::has_code( $data ) || ! self::is_trusted( $post_id, $data ) ) {
+		$preview = self::preview_for( $target );
+		if ( $preview ) {
+			return $preview;
+		}
+		$data = self::get_for( $target['kind'], $target['id'] );
+		if ( ! self::has_code( $data ) || ! self::is_trusted_for( $target['kind'], $target['id'], $data ) ) {
 			return null;
 		}
 		return $data;
+	}
+
+	/**
+	 * Transient key for a preview.
+	 *
+	 * @param string $token Preview token.
+	 * @return string
+	 */
+	private static function preview_key( $token ) {
+		return 'scriptdock_preview_' . $token;
+	}
+
+	/**
+	 * Stores code to try on a page without saving it, for the current user,
+	 * for ten minutes. Returns the token "Test as me" adds to the page URL.
+	 *
+	 * @param string $kind  post or term.
+	 * @param int    $id    ID.
+	 * @param array  $input The four slots and the position.
+	 * @return string Token.
+	 */
+	public static function store_preview( $kind, $id, array $input ) {
+		$token = wp_generate_password( 20, false );
+		$data  = self::normalize( array_intersect_key( $input, array_flip( array_merge( self::FIELDS, array( 'position' ) ) ) ) );
+		set_transient(
+			self::preview_key( $token ),
+			array(
+				'user' => get_current_user_id(),
+				'kind' => $kind,
+				'id'   => (int) $id,
+				'data' => $data,
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+		return $token;
+	}
+
+	/**
+	 * The code being tested on this page, if the person who asked for the
+	 * test is the one looking.
+	 *
+	 * @param array $target kind and id.
+	 * @return array|null
+	 */
+	private static function preview_for( array $target ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The token is the check: it is random, short-lived and tied to one user.
+		$token = isset( $_GET['scriptdock_preview'] ) ? sanitize_key( wp_unslash( $_GET['scriptdock_preview'] ) ) : '';
+		if ( '' === $token || ! is_user_logged_in() ) {
+			return null;
+		}
+		$preview = get_transient( self::preview_key( $token ) );
+		if ( ! is_array( $preview ) || (int) $preview['user'] !== get_current_user_id() || $preview['kind'] !== $target['kind'] || (int) $preview['id'] !== $target['id'] || ! Capabilities::can_manage() ) {
+			return null;
+		}
+		return $preview['data'];
 	}
 
 	/**
@@ -352,12 +674,8 @@ final class Page_Scripts {
 	 * @return bool
 	 */
 	public static function is_disabled_here( $snippet_id ) {
-		$post_id = self::current_post_id();
-		if ( ! $post_id ) {
-			return false;
-		}
-		$data = self::get( $post_id );
-		return $data['disable_all'] || in_array( (int) $snippet_id, $data['disable'], true );
+		$data = self::current_data();
+		return $data && ( $data['disable_all'] || in_array( (int) $snippet_id, $data['disable'], true ) );
 	}
 
 	/**
@@ -366,58 +684,45 @@ final class Page_Scripts {
 	 * @return bool
 	 */
 	public static function globals_disabled_here() {
-		$post_id = self::current_post_id();
-		return $post_id && self::get( $post_id )['disable_all'];
+		$data = self::current_data();
+		return $data && $data['disable_all'];
 	}
 
 	/**
-	 * Prints head code and page CSS.
+	 * Prints a slot's code.
+	 *
+	 * @param string $slot head, body or footer.
+	 */
+	private static function print_slot( $slot ) {
+		$data = self::current_code();
+		if ( $data && '' !== trim( $data[ $slot ] ) ) {
+			echo Smart_Tags::replace( $data[ $slot ], 'html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Unfiltered code written by an administrator.
+		}
+	}
+
+	/**
+	 * Prints head code.
 	 */
 	public static function print_head() {
-		$data = self::current_code();
-		if ( ! $data ) {
-			return;
-		}
-		if ( '' !== trim( $data['css'] ) ) {
-			echo '<style id="scriptdock-page-css">' . $data['css'] . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Unfiltered code written by an administrator.
-		}
-		if ( '' !== trim( $data['head'] ) ) {
-			echo Smart_Tags::replace( $data['head'], 'html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Unfiltered code written by an administrator.
-		}
+		self::print_slot( 'head' );
 	}
 
 	/**
 	 * Prints code after the opening body tag.
 	 */
 	public static function print_body() {
-		$data = self::current_code();
-		if ( $data && '' !== trim( $data['body'] ) ) {
-			echo Smart_Tags::replace( $data['body'], 'html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Unfiltered code written by an administrator.
-		}
+		self::print_slot( 'body' );
 	}
 
 	/**
 	 * Prints footer code.
 	 */
 	public static function print_footer() {
-		$data = self::current_code();
-		if ( $data && '' !== trim( $data['footer'] ) ) {
-			echo Smart_Tags::replace( $data['footer'], 'html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Unfiltered code written by an administrator.
-		}
+		self::print_slot( 'footer' );
 	}
 
 	/**
-	 * Prints page JavaScript.
-	 */
-	public static function print_js() {
-		$data = self::current_code();
-		if ( $data && '' !== trim( $data['js'] ) ) {
-			wp_print_inline_script_tag( Smart_Tags::replace( $data['js'], 'js' ), array( 'id' => 'scriptdock-page-js' ) );
-		}
-	}
-
-	/**
-	 * Adds content before and after the post content.
+	 * Adds the Content code before or after the post content.
 	 *
 	 * @param string $content Content.
 	 * @return string
@@ -430,11 +735,10 @@ final class Page_Scripts {
 			return $content;
 		}
 		$data = self::current_code();
-		if ( ! $data ) {
+		if ( ! $data || '' === trim( $data['content'] ) ) {
 			return $content;
 		}
-		$before = '' !== trim( $data['before'] ) ? Smart_Tags::replace( $data['before'], 'html' ) : '';
-		$after  = '' !== trim( $data['after'] ) ? Smart_Tags::replace( $data['after'], 'html' ) : '';
-		return $before . $content . $after;
+		$code = Smart_Tags::replace( $data['content'], 'html' );
+		return 'before' === $data['position'] ? $code . $content : $content . $code;
 	}
 }

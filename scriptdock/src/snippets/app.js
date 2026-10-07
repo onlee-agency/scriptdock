@@ -548,6 +548,27 @@ export default function App( { boot } ) {
 			} );
 	};
 
+	// Export: the same file as Import & Export, for the selected rows.
+	const exportSelected = () =>
+		api
+			.exportSnippets( selected )
+			.then( ( response ) => {
+				api.download( response.filename, response.data );
+				toast.show( {
+					message: sprintf(
+						/* translators: %d: number of snippets. */
+						_n(
+							'%d snippet exported',
+							'%d snippets exported',
+							selected.length,
+							'scriptdock'
+						),
+						selected.length
+					),
+				} );
+			} )
+			.catch( showError );
+
 	const savePerPage = ( value ) => {
 		setPerPage( value );
 		changeQuery( {} );
@@ -710,6 +731,12 @@ export default function App( { boot } ) {
 										}
 									>
 										{ __( 'Turn off', 'scriptdock' ) }
+									</Button>
+									<Button
+										variant="on-ink"
+										onClick={ exportSelected }
+									>
+										{ __( 'Export', 'scriptdock' ) }
 									</Button>
 									<Button
 										variant="on-ink"

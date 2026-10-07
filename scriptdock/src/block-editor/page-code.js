@@ -11,17 +11,9 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
 
 /**
- * The seven code fields, in the order the panel lists them.
+ * The four code slots, in page order.
  */
-export const FIELDS = [
-	'head',
-	'body',
-	'footer',
-	'before',
-	'after',
-	'css',
-	'js',
-];
+export const FIELDS = [ 'head', 'body', 'content', 'footer' ];
 
 /**
  * An empty page code entry, matching what PHP stores.
@@ -29,7 +21,12 @@ export const FIELDS = [
  * @return {Object} Empty data.
  */
 function empty() {
-	const data = { disable: [], disable_all: false, sig: '' };
+	const data = {
+		position: 'after',
+		disable: [],
+		disable_all: false,
+		sig: '',
+	};
 	FIELDS.forEach( ( field ) => {
 		data[ field ] = '';
 	} );
@@ -55,6 +52,7 @@ function read( stored ) {
 	data.disable = Array.isArray( stored.disable )
 		? stored.disable.map( Number ).filter( Boolean )
 		: [];
+	data.position = stored.position === 'before' ? 'before' : 'after';
 	data.disable_all = !! stored.disable_all;
 	data.sig = typeof stored.sig === 'string' ? stored.sig : '';
 	return data;
@@ -111,7 +109,7 @@ export default function usePageCode( metaKey ) {
 		( changes ) => {
 			// The signature is worked out on the server after every save, so
 			// sending a stale one back would only be noise.
-			const next = { ...data, ...changes };
+			const next = { ...data, ...changes, v: 2 };
 			delete next.sig;
 			editPost( { meta: { [ metaKey ]: next } } );
 		},

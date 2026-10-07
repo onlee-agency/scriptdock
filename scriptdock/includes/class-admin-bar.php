@@ -215,13 +215,10 @@ final class Admin_Bar {
 	 */
 	private static function page_summary( array $page ) {
 		$labels = array(
-			'head'   => __( 'Header', 'scriptdock' ),
-			'body'   => __( 'Body', 'scriptdock' ),
-			'footer' => __( 'Footer', 'scriptdock' ),
-			'before' => __( 'Before content', 'scriptdock' ),
-			'after'  => __( 'After content', 'scriptdock' ),
-			'css'    => __( 'CSS', 'scriptdock' ),
-			'js'     => __( 'JavaScript', 'scriptdock' ),
+			'head'    => __( 'Head', 'scriptdock' ),
+			'body'    => __( 'Body open', 'scriptdock' ),
+			'content' => __( 'Content', 'scriptdock' ),
+			'footer'  => __( 'Footer', 'scriptdock' ),
 		);
 
 		$used  = array();

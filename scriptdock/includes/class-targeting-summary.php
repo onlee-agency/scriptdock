@@ -218,6 +218,26 @@ final class Targeting_Summary {
 	}
 
 	/**
+	 * Who and when a snippet is limited to, in short words, for "Runs only
+	 * for: …" in Pages: "Logged out, Mobile, Mon–Fri". Empty when it is not
+	 * limited by visitor or time.
+	 *
+	 * @param Snippet $snippet Snippet.
+	 * @return string
+	 */
+	public static function visitor_text( Snippet $snippet ) {
+		$rules = self::rules( $snippet->conditions );
+		if ( $rules['custom'] ) {
+			return __( 'visitors its custom rules allow', 'scriptdock' );
+		}
+		$shorts = array();
+		foreach ( array_merge( $rules['audience'], $rules['time'] ) as $desc ) {
+			$shorts[] = $desc['short'];
+		}
+		return implode( _x( ', ', 'separator between targeting facets', 'scriptdock' ), $shorts );
+	}
+
+	/**
 	 * The placement clause: a template with one chip.
 	 *
 	 * @param Snippet $snippet Snippet.

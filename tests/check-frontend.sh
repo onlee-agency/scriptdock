@@ -46,7 +46,8 @@ expect "test mode hidden from visitors" "$TMP/post.html" "sd-test-mode" 0
 expect "page head code with post ID" "$TMP/post.html" "sd-page-head\" content=\"$POST\"" 1
 expect "page CSS" "$TMP/post.html" "scriptdock-page-css" 1
 expect "page JS with smart tag" "$TMP/post.html" 'window.sdPageJs = "Smoke post"' 1
-expect "page before-content HTML" "$TMP/post.html" "sd-page-before" 1
+expect "page Content code" "$TMP/post.html" "sd-page-before" 1
+expect "set before the content" "$TMP/post.html" 'sd-page-before">Page before</p><p' 1
 expect "snippet switched off on this page" "$TMP/post.html" "sd-front-only" 0
 expect "interaction-delayed JS is held" "$TMP/post.html" 'data-scriptdock-delay="interaction"' 1
 expect "idle JS is held" "$TMP/post.html" 'data-scriptdock-delay="idle"' 1

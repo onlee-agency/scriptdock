@@ -54,6 +54,7 @@ final class Plugin {
 		Runtime::init();
 		Shortcode::init();
 		Page_Scripts::init();
+		Page_Code_Migration::init();
 		Global_Scripts::init();
 		Virtual_Files::init();
 		Admin_Bar::init();

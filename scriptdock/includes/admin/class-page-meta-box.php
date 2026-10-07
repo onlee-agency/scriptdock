@@ -90,13 +90,10 @@ final class Page_Meta_Box {
 		$off     = $data['disable_all'] || $data['disable'];
 
 		$tabs = array(
-			'head'   => array( __( 'Header', 'scriptdock' ), 'html', __( 'Printed in the <head> of this page only.', 'scriptdock' ) ),
-			'body'   => array( __( 'Body', 'scriptdock' ), 'html', __( 'Printed right after <body> on this page only.', 'scriptdock' ) ),
-			'footer' => array( __( 'Footer', 'scriptdock' ), 'html', __( 'Printed before </body> on this page only.', 'scriptdock' ) ),
-			'before' => array( __( 'Before content', 'scriptdock' ), 'html', __( 'HTML added before this post’s content.', 'scriptdock' ) ),
-			'after'  => array( __( 'After content', 'scriptdock' ), 'html', __( 'HTML added after this post’s content.', 'scriptdock' ) ),
-			'css'    => array( __( 'CSS', 'scriptdock' ), 'css', __( 'Styles for this page only, no <style> tag needed.', 'scriptdock' ) ),
-			'js'     => array( __( 'JavaScript', 'scriptdock' ), 'js', __( 'Runs in the footer of this page, after other scripts. No <script> tag needed.', 'scriptdock' ) ),
+			'head'    => array( __( 'Head', 'scriptdock' ), 'html', __( 'Printed in the <head> of this page only (wp_head · 50).', 'scriptdock' ) ),
+			'body'    => array( __( 'Body open', 'scriptdock' ), 'html', __( 'Printed right after <body> on this page only (wp_body_open · 20).', 'scriptdock' ) ),
+			'content' => array( __( 'Content', 'scriptdock' ), 'html', __( 'Printed before or after this page’s content (the_content · 10).', 'scriptdock' ) ),
+			'footer'  => array( __( 'Footer', 'scriptdock' ), 'html', __( 'Printed before </body> on this page only, after footer scripts (wp_footer · 21).', 'scriptdock' ) ),
 		);
 
 		wp_nonce_field( self::NONCE, 'scriptdock_page_nonce' );
@@ -140,6 +137,15 @@ final class Page_Meta_Box {
 				?>
 				<div class="scriptdock-tab-panel<?php echo $first ? ' is-active' : ''; ?>" role="tabpanel" id="scriptdock-page-<?php echo esc_attr( $key ); ?>" aria-labelledby="scriptdock-tab-<?php echo esc_attr( $key ); ?>" data-panel="<?php echo esc_attr( $key ); ?>"<?php echo $first ? '' : ' hidden'; ?>>
 					<p class="description"><?php echo esc_html( $tab[2] ); ?></p>
+					<?php if ( 'content' === $key ) : ?>
+						<p>
+							<label for="scriptdock-page-position"><?php esc_html_e( 'Position', 'scriptdock' ); ?></label>
+							<select id="scriptdock-page-position" name="scriptdock_page[position]">
+								<option value="before" <?php selected( 'before', $data['position'] ); ?>><?php esc_html_e( 'Before content', 'scriptdock' ); ?></option>
+								<option value="after" <?php selected( 'after', $data['position'] ); ?>><?php esc_html_e( 'After content', 'scriptdock' ); ?></option>
+							</select>
+						</p>
+					<?php endif; ?>
 					<textarea name="scriptdock_page[<?php echo esc_attr( $key ); ?>]" class="scriptdock-page-code widefat code" rows="8" data-language="<?php echo esc_attr( $tab[1] ); ?>" spellcheck="false"><?php echo esc_textarea( (string) $data[ $key ] ); ?></textarea>
 				</div>
 				<?php

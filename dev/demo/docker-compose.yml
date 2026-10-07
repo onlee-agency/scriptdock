@@ -59,6 +59,9 @@ services:
     environment:
       <<: *db-env
       HOME: /tmp
+      # The web container sets this in wp-config.php; WP-CLI reads it from
+      # here, so demo-content.php registers products for the seed too.
+      WP_ENVIRONMENT_TYPE: local
     volumes:
       - wp:/var/www/html
       - ../../scriptdock:/var/www/html/wp-content/plugins/scriptdock

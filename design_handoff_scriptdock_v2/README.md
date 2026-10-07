@@ -355,7 +355,7 @@ Skip reasons, in order of precedence:
 | Snippet | Type | State and rules |
 |---|---|---|
 | GA4 tag | HTML | head, all |
-| Returning-customer discount | PHP | **error** on line 12 |
+| Returning-customer discount | PHP | **error** on line 11 (the `wc_get_customer_order_count()` call; ScriptDock stores PHP without the `<?php` line the prototype shows, so its line 12 is line 11) |
 | Hotjar (old) | HTML | **review**; line 12 loads cdn-stats-collect.xyz |
 | Reading progress bar | HTML | body, 4 posts, test mode |
 | Chat widget (Crisp) | JS | footer, except cart/checkout |
@@ -440,3 +440,9 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
      1. When the full row doesn't fit (from about 1180px with the WordPress menu open), the ⌘K search pill becomes a 40px round search button.
      2. If it still doesn't fit (about 1100px), the **Header & Footer** tab moves to the top of the More menu. More then shows the active dot while Header & Footer is open.
      3. At 782px and below, the bar becomes logo + menu button + round New button. The menu lists all nine screens: the five tabs, a divider, then the four More screens.
+8. **Update the design files to match the build** (decided in build step 3):
+   - **Status counts:** Active and Inactive count only snippets with no error and nothing to review. A snippet with an error is counted under Errors, and one changed outside ScriptDock under Needs review. All = Active + Inactive + those.
+   - **Devices tab:** two choices, **Desktop** and **Mobile and tablet**. WordPress tells phones and tablets apart from desktops, but not from each other.
+   - **PHP hook line:** PHP placements read `plugins_loaded · PHP`, which is when PHP snippets really run (not `init`, `wp` or `admin_init`).
+   - **Editor bar:** it stays pinned under the top bar while the page scrolls, so Save snippet is always in reach. The rail sticks below it.
+   - **Bulk bar:** Turn on · Turn off · Export · Move to trash (Restore in Trash), then Clear. Export downloads the same JSON as Import & Export, for the selected rows only.

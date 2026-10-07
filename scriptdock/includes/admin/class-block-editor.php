@@ -111,7 +111,7 @@ final class Block_Editor {
 	}
 
 	/**
-	 * The seven places page code can go, in the order the panel lists them.
+	 * The four places page code can go, in page order.
 	 *
 	 * @return array key, label, language, title, description.
 	 */
@@ -119,52 +119,31 @@ final class Block_Editor {
 		return array(
 			array(
 				'key'         => 'head',
-				'label'       => __( 'Header', 'scriptdock' ),
+				'label'       => __( 'Head', 'scriptdock' ),
 				'language'    => 'html',
-				'title'       => __( 'Header code for this page only', 'scriptdock' ),
+				'title'       => __( 'Head code for this page only', 'scriptdock' ),
 				'description' => __( 'Printed in the <head> of this page. It runs nowhere else.', 'scriptdock' ),
 			),
 			array(
 				'key'         => 'body',
-				'label'       => __( 'Body', 'scriptdock' ),
+				'label'       => __( 'Body open', 'scriptdock' ),
 				'language'    => 'html',
-				'title'       => __( 'Body code for this page only', 'scriptdock' ),
+				'title'       => __( 'Body open code for this page only', 'scriptdock' ),
 				'description' => __( 'Printed right after the opening <body> tag, before anything your theme draws.', 'scriptdock' ),
+			),
+			array(
+				'key'         => 'content',
+				'label'       => __( 'Content', 'scriptdock' ),
+				'language'    => 'html',
+				'title'       => __( 'Content code for this page only', 'scriptdock' ),
+				'description' => __( 'HTML added just before or after the content, inside your theme’s layout. Choose the side in ScriptDock › Pages.', 'scriptdock' ),
 			),
 			array(
 				'key'         => 'footer',
 				'label'       => __( 'Footer', 'scriptdock' ),
 				'language'    => 'html',
 				'title'       => __( 'Footer code for this page only', 'scriptdock' ),
-				'description' => __( 'Printed before the closing </body> tag, after the rest of the page.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'before',
-				'label'       => __( 'Before content', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'Before this page’s content', 'scriptdock' ),
-				'description' => __( 'HTML added just above the content, inside your theme’s layout.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'after',
-				'label'       => __( 'After content', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'After this page’s content', 'scriptdock' ),
-				'description' => __( 'HTML added just below the content, inside your theme’s layout.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'css',
-				'label'       => __( 'CSS', 'scriptdock' ),
-				'language'    => 'css',
-				'title'       => __( 'CSS for this page only', 'scriptdock' ),
-				'description' => __( 'Loaded in the head, after your theme’s styles. No <style> tag needed.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'js',
-				'label'       => __( 'JavaScript', 'scriptdock' ),
-				'language'    => 'js',
-				'title'       => __( 'JavaScript for this page only', 'scriptdock' ),
-				'description' => __( 'Runs in the footer, after other scripts. No <script> tag needed.', 'scriptdock' ),
+				'description' => __( 'Printed before the closing </body> tag, after the page’s other scripts.', 'scriptdock' ),
 			),
 		);
 	}

@@ -25,6 +25,7 @@ const plugin = {
 		),
 		overview: path.resolve( __dirname, 'scriptdock/src/overview/index.js' ),
 		palette: path.resolve( __dirname, 'scriptdock/src/palette/index.js' ),
+		pages: path.resolve( __dirname, 'scriptdock/src/pages/index.js' ),
 		snippets: path.resolve( __dirname, 'scriptdock/src/snippets/index.js' ),
 		settings: path.resolve( __dirname, 'scriptdock/src/settings/index.js' ),
 		tools: path.resolve( __dirname, 'scriptdock/src/tools/index.js' ),
