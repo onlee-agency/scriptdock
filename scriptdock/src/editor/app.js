@@ -40,7 +40,8 @@ import {
 	TokensBanner,
 	TrashBanner,
 } from './banners';
-import WhereRuns, { moduleList } from './where-runs';
+import WhereRuns from './where-runs';
+import { moduleList } from '../targeting/modules';
 import PlainLanguage from './plain-language';
 import LoadingCard from './loading-card';
 import {

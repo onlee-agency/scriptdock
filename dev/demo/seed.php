@@ -292,10 +292,8 @@ foreach ( $data['snippets'] as $row ) {
 WP_CLI::log( 'Page code' );
 // Products carry page code too (Ethiopia Yirgacheffe).
 ScriptDock\Settings::update( array( 'page_post_types' => array( 'post', 'page', 'product' ) ) );
-// The design ships with every addon module off. Until the Addon Modules
-// screen exists (build step 6), the demo turns them on so the editor's
-// module tabs can be checked.
-ScriptDock\Settings::update( array( 'modules' => array_fill_keys( ScriptDock\Settings::MODULES, true ) ) );
+// The design ships with every addon module off; turn them on in Addon Modules.
+ScriptDock\Settings::update( array( 'modules' => array_fill_keys( ScriptDock\Settings::MODULES, false ) ) );
 foreach ( $data['pageCode'] as $item => $slots ) {
 	$kind = isset( $ids[ $item ] ) ? 'post' : 'term';
 	$id   = 'post' === $kind ? $ids[ $item ] : $terms[ $item ];

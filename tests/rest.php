@@ -752,6 +752,23 @@ list( , $mods ) = $call( 'POST', '/settings', array( 'values' => array( 'modules
 $check( 'addon modules save, unknown ones are dropped', array( 'audience' => true, 'devices' => false, 'schedule' => false, 'url' => false ) === $mods['item']['values']['modules'], wp_json_encode( $mods['item']['values']['modules'] ) );
 list( , $mods ) = $call( 'POST', '/settings', array( 'values' => array( 'minify_css' => true ) ) );
 $check( 'and stay when other settings save', true === $mods['item']['values']['modules']['audience'] );
+// The Addon Modules screen switches one module at a time.
+$minify_before = ScriptDock\Settings::get( 'minify_css' );
+list( $status, $switched ) = $call( 'POST', '/settings/modules', array( 'module' => 'schedule', 'on' => true ) );
+$check( 'a module switches on by itself', 200 === $status && true === $switched['modules']['schedule'] && true === $switched['modules']['audience'] && false === $switched['modules']['devices'], wp_json_encode( $switched ) );
+list( , $switched ) = $call( 'POST', '/settings/modules', array( 'module' => 'audience', 'on' => false ) );
+$check( 'and off, leaving the others', false === $switched['modules']['audience'] && true === $switched['modules']['schedule'] && ScriptDock\Settings::modules() === $switched['modules'] );
+$check( 'and every other setting', ScriptDock\Settings::get( 'minify_css' ) === $minify_before );
+list( $status ) = $call( 'POST', '/settings/modules', array( 'module' => 'bogus', 'on' => true ) );
+$check( 'an unknown module is refused', 400 === $status, (string) $status );
+$module_user = get_current_user_id();
+$subscriber  = wp_insert_user( array( 'user_login' => 'rest_test_modules', 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
+wp_set_current_user( $subscriber );
+list( $status ) = $call( 'POST', '/settings/modules', array( 'module' => 'url', 'on' => true ) );
+wp_set_current_user( $module_user );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $subscriber );
+$check( 'and so is anyone who cannot manage ScriptDock', 403 === $status && ! ScriptDock\Settings::modules()['url'], (string) $status );
 $call( 'POST', '/settings', array( 'values' => array( 'modules' => $modules_before ) ) );
 $had_page_types = get_option( ScriptDock\Rest\Settings_Controller::PAGE_TYPES_OPTION );
 $call( 'POST', '/settings', array( 'values' => array( 'page_post_types' => $before_settings['page_post_types'] ) ) );

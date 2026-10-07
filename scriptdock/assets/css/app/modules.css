@@ -1,0 +1,99 @@
+/**
+ * S23 Addon Modules: a card per module. The switch styles itself; this
+ * file lays the screen out and draws the cards.
+ */
+
+.sd-app .sd-modules {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding-block: 6px 28px;
+}
+
+.sd-app .sd-modules__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 16px;
+	padding-inline: 4px;
+}
+
+.sd-app .sd-modules__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-inline-size: 640px;
+}
+
+.sd-app .sd-modules__title {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 800 28px/34px var(--sd-font-sans);
+	letter-spacing: -0.02em;
+}
+
+.sd-app .sd-modules__intro {
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 14px/22px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__count {
+	margin-inline-start: auto;
+	color: var(--sd-gray-600);
+	font: 600 13px/40px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+	gap: 14px;
+}
+
+/* The edge turns ink while the module is on. */
+.sd-app .sd-modules__card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 20px;
+	border: 1.5px solid var(--sd-gray-200);
+	border-radius: var(--sd-radius-card);
+	background: var(--sd-white);
+}
+
+.sd-app .sd-modules__card.is-on {
+	border-color: var(--sd-ink-900);
+}
+
+.sd-app .sd-modules__card-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sd-app .sd-modules__name {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 700 16px/22px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__switch {
+	margin-inline-start: auto;
+}
+
+.sd-app .sd-modules__text {
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 13px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__status {
+	color: var(--sd-gray-600);
+	font: 600 12px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-modules__card.is-on .sd-modules__status {
+	color: var(--sd-success-text);
+}

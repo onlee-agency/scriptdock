@@ -14,6 +14,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { Icon, SegmentedControl, cx } from '../components';
 import { counts, toConditions, toDraft } from '../targeting/model';
 import { getContent, getTerms } from '../targeting/api';
+import { moduleList } from '../targeting/modules';
 
 // The three placements shown as radio cards, per kind of code.
 const PHP_PLACES = [ 'php_everywhere', 'php_frontend', 'php_admin' ];
@@ -23,20 +24,6 @@ const SCOPE_TO_MODEL = { all: 'all', pick: 'only', except: 'except' };
 const SCOPE_FROM_MODEL = { all: 'all', only: 'pick', except: 'except' };
 
 const SEARCH_DELAY = 250;
-
-/**
- * The module tabs, in the order the Addon Modules screen lists them.
- *
- * @return {Array} key and label.
- */
-export function moduleList() {
-	return [
-		{ key: 'audience', label: __( 'Audience', 'scriptdock' ) },
-		{ key: 'devices', label: __( 'Devices', 'scriptdock' ) },
-		{ key: 'schedule', label: __( 'Schedule', 'scriptdock' ) },
-		{ key: 'url', label: __( 'URL rules', 'scriptdock' ) },
-	];
-}
 
 /**
  * The targeting model's draft for the editor's draft.

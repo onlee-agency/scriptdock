@@ -76,6 +76,44 @@ final class Settings_Controller extends \WP_REST_Controller {
 				'permission_callback' => $manage,
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/modules',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'switch_module' ),
+				'permission_callback' => $manage,
+				'args'                => array(
+					'module' => array(
+						'description' => __( 'Module to switch.', 'scriptdock' ),
+						'type'        => 'string',
+						'enum'        => Settings::MODULES,
+						'required'    => true,
+					),
+					'on'     => array(
+						'description' => __( 'Whether the module is on.', 'scriptdock' ),
+						'type'        => 'boolean',
+						'required'    => true,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Switches one addon module on or off, leaving the others and every
+	 * other setting as they are. Rules a module set keep running either way;
+	 * only its tab in the editor comes and goes.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public function switch_module( $request ) {
+		$modules                       = Settings::modules();
+		$modules[ $request['module'] ] = (bool) $request['on'];
+		Settings::update( array( 'modules' => $modules ) );
+		return rest_ensure_response( array( 'modules' => Settings::modules() ) );
 	}
 
 	/**

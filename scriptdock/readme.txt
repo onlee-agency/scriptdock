@@ -108,6 +108,7 @@ ScriptDock's screens use two fonts that ship with the plugin, so the admin never
 
 = 2.0.0 =
 * New: a Pages screen that shows everything running on a page, post, product or category, in the order it prints, with the page's own code edited in place.
+* New: Addon Modules. Audience, Devices, Schedule and URL rules can each add a tab under Where it runs in the snippet editor. They start off; switching one off hides its tab, and rules already set keep running.
 * Changed: page code now has four places: Head, Body open, Content (before or after the content) and Footer. Existing page code moves over by itself: CSS goes into Head and JavaScript into Footer, each in its own tag. A page that used both "before content" and "after content" keeps the after part; the before part becomes a snippet that runs only on that page, and ScriptDock lists those pages once.
 * Changed: Header & Footer code now always prints first in the head and after the opening body tag, and last in the footer, after every snippet and page code. Its priority setting is gone. If you had changed it, that code may now print in a different place relative to your snippets, and ScriptDock tells you once which areas this affects.
 

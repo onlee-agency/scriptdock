@@ -23,6 +23,7 @@ const plugin = {
 			__dirname,
 			'scriptdock/src/onboarding/index.js'
 		),
+		modules: path.resolve( __dirname, 'scriptdock/src/modules/index.js' ),
 		overview: path.resolve( __dirname, 'scriptdock/src/overview/index.js' ),
 		palette: path.resolve( __dirname, 'scriptdock/src/palette/index.js' ),
 		pages: path.resolve( __dirname, 'scriptdock/src/pages/index.js' ),
