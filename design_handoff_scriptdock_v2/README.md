@@ -129,7 +129,7 @@ Contents, top to bottom:
 **Layout:** the code map is on the left (flex). The content picker is on the right, 370px.
 
 **Picker**
-- **Stats header:** a 4-up grid of Running / Conditional / Skipped / Editable counts.
+- **Stats header:** a 4-up grid of Running / Conditional / Skipped / Editable counts. Running includes the Conditional blocks; hovering or focusing its number shows "Includes N conditional".
 - **Type tabs** as pills, then search, then the "Only with code" switch with an "N of M" count.
 - **Rows:** title plus mono path, Draft chip, and a code label such as "2 page · 3 snippets".
   - Selected row: `#FFF4EC` fill with a `#FF6400` border.
@@ -175,7 +175,11 @@ Contents, top to bottom:
    - **Editable** (page code, or a snippet used only on this page): a white box, radius 10px, 40px gutter, mono 12/22 textarea. The border is `#E7E5E1`, `#FF6400` when dirty, `#D63638` on error.
    - **Read-only:** a highlighted view in a white box with a `#E7E5E1` border.
 4. **Lint error:** 12px 600 `#B32D2E`.
-5. **Footer:** a note ("Saves with this page." / "Edit it in the snippet." / "Edit it in Header & Footer.") plus a 30px outline button (Edit code / Edit snippet / Edit in Header & Footer).
+5. **Footer:** a note plus, where there is one, a 30px outline button:
+   - Page code: "Saves with this page." and **no button**, because it is edited in place.
+   - A snippet used only on this page: "Only used on this page, so you can edit it here. Saving updates the snippet." and **Snippet settings**.
+   - Other snippets: "Edit it in the snippet." and **Edit snippet**.
+   - Header & Footer code: "Edit it in Header & Footer." and **Edit in Header & Footer**.
 
 **Empty slot** (replaces the old orange dashed card)
 - A row inside the table, with margin 6px, min-height 44px, a `1px dashed #D9D8D4` border and radius 10px.

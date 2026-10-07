@@ -872,6 +872,24 @@
 	font: 800 18px/24px var(--sd-font-sans);
 }
 
+.sd-app .sd-pagepicker__stat-number:focus-visible {
+	border-radius: var(--sd-radius-xs);
+	box-shadow: var(--sd-focus-ring);
+	outline: none;
+}
+
+/* The tooltip opens below the number, lined up with its start, so the
+   panel's edge never cuts it off. */
+.sd-app .sd-pagepicker__stats .sd-tooltip-anchor {
+	position: relative;
+	align-self: flex-start;
+}
+
+.sd-app .sd-pagepicker__stats .sd-tooltip {
+	inset-inline-start: 0;
+	translate: none;
+}
+
 .sd-app .sd-pagepicker__stat-dot {
 	flex-shrink: 0;
 	inline-size: 7px;

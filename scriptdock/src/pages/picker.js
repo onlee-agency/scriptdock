@@ -3,7 +3,7 @@
  * content types, search, "Only with code", and the list.
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Icon, Switch, cx } from '../components';
+import { Icon, Switch, Tooltip, cx } from '../components';
 
 /**
  * What an item holds, in a few words: "2 page · 3 snippets".
@@ -32,6 +32,43 @@ function codeLabel( item ) {
 		);
 	}
 	return parts.join( ' · ' );
+}
+
+/**
+ * A stat tile's number. Running counts the Conditional blocks too, and
+ * says so in a tooltip (focusable, so it also shows from the keyboard).
+ *
+ * @param {Object}      props             Props.
+ * @param {number|null} props.value       The number, or null while loading.
+ * @param {number|null} props.conditional Conditional blocks in it, for
+ *                                        Running; null for the others.
+ * @return {Element} The number.
+ */
+function StatNumber( { value, conditional } ) {
+	const number = (
+		<span
+			className="sd-pagepicker__stat-number"
+			tabIndex={ conditional !== null ? 0 : undefined }
+		>
+			<span className="sd-pagepicker__stat-dot" aria-hidden="true" />
+			{ value === null ? '–' : value }
+		</span>
+	);
+	if ( conditional === null ) {
+		return number;
+	}
+	return (
+		<Tooltip
+			placement="bottom"
+			text={ sprintf(
+				/* translators: %d: number of conditional blocks. */
+				__( 'Includes %d conditional', 'scriptdock' ),
+				conditional
+			) }
+		>
+			{ number }
+		</Tooltip>
+	);
 }
 
 /**
@@ -101,13 +138,14 @@ export default function Picker( {
 								`is-${ key }`
 							) }
 						>
-							<span className="sd-pagepicker__stat-number">
-								<span
-									className="sd-pagepicker__stat-dot"
-									aria-hidden="true"
-								/>
-								{ stats ? stats[ key ] : '–' }
-							</span>
+							<StatNumber
+								value={ stats ? stats[ key ] : null }
+								conditional={
+									key === 'runs' && stats
+										? stats.conditional
+										: null
+								}
+							/>
 							<span className="sd-pagepicker__stat-label">
 								{ label }
 							</span>
