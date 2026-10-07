@@ -199,7 +199,9 @@ Contents, top to bottom:
 - On the right: ⌘S hint · Test as me · **Save page code**.
 
 ### 4.5 Header & Footer
-Three code cards: Header (`wp_head`), Body opening (`wp_body_open`), Footer (`wp_footer`).
+Three code cards: Header (`wp_head · 1`), Body opening (`wp_body_open · 1`), Footer (`wp_footer · last`).
+- The hook line shows the fixed priority: Header & Footer code prints first in the head and after the opening body tag, and last in the footer. There is no priority control.
+- Each card uses the full code editor (highlighting, full screen), the same as the snippet editor, not a plain text box.
 - Each card has an Unsaved tag and its own lint check.
 - The sticky save bar has Discard and **Save global code**.
 - "See it in Pages" goes to Pages → Home.

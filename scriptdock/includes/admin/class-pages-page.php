@@ -40,6 +40,16 @@ final class Pages_Page {
 	}
 
 	/**
+	 * Pages with the home page open, when the home page is a page.
+	 *
+	 * @return string
+	 */
+	public static function home_url() {
+		$home = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+		return $home ? self::url( 'post', $home ) : self::url();
+	}
+
+	/**
 	 * The item the address asks for.
 	 *
 	 * @return array|null kind, id and title, or null.

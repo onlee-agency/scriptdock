@@ -31,6 +31,12 @@ final class Global_Scripts {
 	const AREAS = array( 'head', 'body', 'footer' );
 
 	/**
+	 * Option listing the areas whose pre-2.0 custom order was dropped, while
+	 * the notice about it still shows.
+	 */
+	const ORDER_NOTICE = 'scriptdock_global_order_notice';
+
+	/**
 	 * Where each area prints: hook and priority. The footer prints last.
 	 */
 	const HOOKS = array(
@@ -47,6 +53,8 @@ final class Global_Scripts {
 			add_action( $hook[0], array( __CLASS__, 'print_' . $area ), $hook[1] );
 		}
 		add_action( 'init', array( __CLASS__, 'drop_priorities' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'order_notice' ) );
+		add_action( 'admin_post_scriptdock_dismiss_global_order', array( __CLASS__, 'dismiss_order_notice' ) );
 	}
 
 	/**
@@ -63,14 +71,68 @@ final class Global_Scripts {
 	/**
 	 * Takes the pre-2.0 per-area priorities out of the stored option, once.
 	 * The code itself is untouched, so its signature still holds.
+	 *
+	 * Areas that had code and a priority other than the old default of 10
+	 * are noted first, so a one-time notice can say whose order changed.
 	 */
 	public static function drop_priorities() {
 		$stored = get_option( self::OPTION );
 		if ( ! is_array( $stored ) || ! array_key_exists( 'head_priority', $stored ) ) {
 			return;
 		}
+		$custom = array();
+		foreach ( self::AREAS as $area ) {
+			$key = $area . '_priority';
+			if ( isset( $stored[ $key ] ) && 10 !== (int) $stored[ $key ] && isset( $stored[ $area ] ) && '' !== trim( (string) $stored[ $area ] ) ) {
+				$custom[] = $area;
+			}
+		}
+		if ( $custom ) {
+			update_option( self::ORDER_NOTICE, $custom, false );
+		}
 		unset( $stored['head_priority'], $stored['body_priority'], $stored['footer_priority'] );
 		update_option( self::OPTION, $stored, true );
+	}
+
+	/**
+	 * Tells, once, that the custom order of some areas no longer applies.
+	 * Shown on ScriptDock screens until dismissed.
+	 */
+	public static function order_notice() {
+		$areas = get_option( self::ORDER_NOTICE );
+		if ( ! is_array( $areas ) || ! $areas || ! Capabilities::can_manage() || ! Admin\Admin::is_plugin_screen() ) {
+			return;
+		}
+		$names = array(
+			'head'   => __( 'Header', 'scriptdock' ),
+			'body'   => __( 'Body opening', 'scriptdock' ),
+			'footer' => __( 'Footer', 'scriptdock' ),
+		);
+		$names = array_values( array_intersect_key( $names, array_flip( $areas ) ) );
+		if ( ! $names ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=scriptdock_dismiss_global_order' ), 'scriptdock_dismiss_global_order' );
+		echo '<div class="notice notice-info"><p>';
+		esc_html_e( 'Header & Footer code now prints first in the head and last in the footer.', 'scriptdock' );
+		echo ' ';
+		/* translators: %l: area names, for example "Header and Footer". */
+		echo esc_html( wp_sprintf( __( 'Your custom order for %l no longer applies.', 'scriptdock' ), $names ) );
+		echo ' <a href="' . esc_url( Admin\Pages_Page::home_url() ) . '">' . esc_html__( 'Check Pages to see the new order.', 'scriptdock' ) . '</a>';
+		echo ' | <a href="' . esc_url( $dismiss ) . '">' . esc_html__( 'Dismiss', 'scriptdock' ) . '</a></p></div>';
+	}
+
+	/**
+	 * Hides the order notice for good.
+	 */
+	public static function dismiss_order_notice() {
+		if ( ! Capabilities::can_manage() ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'scriptdock' ), 403 );
+		}
+		check_admin_referer( 'scriptdock_dismiss_global_order' );
+		delete_option( self::ORDER_NOTICE );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
 	}
 
 	/**

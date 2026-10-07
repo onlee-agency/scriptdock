@@ -612,8 +612,37 @@ $old_global                    = get_option( 'scriptdock_global' );
 $old_global['head_priority']   = 99;
 $old_global['footer_priority'] = -5;
 update_option( 'scriptdock_global', $old_global );
+$old_global['body_priority']   = 10;
+update_option( 'scriptdock_global', $old_global );
+delete_option( ScriptDock\Global_Scripts::ORDER_NOTICE );
 ScriptDock\Global_Scripts::drop_priorities();
 $check( 'old priorities are dropped, the code stays approved', ! array_key_exists( 'head_priority', get_option( 'scriptdock_global' ) ) && ScriptDock\Global_Scripts::is_trusted() );
+// Only areas with code and a priority other than the old 10 are noted.
+$check( 'the areas whose custom order no longer applies are noted first', array( 'head' ) === get_option( ScriptDock\Global_Scripts::ORDER_NOTICE ), wp_json_encode( get_option( ScriptDock\Global_Scripts::ORDER_NOTICE ) ) );
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+$order_notice = static function ( $page ) {
+	$_GET['page'] = $page;
+	set_current_screen( 'toplevel_page_' . $page );
+	ob_start();
+	ScriptDock\Global_Scripts::order_notice();
+	unset( $_GET['page'] );
+	return ob_get_clean();
+};
+$shown = $order_notice( 'scriptdock-global' );
+$check( 'a ScriptDock screen says so once, linking to Pages → Home', false !== strpos( $shown, 'Header &amp; Footer code now prints first in the head and last in the footer. Your custom order for Header no longer applies.' ) && false !== strpos( $shown, esc_url( ScriptDock\Admin\Pages_Page::home_url() ) ) && false !== strpos( $shown, 'scriptdock_dismiss_global_order' ), wp_strip_all_tags( $shown ) );
+$check( 'other admin screens stay quiet', '' === $order_notice( 'some-other-plugin' ) );
+update_option( ScriptDock\Global_Scripts::ORDER_NOTICE, array( 'head', 'footer' ) );
+$check( 'two areas read as a list', false !== strpos( $order_notice( 'scriptdock-global' ), 'Your custom order for Header and Footer no longer applies.' ) );
+delete_option( ScriptDock\Global_Scripts::ORDER_NOTICE );
+$check( 'once dismissed it is gone', '' === $order_notice( 'scriptdock-global' ) );
+// Sites that kept the default order get no notice.
+$old_global                  = get_option( 'scriptdock_global' );
+$old_global['head_priority'] = 10;
+update_option( 'scriptdock_global', $old_global );
+ScriptDock\Global_Scripts::drop_priorities();
+$check( 'the default order leaves no notice', false === get_option( ScriptDock\Global_Scripts::ORDER_NOTICE ) );
+$GLOBALS['current_screen'] = null;
 ScriptDock\Global_Scripts::save( $before_global );
 
 WP_CLI::log( 'Site Files' );
