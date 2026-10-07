@@ -348,3 +348,71 @@
 	font: var(--sd-text-h1);
 	letter-spacing: var(--sd-tracking-h1);
 }
+
+/* Status save bar: a pill pinned to the bottom of the screen, for screens
+   that edit several pieces of code (Pages, Header & Footer). ------------ */
+
+.sd-app .sd-statusbar {
+	position: sticky;
+	inset-block-end: 16px;
+	z-index: 4;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-block-start: 8px;
+	padding-block: 10px;
+	padding-inline: 18px 10px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: var(--sd-radius-pill);
+	background: var(--sd-white);
+	box-shadow: var(--sd-shadow-md);
+}
+
+.sd-app .sd-statusbar__state {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--sd-gray-700);
+	font: 600 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-statusbar__dot {
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--sd-gray-400);
+}
+
+.sd-app .sd-statusbar.is-dirty .sd-statusbar__state {
+	color: var(--sd-ember-700);
+}
+
+.sd-app .sd-statusbar.is-dirty .sd-statusbar__dot {
+	background: var(--sd-ember-500);
+}
+
+.sd-app .sd-statusbar.is-error .sd-statusbar__state {
+	color: var(--sd-danger-text);
+}
+
+.sd-app .sd-statusbar.is-error .sd-statusbar__dot {
+	background: var(--sd-danger);
+}
+
+.sd-app .sd-statusbar__discard {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--sd-ink-900);
+	font: 700 13px/18px var(--sd-font-sans);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.sd-app .sd-statusbar__hint {
+	margin-inline-start: auto;
+	color: var(--sd-gray-600);
+	font: 400 12px/16px var(--sd-font-sans);
+}

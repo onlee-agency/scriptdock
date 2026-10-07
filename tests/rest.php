@@ -592,9 +592,11 @@ $before_global = ScriptDock\Global_Scripts::get();
 list( $status, $glob ) = $call( 'GET', '/global' );
 $areas = wp_list_pluck( $glob['areas'], 'key' );
 $check( 'the three areas come in order', 200 === $status && array( 'head', 'body', 'footer' ) === $areas, implode( ',', $areas ) );
-$check( 'each area says where it prints', 'wp_head' === $glob['areas'][0]['hook'] && 'wp_footer' === $glob['areas'][2]['hook'] );
+$check( 'each area says where it prints: first in the head and body, last in the footer', 'wp_head · 1' === $glob['areas'][0]['hook'] && 'wp_body_open · 1' === $glob['areas'][1]['hook'] && 'wp_footer · last' === $glob['areas'][2]['hook'], wp_json_encode( wp_list_pluck( $glob['areas'], 'hook' ) ) );
+$check( 'they print there', has_action( 'wp_head', array( ScriptDock\Global_Scripts::class, 'print_head' ) ) === 1 && has_action( 'wp_body_open', array( ScriptDock\Global_Scripts::class, 'print_body' ) ) === 1 && has_action( 'wp_footer', array( ScriptDock\Global_Scripts::class, 'print_footer' ) ) === PHP_INT_MAX );
 list( $status, $saved_global ) = $call( 'POST', '/global', array( 'head' => '<meta name="rest-test-global">', 'head_priority' => 3 ) );
-$check( 'saving keeps what it was not sent', 200 === $status && '<meta name="rest-test-global">' === $saved_global['item']['areas'][0]['code'] && 3 === $saved_global['item']['areas'][0]['priority'] && $saved_global['item']['areas'][1]['code'] === $glob['areas'][1]['code'] );
+$check( 'saving keeps what it was not sent', 200 === $status && '<meta name="rest-test-global">' === $saved_global['item']['areas'][0]['code'] && $saved_global['item']['areas'][1]['code'] === $glob['areas'][1]['code'] );
+$check( 'and has no priority to set any more', ! array_key_exists( 'priority', $saved_global['item']['areas'][0] ) && ! array_key_exists( 'head_priority', get_option( 'scriptdock_global' ) ) );
 $check( 'and signs the code', $saved_global['item']['trusted'] );
 $raw         = get_option( 'scriptdock_global' );
 $raw['head'] = '<meta name="rest-test-tampered">';
@@ -604,6 +606,14 @@ list( , $after_edit ) = $call( 'GET', '/global' );
 $check( 'code changed outside ScriptDock is not trusted', ! $after_edit['trusted'] );
 list( $status ) = $call( 'POST', '/global', array( 'footer' => '<!-- rest test footer -->' ) );
 $check( 'saving one area does not approve changes to the others', 409 === $status && ! ScriptDock\Global_Scripts::is_trusted(), (string) $status );
+// Sites from before 2.0 kept a priority per area; it is dropped and the code stays approved.
+ScriptDock\Global_Scripts::save( array( 'head' => '<meta name="rest-test-global">' ) );
+$old_global                    = get_option( 'scriptdock_global' );
+$old_global['head_priority']   = 99;
+$old_global['footer_priority'] = -5;
+update_option( 'scriptdock_global', $old_global );
+ScriptDock\Global_Scripts::drop_priorities();
+$check( 'old priorities are dropped, the code stays approved', ! array_key_exists( 'head_priority', get_option( 'scriptdock_global' ) ) && ScriptDock\Global_Scripts::is_trusted() );
 ScriptDock\Global_Scripts::save( $before_global );
 
 WP_CLI::log( 'Site Files' );

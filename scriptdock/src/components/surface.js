@@ -6,7 +6,7 @@ import { useInstanceId } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import Button from './button';
 import Icon from './icon';
-import { cx } from './utils';
+import { cx, isApple } from './utils';
 
 /**
  * A card with an optional title row.
@@ -103,6 +103,75 @@ export function SaveBar( {
 					{ saveLabel }
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+/**
+ * The save bar for screens that edit several pieces of code at once: what
+ * state they are in (all saved, N unsaved changes, N problems to fix),
+ * Discard, the ⌘S hint, any extra buttons, and Save. A pill pinned to the
+ * bottom of the screen.
+ *
+ * @param {Object}   props              Props.
+ * @param {string}   props.tone         saved, dirty or error.
+ * @param {string}   props.text         What state it is in.
+ * @param {Function} props.onDiscard    Discards; shown while something
+ *                                      changed.
+ * @param {Function} props.onSave       Saves.
+ * @param {string}   props.saveLabel    Save button label.
+ * @param {boolean}  props.saveDisabled Nothing to save, or a problem.
+ * @param {boolean}  props.saving       Saving now.
+ * @param {Element}  props.children     Extra buttons before Save.
+ * @return {Element} The bar.
+ */
+export function StatusSaveBar( {
+	tone = 'saved',
+	text,
+	onDiscard,
+	onSave,
+	saveLabel,
+	saveDisabled = false,
+	saving = false,
+	children,
+} ) {
+	return (
+		<div
+			className={ cx( 'sd-statusbar', `is-${ tone }` ) }
+			role="region"
+			aria-label={ __( 'Save', 'scriptdock' ) }
+		>
+			<span className="sd-statusbar__state" role="status">
+				<span className="sd-statusbar__dot" aria-hidden="true" />
+				{ text }
+			</span>
+			{ onDiscard && tone !== 'saved' && (
+				<button
+					type="button"
+					className="sd-statusbar__discard"
+					onClick={ onDiscard }
+				>
+					{ __( 'Discard', 'scriptdock' ) }
+				</button>
+			) }
+			<span className="sd-statusbar__hint" aria-hidden="true">
+				{ isApple()
+					? __( '⌘S to save', 'scriptdock' )
+					: __( 'Ctrl+S to save', 'scriptdock' ) }
+			</span>
+			{ children }
+			{ onSave && (
+				<Button
+					variant="primary"
+					dot="check"
+					onClick={ onSave }
+					disabled={ saveDisabled || saving }
+					loading={ saving }
+					loadingLabel={ __( 'Saving…', 'scriptdock' ) }
+				>
+					{ saveLabel }
+				</Button>
+			) }
 		</div>
 	);
 }

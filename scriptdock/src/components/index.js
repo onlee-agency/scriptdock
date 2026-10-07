@@ -69,6 +69,7 @@ export {
 export {
 	Card,
 	SaveBar,
+	StatusSaveBar,
 	SettingsRow,
 	PluginSourceRow,
 	TemplateCard,

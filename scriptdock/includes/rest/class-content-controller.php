@@ -76,15 +76,9 @@ final class Content_Controller extends \WP_REST_Controller {
 	private function global_params() {
 		$args = array();
 		foreach ( Global_Scripts::AREAS as $area ) {
-			$args[ $area ]               = array(
+			$args[ $area ] = array(
 				'description' => __( 'Code for this area.', 'scriptdock' ),
 				'type'        => 'string',
-			);
-			$args[ $area . '_priority' ] = array(
-				'description' => __( 'Priority; lower runs first.', 'scriptdock' ),
-				'type'        => 'integer',
-				'minimum'     => -9999,
-				'maximum'     => 9999,
 			);
 		}
 		return $args;
@@ -146,12 +140,9 @@ final class Content_Controller extends \WP_REST_Controller {
 		}
 		$input = array();
 		foreach ( Global_Scripts::AREAS as $area ) {
-			$input[ $area ]               = null !== $request[ $area ]
+			$input[ $area ] = null !== $request[ $area ]
 				? (string) $request[ $area ]
 				: $data[ $area ];
-			$input[ $area . '_priority' ] = null !== $request[ $area . '_priority' ]
-				? (int) $request[ $area . '_priority' ]
-				: (int) $data[ $area . '_priority' ];
 		}
 		Global_Scripts::save( $input );
 
@@ -160,7 +151,7 @@ final class Content_Controller extends \WP_REST_Controller {
 				'item'   => $this->global_data(),
 				'notice' => array(
 					'code'    => 'saved',
-					'message' => __( 'Saved. The code runs on every page.', 'scriptdock' ),
+					'message' => __( 'Header & Footer code saved', 'scriptdock' ),
 				),
 			)
 		);
@@ -172,24 +163,19 @@ final class Content_Controller extends \WP_REST_Controller {
 	 * @return array
 	 */
 	private function global_data() {
-		$data  = Global_Scripts::get();
-		$hooks = array(
-			'head'   => 'wp_head',
-			'body'   => 'wp_body_open',
-			'footer' => 'wp_footer',
-		);
+		$data   = Global_Scripts::get();
 		$labels = array(
 			'head'   => array(
 				__( 'Header', 'scriptdock' ),
-				__( 'Printed inside <head> on every page. Use it for analytics, verification meta tags and fonts.', 'scriptdock' ),
+				__( 'Runs inside <head> on every page. Good for meta tags, fonts and verification codes.', 'scriptdock' ),
 			),
 			'body'   => array(
-				__( 'Body', 'scriptdock' ),
-				__( 'Printed right after the opening <body> tag, for example Google Tag Manager’s noscript code.', 'scriptdock' ),
+				__( 'Body opening', 'scriptdock' ),
+				__( 'Runs right after <body> on every page. Good for noscript fallbacks.', 'scriptdock' ),
 			),
 			'footer' => array(
 				__( 'Footer', 'scriptdock' ),
-				__( 'Printed before </body>. Scripts here do not hold the page back from rendering.', 'scriptdock' ),
+				__( 'Runs before </body> on every page. Good for scripts that can load last.', 'scriptdock' ),
 			),
 		);
 
@@ -199,9 +185,8 @@ final class Content_Controller extends \WP_REST_Controller {
 				'key'         => $area,
 				'label'       => $labels[ $area ][0],
 				'description' => $labels[ $area ][1],
-				'hook'        => $hooks[ $area ],
+				'hook'        => Global_Scripts::hook_label( $area ),
 				'code'        => (string) $data[ $area ],
-				'priority'    => (int) $data[ $area . '_priority' ],
 			);
 		}
 

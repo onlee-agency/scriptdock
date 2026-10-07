@@ -131,10 +131,8 @@ $check( 'ads.txt saved with normalised line endings', "google.com, pub-123, DIRE
 WP_CLI::log( 'Global header & footer' );
 Global_Scripts::save(
 	array(
-		'head'            => '<meta name="sd-global-head" content="{{site_name}}">',
-		'footer'          => '<!-- sd-global-footer -->',
-		'head_priority'   => 1,
-		'footer_priority' => 10,
+		'head'   => '<meta name="sd-global-head" content="{{site_name}}">',
+		'footer' => '<!-- sd-global-footer -->',
 	)
 );
 $check( 'global code is signed', Global_Scripts::is_trusted() );

@@ -155,17 +155,12 @@ final class Page_Plan {
 			'body'   => __( 'Global body opening', 'scriptdock' ),
 			'footer' => __( 'Global footer', 'scriptdock' ),
 		);
-		$hooks   = array(
-			'head'   => 'wp_head',
-			'body'   => 'wp_body_open',
-			'footer' => 'wp_footer',
-		);
 		$global_ok = Global_Scripts::is_trusted( $globals );
 		foreach ( $names as $area => $name ) {
 			if ( '' === trim( (string) $globals[ $area ] ) ) {
 				continue;
 			}
-			$priority = (int) $globals[ $area . '_priority' ];
+			$priority = Global_Scripts::HOOKS[ $area ][1];
 			$skip     = null;
 			if ( $safe ) {
 				$skip = self::safe_reason();
@@ -182,7 +177,7 @@ final class Page_Plan {
 					'priority' => $priority,
 					'name'     => $name,
 					'type'     => 'html',
-					'hook'     => $hooks[ $area ] . ' · ' . $priority,
+					'hook'     => Global_Scripts::hook_label( $area ),
 					'scope'    => __( 'Global · every page', 'scriptdock' ),
 					'code'     => (string) $globals[ $area ],
 				),
@@ -487,11 +482,10 @@ final class Page_Plan {
 				$page_first = 'after' === $a['side'];
 				return ( 'page' === $a['kind'] ) === $page_first ? -1 : 1;
 			}
-		} elseif ( $a['priority'] !== $b['priority'] ) {
-			return $a['priority'] - $b['priority'];
 		}
 		if ( $a['priority'] !== $b['priority'] ) {
-			return $a['priority'] - $b['priority'];
+			// The global footer runs at PHP_INT_MAX, so no subtraction.
+			return $a['priority'] <=> $b['priority'];
 		}
 		return self::KIND_ORDER[ $a['kind'] ] - self::KIND_ORDER[ $b['kind'] ];
 	}

@@ -27,6 +27,18 @@ expect() { # label, file, pattern, expected count (0 = absent, 1 = present)
 	fi
 }
 
+before() { # label, file, first pattern, second pattern: the first prints earlier
+	local a b
+	a=$(grep -n -m1 -- "$3" "$2" | cut -d: -f1)
+	b=$(grep -n -m1 -- "$4" "$2" | cut -d: -f1)
+	if [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ]; then
+		echo "  PASS $1"
+	else
+		echo "  FAIL $1 (lines ${a:-none} and ${b:-none})"
+		fails=$((fails + 1))
+	fi
+}
+
 echo "Virtual files"
 curl -sL "$BASE/ads.txt" > "$TMP/ads.txt";  expect "ads.txt served" "$TMP/ads.txt" "pub-123" 1
 curl -sL -D "$TMP/h" "$BASE/llms.txt" > "$TMP/llms.txt"; expect "llms.txt served" "$TMP/llms.txt" "# Site" 1
@@ -39,6 +51,8 @@ echo "Visitor view of post $POST"
 curl -sL "$BASE/?p=$POST" > "$TMP/post.html"
 expect "global head with smart tag" "$TMP/post.html" 'sd-global-head" content="ScriptDock Dev' 1
 expect "global footer" "$TMP/post.html" "sd-global-footer" 1
+before "global head prints first in the head" "$TMP/post.html" "sd-global-head" "sd-page-head"
+before "global footer prints last, after page code" "$TMP/post.html" "window.sdPageJs" "sd-global-footer"
 expect "scheduled (now) runs" "$TMP/post.html" "sd-scheduled-now" 1
 expect "scheduled (future) hidden" "$TMP/post.html" "sd-scheduled-future" 0
 expect "scheduled (expired) hidden" "$TMP/post.html" "sd-scheduled-expired" 0

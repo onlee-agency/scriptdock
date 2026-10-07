@@ -82,14 +82,17 @@ final class Global_Page {
 	 */
 	private static function bootstrap( $editors ) {
 		$response = rest_do_request( new \WP_REST_Request( 'GET', '/' . Rest::ROUTE_NAMESPACE . '/global' ) );
+		// "See it in Pages" opens the home page, when it is a page.
+		$home = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
 
 		return array(
 			'item'        => $response->is_error() ? null : $response->get_data(),
 			'codeEditors' => $editors ? $editors : null,
 			'theme'       => Editor_App::theme(),
 			'urls'        => array(
-				'new'  => Snippets::edit_url(),
-				'list' => Snippets::list_url(),
+				'new'   => Snippets::edit_url(),
+				'list'  => Snippets::list_url(),
+				'pages' => $home ? Pages_Page::url( 'post', $home ) : Pages_Page::url(),
 			),
 			'types'       => Registry::TYPES,
 		);

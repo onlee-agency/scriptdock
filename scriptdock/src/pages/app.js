@@ -20,9 +20,8 @@ import {
 	Button,
 	ConfirmDialog,
 	Icon,
+	StatusSaveBar,
 	Switch,
-	cx,
-	isApple,
 	useToast,
 } from '../components';
 import useLeaveGuard from '../editor/use-leave-guard';
@@ -679,48 +678,21 @@ export default function App( { boot } ) {
 					} }
 				/>
 
-				<div
-					className={ cx( 'sd-pages__savebar', `is-${ bar.tone }` ) }
+				<StatusSaveBar
+					tone={ bar.tone }
+					text={ bar.text }
+					onDiscard={ () => reset( plan ) }
+					onSave={ boot.canEditCode ? save : undefined }
+					saveLabel={ __( 'Save page code', 'scriptdock' ) }
+					saveDisabled={ ! dirty || problems > 0 }
+					saving={ saving }
 				>
-					<span className="sd-pages__savebar-state" role="status">
-						<span
-							className="sd-pages__savebar-dot"
-							aria-hidden="true"
-						/>
-						{ bar.text }
-					</span>
-					{ dirty && (
-						<button
-							type="button"
-							className="sd-pages__discard"
-							onClick={ () => reset( plan ) }
-						>
-							{ __( 'Discard', 'scriptdock' ) }
-						</button>
-					) }
-					<span className="sd-pages__hint" aria-hidden="true">
-						{ isApple()
-							? __( '⌘S to save', 'scriptdock' )
-							: __( 'Ctrl+S to save', 'scriptdock' ) }
-					</span>
 					{ item.viewUrl && boot.canEditCode && (
 						<Button onClick={ testAsMe }>
 							{ __( 'Test as me', 'scriptdock' ) }
 						</Button>
 					) }
-					{ boot.canEditCode && (
-						<Button
-							variant="primary"
-							dot="check"
-							onClick={ save }
-							disabled={ ! dirty || problems > 0 || saving }
-							loading={ saving }
-							loadingLabel={ __( 'Saving…', 'scriptdock' ) }
-						>
-							{ __( 'Save page code', 'scriptdock' ) }
-						</Button>
-					) }
-				</div>
+				</StatusSaveBar>
 			</section>
 
 			<Picker

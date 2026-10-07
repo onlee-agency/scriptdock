@@ -224,6 +224,12 @@
 	}
 }
 
+/* Screens with a save bar pinned to the bottom (Pages, Header & Footer):
+   toasts rise above it rather than covering it. */
+body:has(.sd-statusbar) .sd-app.sd-toasts {
+	inset-block-end: 96px;
+}
+
 .sd-app .sd-toast {
 	display: flex;
 	align-items: center;

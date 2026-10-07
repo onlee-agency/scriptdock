@@ -1,18 +1,21 @@
 /**
- * S09: Header & Footer. Three areas of code that run on every page, with one
- * save bar for the lot.
+ * S09: Header & Footer. Three areas of code that run on every page: first
+ * in the head and after the opening body tag, last in the footer. Each
+ * card shows when it has unsaved changes and checks its own code; one bar
+ * saves them all, and is blocked while any has a problem.
  */
-import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Banner,
 	Button,
-	Card,
 	CodeEditor,
-	NumberStepper,
-	SaveBar,
+	ConfirmDialog,
+	StatusSaveBar,
+	cx,
 	useToast,
 } from '../components';
+import useLeaveGuard from '../editor/use-leave-guard';
 import * as api from './api';
 
 /**
@@ -24,34 +27,31 @@ export default function App( { boot } ) {
 	const toast = useToast();
 	const [ saved, setSaved ] = useState( boot.item );
 	const [ draft, setDraft ] = useState( () => toDraft( boot.item ) );
+	const [ errors, setErrors ] = useState( {} );
 	const [ saving, setSaving ] = useState( false );
-	const dirty = changed( draft, saved );
+	const [ leaving, setLeaving ] = useState( null );
 
-	// ⌘S saves, the way the editor does.
-	useEffect( () => {
-		const onKeyDown = ( event ) => {
-			const meta = event.metaKey || event.ctrlKey;
-			if ( ! meta || event.key !== 's' || event.defaultPrevented ) {
-				return;
-			}
-			event.preventDefault();
-			if ( dirty ) {
-				save();
-			}
-		};
-		document.addEventListener( 'keydown', onKeyDown );
-		return () => document.removeEventListener( 'keydown', onKeyDown );
-	} );
+	const dirtyAreas = saved.areas.filter(
+		( area ) => draft[ area.key ] !== area.code
+	);
+	const dirty = dirtyAreas.length > 0;
+	const problems = Object.values( errors ).filter( Boolean ).length;
 
-	const set = ( key, change ) =>
-		setDraft( ( old ) => ( {
-			...old,
-			[ key ]: { ...old[ key ], ...change },
-		} ) );
+	const guard = useLeaveGuard( dirty, setLeaving );
 
 	const save = () => {
+		if ( saving || ! dirty ) {
+			return;
+		}
+		if ( problems ) {
+			toast.show( {
+				tone: 'error',
+				message: __( 'Fix the problems before saving', 'scriptdock' ),
+			} );
+			return;
+		}
 		setSaving( true );
-		api.saveGlobal( payload( draft ) )
+		api.saveGlobal( draft )
 			.then( ( result ) => {
 				setSaved( result.item );
 				setDraft( toDraft( result.item ) );
@@ -65,19 +65,84 @@ export default function App( { boot } ) {
 			)
 			.finally( () => setSaving( false ) );
 	};
+	const saveRef = useRef();
+	saveRef.current = save;
+
+	// ⌘S saves, the way the editor does.
+	useEffect( () => {
+		const onKeyDown = ( event ) => {
+			if (
+				( event.metaKey || event.ctrlKey ) &&
+				! event.altKey &&
+				event.key.toLowerCase() === 's' &&
+				! event.defaultPrevented
+			) {
+				event.preventDefault();
+				saveRef.current();
+			}
+		};
+		document.addEventListener( 'keydown', onKeyDown );
+		return () => document.removeEventListener( 'keydown', onKeyDown );
+	}, [] );
+
+	let bar = {
+		tone: 'saved',
+		text: __( 'All global code saved', 'scriptdock' ),
+	};
+	if ( problems ) {
+		bar = {
+			tone: 'error',
+			text: sprintf(
+				/* translators: %d: number of problems. */
+				_n(
+					'Fix %d problem before saving',
+					'Fix %d problems before saving',
+					problems,
+					'scriptdock'
+				),
+				problems
+			),
+		};
+	} else if ( dirty ) {
+		bar = {
+			tone: 'dirty',
+			text: sprintf(
+				/* translators: %d: number of unsaved changes. */
+				_n(
+					'%d unsaved change',
+					'%d unsaved changes',
+					dirtyAreas.length,
+					'scriptdock'
+				),
+				dirtyAreas.length
+			),
+		};
+	}
 
 	return (
 		<div className="sd-global">
 			<div className="sd-global__head">
-				<h1 className="sd-screen__title">
-					{ __( 'Header & Footer', 'scriptdock' ) }
-				</h1>
-				<p className="sd-global__intro">
-					{ __(
-						'The quickest way to add code to every page. For conditions, per-page code or PHP, create a snippet instead.',
-						'scriptdock'
-					) }
-				</p>
+				<div className="sd-global__heading">
+					<h1 className="sd-global__title">
+						{ __( 'Header & Footer', 'scriptdock' ) }
+					</h1>
+					<p className="sd-global__intro">
+						{ __(
+							'Code here runs on every page of the site, before or after your snippets. To see it next to page code, open a page in Pages.',
+							'scriptdock'
+						) }
+					</p>
+				</div>
+				<Button
+					className="sd-global__pages"
+					onClick={ () =>
+						dirty
+							? setLeaving( boot.urls.pages )
+							: window.location.assign( boot.urls.pages )
+					}
+				>
+					{ __( 'See it in Pages', 'scriptdock' ) }
+				</Button>
 			</div>
 
 			{ ! saved.trusted && (
@@ -96,133 +161,137 @@ export default function App( { boot } ) {
 				</Banner>
 			) }
 
-			{ saved.areas.map( ( area ) => (
-				<Card
-					key={ area.key }
-					title={ area.label }
-					subtitle={ area.description }
-				>
-					<CodeEditor
-						value={ draft[ area.key ].code }
-						onChange={ ( code ) => set( area.key, { code } ) }
-						type="html"
-						settings={
-							boot.codeEditors ? boot.codeEditors.html : null
-						}
-						fileName={ `${ area.key }.html` }
-						label={ sprintf(
-							/* translators: %s: area name, for example "Header". */
-							__( '%s code', 'scriptdock' ),
-							area.label
+			{ saved.areas.map( ( area ) => {
+				const isDirty = draft[ area.key ] !== area.code;
+				const error = errors[ area.key ];
+				return (
+					<section
+						key={ area.key }
+						className={ cx(
+							'sd-global__card',
+							isDirty && 'is-dirty',
+							error && 'is-error'
 						) }
-						theme={ boot.theme }
-						placeholder={ placeholder( area.key ) }
-						onSave={ () => dirty && save() }
-					/>
-					<div className="sd-global__row">
-						<NumberStepper
-							label={ __( 'Priority', 'scriptdock' ) }
-							context={ area.label }
-							help={ __( 'Lower runs first', 'scriptdock' ) }
-							value={ draft[ area.key ].priority }
-							min={ -9999 }
-							max={ 9999 }
-							onChange={ ( priority ) =>
-								set( area.key, { priority } )
-							}
-						/>
-						<p className="sd-global__hook">
-							{ sprintf(
-								/* translators: %s: WordPress hook, for example "wp_head". */
-								__( 'Printed on %s', 'scriptdock' ),
-								area.hook
+						aria-labelledby={ `sd-global-${ area.key }` }
+					>
+						<div className="sd-global__card-head">
+							<h2
+								id={ `sd-global-${ area.key }` }
+								className="sd-global__card-title"
+							>
+								{ area.label }
+							</h2>
+							<span className="sd-global__hook" dir="ltr">
+								{ area.hook }
+							</span>
+							{ isDirty && (
+								<span className="sd-global__unsaved">
+									<span
+										className="sd-global__unsaved-dot"
+										aria-hidden="true"
+									/>
+									{ __( 'Unsaved', 'scriptdock' ) }
+								</span>
 							) }
+						</div>
+						<p className="sd-global__card-text">
+							{ area.description }
 						</p>
-					</div>
-				</Card>
-			) ) }
+						<CodeEditor
+							value={ draft[ area.key ] }
+							onChange={ ( code ) =>
+								setDraft( ( old ) => ( {
+									...old,
+									[ area.key ]: code,
+								} ) )
+							}
+							onLint={ ( found ) =>
+								setErrors( ( old ) => ( {
+									...old,
+									[ area.key ]: found[ 0 ] || null,
+								} ) )
+							}
+							type="html"
+							settings={
+								boot.codeEditors ? boot.codeEditors.html : null
+							}
+							fileName={ `${ area.key }.html` }
+							label={ sprintf(
+								/* translators: %s: area name, for example "Header". */
+								__( '%s code', 'scriptdock' ),
+								area.label
+							) }
+							theme={ boot.theme }
+							placeholder={ __(
+								'Nothing here yet',
+								'scriptdock'
+							) }
+							onSave={ () => saveRef.current() }
+						/>
+						{ error && (
+							<span className="sd-global__error" role="alert">
+								{ sprintf(
+									/* translators: 1: line number, 2: what is wrong. */
+									__( 'Line %1$d: %2$s', 'scriptdock' ),
+									error.line,
+									error.message
+								) }
+							</span>
+						) }
+					</section>
+				);
+			} ) }
 
-			{ dirty && (
-				<SaveBar
-					saving={ saving }
-					onDiscard={ () => setDraft( toDraft( saved ) ) }
-					onSave={ save }
-				/>
-			) }
+			<StatusSaveBar
+				tone={ bar.tone }
+				text={ bar.text }
+				onDiscard={ () => setDraft( toDraft( saved ) ) }
+				onSave={ save }
+				saveLabel={ __( 'Save global code', 'scriptdock' ) }
+				saveDisabled={ ! dirty || problems > 0 }
+				saving={ saving }
+			/>
 
-			<p className="sd-global__foot">
+			<ConfirmDialog
+				open={ !! leaving }
+				title={ __( 'Discard unsaved changes?', 'scriptdock' ) }
+				onCancel={ () => setLeaving( null ) }
+				actions={
+					<>
+						<Button
+							variant="secondary"
+							onClick={ () => setLeaving( null ) }
+						>
+							{ __( 'Keep editing', 'scriptdock' ) }
+						</Button>
+						<Button
+							variant="danger-solid"
+							onClick={ () => guard.leave( leaving ) }
+						>
+							{ __( 'Discard changes', 'scriptdock' ) }
+						</Button>
+					</>
+				}
+			>
 				{ __(
-					'Code here runs on the front end only, and never in the admin.',
+					'You have changes that are not saved yet. If you leave now, they are lost.',
 					'scriptdock'
 				) }
-				<Button
-					variant="tertiary"
-					size="compact"
-					href={ boot.urls.new }
-				>
-					{ __( 'Create a snippet instead', 'scriptdock' ) }
-				</Button>
-			</p>
+			</ConfirmDialog>
 		</div>
 	);
 }
 
 /**
- * The editable copy of what is saved.
+ * The editable copy of what is saved: code by area key.
  *
  * @param {Object} item Saved data.
- * @return {Object} Draft, by area key.
+ * @return {Object} Draft.
  */
 function toDraft( item ) {
 	const draft = {};
 	item.areas.forEach( ( area ) => {
-		draft[ area.key ] = { code: area.code, priority: area.priority };
+		draft[ area.key ] = area.code;
 	} );
 	return draft;
-}
-
-/**
- * What the save call sends.
- *
- * @param {Object} draft Draft.
- * @return {Object} Fields.
- */
-function payload( draft ) {
-	const data = {};
-	Object.keys( draft ).forEach( ( key ) => {
-		data[ key ] = draft[ key ].code;
-		data[ `${ key }_priority` ] = draft[ key ].priority;
-	} );
-	return data;
-}
-
-/**
- * Whether anything differs from what is saved.
- *
- * @param {Object} draft Draft.
- * @param {Object} item  Saved data.
- * @return {boolean} True when there is something to save.
- */
-function changed( draft, item ) {
-	return item.areas.some(
-		( area ) =>
-			draft[ area.key ].code !== area.code ||
-			draft[ area.key ].priority !== area.priority
-	);
-}
-
-/**
- * What an empty area suggests.
- *
- * @param {string} key head, body or footer.
- * @return {string} Placeholder code.
- */
-function placeholder( key ) {
-	if ( key === 'head' ) {
-		return '<!-- Verification tags, fonts, analytics -->\n<meta name="google-site-verification" content="…">';
-	}
-	if ( key === 'body' ) {
-		return '<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXX"></iframe></noscript>';
-	}
-	return '<!-- Chat widgets, late-loading scripts -->';
 }

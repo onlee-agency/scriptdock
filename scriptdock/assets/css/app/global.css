@@ -1,62 +1,115 @@
 /**
  * S09 Header & Footer: three code cards and the bar that saves them. The
- * cards, the code editor and the save bar style themselves; this file lays
- * the screen out.
+ * code editor and the save bar style themselves; this file lays the screen
+ * out and draws the cards.
  */
 
 .sd-app .sd-global {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	max-inline-size: 900px;
-	padding-block: 4px 96px;
+	padding-block: 6px 20px;
 }
 
 .sd-app .sd-global__head {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 16px;
+	padding-inline: 4px;
+}
+
+.sd-app .sd-global__heading {
+	display: flex;
 	flex-direction: column;
 	gap: 4px;
+	max-inline-size: 72ch;
+}
+
+.sd-app .sd-global__title {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 800 28px/34px var(--sd-font-sans);
+	letter-spacing: -0.02em;
 }
 
 .sd-app .sd-global__intro {
 	margin: 0;
-	max-inline-size: 60ch;
-	color: var(--sd-gray-600);
-	font: 400 13.5px/20px var(--sd-font-sans);
+	color: var(--sd-gray-700);
+	font: 400 14px/22px var(--sd-font-sans);
 }
 
-.sd-app .sd-global__row {
+.sd-app .sd-button.sd-global__pages {
+	margin-inline-start: auto;
+}
+
+/* A card per area. The edge turns ember while it has unsaved changes and
+   red while its code has a problem. */
+.sd-app .sd-global__card {
 	display: flex;
-	align-items: end;
-	justify-content: space-between;
+	flex-direction: column;
 	gap: 12px;
-	margin-block-start: 12px;
+	padding: 18px 20px 20px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: var(--sd-radius-card);
+	background: var(--sd-white);
+}
+
+.sd-app .sd-global__card.is-dirty {
+	border-color: var(--sd-ember-500);
+}
+
+.sd-app .sd-global__card.is-error {
+	border-color: var(--sd-danger);
+}
+
+.sd-app .sd-global__card-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.sd-app .sd-global__card-title {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 700 16px/22px var(--sd-font-sans);
 }
 
 .sd-app .sd-global__hook {
-	margin: 0 0 8px;
 	color: var(--sd-gray-600);
-	font: 400 12.5px/18px var(--sd-font-mono);
+	font: 400 12px/16px var(--sd-font-mono);
 }
 
-.sd-app .sd-global__foot {
-	display: flex;
+.sd-app .sd-global__unsaved {
+	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
+	color: var(--sd-ember-700);
+	font: 600 12px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-global__unsaved-dot {
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--sd-ember-500);
+}
+
+.sd-app .sd-global__card-text {
 	margin: 0;
-	color: var(--sd-gray-600);
+	color: var(--sd-gray-700);
 	font: 400 13px/20px var(--sd-font-sans);
 }
 
-@media (max-width: 782px) {
+.sd-app .sd-global__error {
+	color: var(--sd-danger-text);
+	font: 600 12px/18px var(--sd-font-sans);
+}
 
-	.sd-app .sd-global__row {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.sd-app .sd-global__foot {
-		flex-direction: column;
-		align-items: start;
-	}
+/* Each area starts at a handy height; drag the corner for more. */
+.sd-app .sd-global .sd-editor:not(.is-fullscreen) .CodeMirror {
+	block-size: 220px;
 }
