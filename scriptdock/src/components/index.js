@@ -62,6 +62,7 @@ export {
 } from './navigation';
 export {
 	default as CodeEditor,
+	CodeView,
 	LintStatus,
 	CodePreview,
 	SmartTagPalette,

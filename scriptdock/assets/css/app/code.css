@@ -964,3 +964,59 @@
 	color: var(--sd-gray-600);
 	font: 400 11px/16px var(--sd-font-sans);
 }
+
+/* Read-only code, lightly highlighted, with line numbers (Pages, and the
+   Library's setup modal, which marks placeholders with .sd-placeholder). */
+
+.sd-app .sd-codeview {
+	overflow-x: auto;
+	padding-block: 10px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: 10px;
+	background: var(--sd-white);
+	font: 400 12px/20px var(--sd-font-mono);
+}
+
+.sd-app .sd-codeview:focus-visible {
+	box-shadow: var(--sd-focus-ring);
+	outline: none;
+}
+
+.sd-app .sd-codeview__line {
+	display: flex;
+	min-block-size: 20px;
+	white-space: pre;
+}
+
+.sd-app .sd-codeview__number {
+	flex-shrink: 0;
+	inline-size: 36px;
+	padding-inline-end: 10px;
+	color: var(--sd-gray-700);
+	text-align: end;
+}
+
+.sd-app .sd-codeview__text {
+	color: var(--sd-ink-900);
+}
+
+.sd-app .sd-codeview .is-comment {
+	color: var(--sd-code-light-comment);
+	font-style: italic;
+}
+
+.sd-app .sd-codeview .is-string {
+	color: var(--sd-code-light-string);
+}
+
+.sd-app .sd-codeview .is-tag {
+	color: var(--sd-code-light-tag);
+}
+
+.sd-app .sd-codeview .is-keyword {
+	color: var(--sd-code-light-keyword);
+}
+
+.sd-app .sd-codeview .is-attr {
+	color: var(--sd-code-light-keyword);
+}

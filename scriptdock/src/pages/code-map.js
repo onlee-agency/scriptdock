@@ -6,8 +6,13 @@
  */
 import { useLayoutEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Icon, SegmentedControl, TYPE_LABELS, cx } from '../components';
-import { tokens } from './highlight';
+import {
+	CodeView,
+	Icon,
+	SegmentedControl,
+	TYPE_LABELS,
+	cx,
+} from '../components';
 
 /**
  * The sections, in page order.
@@ -367,49 +372,6 @@ function CodeBox( {
 				placeholder={ placeholder }
 				style={ { blockSize: `${ lines * 22 + 20 }px` } }
 			/>
-		</div>
-	);
-}
-
-/**
- * Read-only code, lightly highlighted, with line numbers.
- *
- * @param {Object} props       Props.
- * @param {string} props.code  Code.
- * @param {string} props.label Accessible name.
- * @return {Element} The view.
- */
-function CodeView( { code, label } ) {
-	const lines = ( code || '' ).replace( /\n$/, '' ).split( '\n' );
-	return (
-		<div
-			className="sd-codeview"
-			tabIndex={ 0 }
-			role="region"
-			aria-label={ label }
-			dir="ltr"
-		>
-			{ lines.map( ( line, index ) => (
-				<div key={ index } className="sd-codeview__line">
-					<span className="sd-codeview__number" aria-hidden="true">
-						{ index + 1 }
-					</span>
-					<span className="sd-codeview__text">
-						{ tokens( line ).map( ( piece, at ) =>
-							piece.kind ? (
-								<span
-									key={ at }
-									className={ `is-${ piece.kind }` }
-								>
-									{ piece.text }
-								</span>
-							) : (
-								piece.text
-							)
-						) }
-					</span>
-				</div>
-			) ) }
 		</div>
 	);
 }

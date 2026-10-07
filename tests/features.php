@@ -82,7 +82,7 @@ foreach ( $templates as $id => $template ) {
 		$probe->type = $part['type'];
 		$probe->code = Library::code( $part );
 		foreach ( isset( $template['fields'] ) ? $template['fields'] : array() as $key => $field ) {
-			$probe->code = str_replace( '%%' . $key . '%%', isset( $field['default'] ) ? $field['default'] : $field['placeholder'], $probe->code );
+			$probe->code = str_replace( '%%' . strtoupper( $key ) . '%%', isset( $field['default'] ) ? $field['default'] : $field['placeholder'], $probe->code );
 		}
 		if ( $probe->lint() ) {
 			$missing[] = $id . ' (syntax: ' . $probe->lint()['message'] . ')';

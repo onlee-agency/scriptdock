@@ -1,7 +1,7 @@
 /**
- * A light highlighter for read-only code in Pages: comments, strings, tags
- * and attribute names, and a few JavaScript and PHP keywords. It only reads
- * well, it does not parse.
+ * A light highlighter for read-only code (Pages, the Library's setup modal):
+ * comments, strings, tags and attribute names, and a few JavaScript and PHP
+ * keywords. It only reads well, it does not parse.
  */
 
 const PATTERN =

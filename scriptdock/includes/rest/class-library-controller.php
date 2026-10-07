@@ -8,6 +8,7 @@
 namespace ScriptDock\Rest;
 
 use ScriptDock\Capabilities;
+use ScriptDock\Conditions;
 use ScriptDock\Library;
 use ScriptDock\Post_Type;
 use ScriptDock\Registry;
@@ -56,23 +57,37 @@ final class Library_Controller extends \WP_REST_Controller {
 				'callback'            => array( $this, 'create_item' ),
 				'permission_callback' => $manage,
 				'args'                => array(
-					'id'       => array(
+					'id'         => array(
 						'description' => __( 'Template ID.', 'scriptdock' ),
 						'type'        => 'string',
 						'required'    => true,
 					),
-					'values'   => array(
+					'values'     => array(
 						'description' => __( 'Values for the template’s fields.', 'scriptdock' ),
 						'type'        => 'object',
 					),
-					'activate' => array(
+					'activate'   => array(
 						'description' => __( 'Whether the snippets run straight away.', 'scriptdock' ),
 						'type'        => 'boolean',
 						'default'     => false,
 					),
-					'consent'  => array(
-						'description' => __( 'Consent category to wait for.', 'scriptdock' ),
+					'consent'    => array(
+						'description' => __( 'Consent category to wait for, or empty for none.', 'scriptdock' ),
 						'type'        => 'string',
+					),
+					'placements' => array(
+						'description' => __( 'Where each part goes: location and location_args, in part order.', 'scriptdock' ),
+						'type'        => 'array',
+						'items'       => array( 'type' => 'object' ),
+					),
+					'conditions' => array(
+						'description' => __( 'Rules for the pages it runs on, shared by every part.', 'scriptdock' ),
+						'type'        => 'object',
+					),
+					'unfinished' => array(
+						'description' => __( 'Add the snippets switched off with any missing values left as placeholders, to finish in the editor.', 'scriptdock' ),
+						'type'        => 'boolean',
+						'default'     => false,
 					),
 				),
 			)
@@ -146,6 +161,7 @@ final class Library_Controller extends \WP_REST_Controller {
 		}
 
 		$category = isset( $template['category'] ) ? $template['category'] : 'content';
+		$labels   = Library::categories();
 		$blocked  = '';
 		if ( 'woocommerce' === $category && ! $woo ) {
 			$blocked = __( 'Needs WooCommerce, which is not active on this site.', 'scriptdock' );
@@ -157,40 +173,54 @@ final class Library_Controller extends \WP_REST_Controller {
 		foreach ( isset( $template['fields'] ) ? $template['fields'] : array() as $key => $field ) {
 			$fields[] = array(
 				'key'         => $key,
+				'token'       => '%%' . strtoupper( $key ) . '%%',
 				'label'       => $field['label'],
 				'placeholder' => isset( $field['placeholder'] ) ? $field['placeholder'] : '',
-				'pattern'     => isset( $field['pattern'] ) ? $field['pattern'] : '',
+				'pattern'     => ! empty( $field['pattern'] ) ? $field['pattern'] : '^[A-Za-z0-9 _.\\-]*$',
 				'default'     => isset( $field['default'] ) ? (string) $field['default'] : '',
+				'error'       => isset( $field['error'] ) ? $field['error'] : '',
 				'help'        => isset( $field['help'] ) ? $field['help'] : '',
+				'escape'      => isset( $field['escape'] ) ? $field['escape'] : '',
+				'untrailing'  => ! empty( $field['untrailing'] ),
 			);
 		}
 
 		$snippets = array();
 		foreach ( $parts as $part ) {
+			$priority   = isset( $part['priority'] ) ? (int) $part['priority'] : 10;
 			$snippets[] = array(
-				'title'     => isset( $part['title'] ) ? $part['title'] : $template['title'],
-				'type'      => $part['type'],
-				'placement' => Registry::short_label( $part['location'] ),
-				'code'      => Library::code( $part ),
-				'consent'   => isset( $part['options']['consent'] ) ? $part['options']['consent'] : '',
+				'title'         => isset( $part['title'] ) ? $part['title'] : $template['title'],
+				'type'          => $part['type'],
+				'location'      => $part['location'],
+				'location_args' => isset( $part['location_args'] ) ? $part['location_args'] : (object) array(),
+				'priority'      => $priority,
+				'placement'     => Registry::short_label( $part['location'] ),
+				'code'          => Library::code( $part ),
+				'consent'       => isset( $part['options']['consent'] ) ? $part['options']['consent'] : '',
 			);
 		}
 
 		$existing = isset( $added[ $id ] ) ? $added[ $id ] : array();
 
 		return array(
-			'id'          => $id,
-			'title'       => $template['title'],
-			'description' => $template['description'],
-			'category'    => $category,
-			'types'       => array_values( array_unique( $types ) ),
-			'placement'   => implode( ' · ', array_unique( $places ) ),
-			'consent'     => isset( $template['options']['consent'] ) ? $template['options']['consent'] : ( $snippets ? $snippets[0]['consent'] : '' ),
-			'fields'      => $fields,
-			'snippets'    => $snippets,
-			'blocked'     => $blocked,
-			'added'       => (bool) $existing,
-			'edit_url'    => $existing ? Snippets::edit_url( (int) $existing[0] ) : '',
+			'id'             => $id,
+			'title'          => $template['title'],
+			'description'    => $template['description'],
+			'category'       => $category,
+			'category_label' => isset( $labels[ $category ] ) ? $labels[ $category ] : $category,
+			'types'          => array_values( array_unique( $types ) ),
+			'php'            => $php,
+			'tags'           => isset( $template['tags'] ) ? array_values( (array) $template['tags'] ) : array(),
+			'parts_note'     => isset( $template['parts_note'] ) ? $template['parts_note'] : '',
+			// The rules the parts start with; the setup modal shares them.
+			'conditions'     => isset( $parts[0]['conditions'] ) ? $parts[0]['conditions'] : Conditions::empty_set(),
+			'placement'      => implode( ' · ', array_unique( $places ) ),
+			'consent'        => isset( $template['options']['consent'] ) ? $template['options']['consent'] : ( $snippets ? $snippets[0]['consent'] : '' ),
+			'fields'         => $fields,
+			'snippets'       => $snippets,
+			'blocked'        => $blocked,
+			'added'          => (bool) $existing,
+			'edit_url'       => $existing ? Snippets::edit_url( (int) $existing[0] ) : '',
 		);
 	}
 
@@ -250,55 +280,21 @@ final class Library_Controller extends \WP_REST_Controller {
 			return new \WP_Error( 'scriptdock_consent', __( 'That consent category is not one WordPress knows.', 'scriptdock' ), array( 'status' => 400 ) );
 		}
 
-		$values = (array) ( $request['values'] ? $request['values'] : array() );
-		foreach ( isset( $template['fields'] ) ? $template['fields'] : array() as $key => $field ) {
-			$value = isset( $values[ $key ] ) ? trim( (string) $values[ $key ] ) : '';
-			if ( '' === $value && isset( $field['default'] ) ) {
-				continue;
-			}
-			if ( '' === $value ) {
-				return new \WP_Error(
-					'scriptdock_field_required',
-					/* translators: %s: field name, for example "Measurement ID". */
-					sprintf( __( '%s is needed.', 'scriptdock' ), $field['label'] ),
-					array(
-						'status' => 400,
-						'field'  => $key,
-					)
-				);
-			}
-			if ( ! empty( $field['pattern'] ) && ! preg_match( '/' . str_replace( '/', '\\/', $field['pattern'] ) . '/', $value ) ) {
-				return new \WP_Error(
-					'scriptdock_field_format',
-					sprintf(
-						/* translators: 1: field name, 2: the format it needs, for example "G-XXXXXXXXXX". */
-						__( 'Use the format %2$s for %1$s.', 'scriptdock' ),
-						$field['label'],
-						isset( $field['placeholder'] ) ? $field['placeholder'] : $field['pattern']
-					),
-					array(
-						'status' => 400,
-						'field'  => $key,
-					)
-				);
-			}
+		$setup = array( 'unfinished' => (bool) $request['unfinished'] );
+		if ( null !== $consent ) {
+			$setup['consent'] = $consent;
+		}
+		if ( is_array( $request['placements'] ) ) {
+			$setup['placements'] = $request['placements'];
+		}
+		if ( is_array( $request['conditions'] ) ) {
+			$setup['conditions'] = $request['conditions'];
 		}
 
-		$ids = Library::create( $id, $values, (bool) $request['activate'] );
+		$values = (array) ( $request['values'] ? $request['values'] : array() );
+		$ids    = Library::create( $id, $values, (bool) $request['activate'], $setup );
 		if ( is_wp_error( $ids ) ) {
 			return $this->with_status( $ids );
-		}
-
-		// The consent category is the snippet's, not the template's, so it is
-		// set after the snippets exist.
-		if ( null !== $consent ) {
-			foreach ( $ids as $snippet_id ) {
-				$snippet = Snippet::get( $snippet_id );
-				if ( $snippet ) {
-					$snippet->options['consent'] = $consent;
-					$snippet->save();
-				}
-			}
 		}
 
 		$created = array();
@@ -317,7 +313,7 @@ final class Library_Controller extends \WP_REST_Controller {
 				'created' => $created,
 				'notice'  => array(
 					'code'    => 'added',
-					'message' => $this->added_message( $created, (bool) $request['activate'] ),
+					'message' => $this->added_message( $created, $template['title'], (bool) $request['unfinished'] ),
 				),
 			)
 		);
@@ -326,26 +322,34 @@ final class Library_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * What the toast says after adding.
+	 * The toast after adding: what was added and whether it runs.
 	 *
-	 * @param array $created Created snippets.
-	 * @param bool  $active  Whether they were switched on.
+	 * @param array  $created    Created snippets.
+	 * @param string $title      Template name.
+	 * @param bool   $unfinished Added to finish in the editor.
 	 * @return string
 	 */
-	private function added_message( array $created, $active ) {
+	private function added_message( array $created, $title, $unfinished ) {
 		$count = count( $created );
-		if ( $active ) {
-			return sprintf(
+		if ( $unfinished ) {
+			return $count > 1
 				/* translators: %d: number of snippets. */
-				_n( 'Added %d snippet, and it is running.', 'Added %d snippets, and they are running.', $count, 'scriptdock' ),
-				$count
-			);
+				? sprintf( __( '%d linked snippets added, switched off. Finish them in the editor.', 'scriptdock' ), $count )
+				: __( 'Snippet added, switched off. Finish it in the editor.', 'scriptdock' );
 		}
-		return sprintf(
-			/* translators: %d: number of snippets. */
-			_n( 'Added %d snippet, switched off.', 'Added %d snippets, switched off.', $count, 'scriptdock' ),
-			$count
-		);
+		$running = $created && $created[0]['active'];
+		if ( $count > 1 ) {
+			return $running
+				/* translators: %d: number of snippets. */
+				? sprintf( __( '%d snippets added and running', 'scriptdock' ), $count )
+				/* translators: %d: number of snippets. */
+				: sprintf( __( '%d snippets added, switched off', 'scriptdock' ), $count );
+		}
+		return $running
+			/* translators: %s: template name. */
+			? sprintf( __( '“%s” added and running', 'scriptdock' ), $title )
+			/* translators: %s: template name. */
+			: sprintf( __( '“%s” added, switched off', 'scriptdock' ), $title );
 	}
 
 	/**

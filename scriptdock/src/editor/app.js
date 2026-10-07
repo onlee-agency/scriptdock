@@ -26,7 +26,13 @@ import {
 	useToast,
 } from '../components';
 import * as api from './api';
-import { changedFields, fileName, toDraft } from './draft';
+import {
+	FLASH_KEY,
+	LIBRARY_KEY,
+	changedFields,
+	fileName,
+	toDraft,
+} from './draft';
 import { TargetingWizard } from '../targeting';
 import HistoryDrawer from './history-drawer';
 import EditorBar, { PhoneBar, PhoneSaveBar } from './editor-bar';
@@ -56,9 +62,6 @@ import useLeaveGuard from './use-leave-guard';
 import { ago } from '../snippets/messages';
 
 const boot = window.sdEditor || {};
-
-// A message for the next page, such as after Save as copy.
-const FLASH_KEY = 'sd-editor-flash';
 
 /**
  * An example for an empty editor, per type.
@@ -159,7 +162,9 @@ function Editor() {
 
 	const [ saved, setSaved ] = useState( boot.snippet );
 	const base = useMemo( () => toDraft( saved ), [ saved ] );
-	const [ draft, setDraft ] = useState( base );
+	const [ draft, setDraft ] = useState( () =>
+		saved.id ? base : fromLibrary( base )
+	);
 	const changed = useMemo(
 		() => changedFields( draft, base ),
 		[ draft, base ]
@@ -1161,4 +1166,45 @@ function Editor() {
 			) }
 		</div>
 	);
+}
+
+/**
+ * A new snippet opened from the Library's setup modal ("Open in the editor
+ * instead") starts from what was chosen there. The modal leaves it in
+ * session storage; it is read once.
+ *
+ * @param {Object} base The blank draft.
+ * @return {Object} Draft.
+ */
+function fromLibrary( base ) {
+	try {
+		if (
+			! new URLSearchParams( window.location.search ).has( 'from' ) ||
+			! window.sessionStorage.getItem( LIBRARY_KEY )
+		) {
+			return base;
+		}
+		const handed = JSON.parse(
+			window.sessionStorage.getItem( LIBRARY_KEY )
+		);
+		window.sessionStorage.removeItem( LIBRARY_KEY );
+		if ( ! handed || handed.type !== base.type ) {
+			return base;
+		}
+		return {
+			...base,
+			title: handed.title || base.title,
+			notes: handed.notes || '',
+			code: handed.code || '',
+			location: handed.location || base.location,
+			location_args: handed.location_args || {},
+			priority: handed.priority ?? base.priority,
+			conditions: handed.conditions || base.conditions,
+			options: { ...base.options, ...( handed.options || {} ) },
+			tags: handed.tags || [],
+			active: false,
+		};
+	} catch {
+		return base;
+	}
 }

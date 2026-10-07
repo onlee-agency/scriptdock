@@ -101,22 +101,6 @@ final class Editor_App {
 	 */
 	private static function bootstrap( $editors ) {
 		$tags   = rest_do_request( new \WP_REST_Request( 'GET', '/' . Rest::ROUTE_NAMESPACE . '/tags' ) );
-		$groups = Registry::location_groups();
-		$places = array();
-		foreach ( Registry::locations() as $key => $location ) {
-			$places[] = array(
-				'value'       => $key,
-				'label'       => $location['label'],
-				'short'       => Registry::short_label( $key ),
-				'hook'        => Registry::hook_label( $key ),
-				'context'     => Compiler::context_for( $key ),
-				'group'       => isset( $groups[ $location['group'] ] ) ? $groups[ $location['group'] ] : '',
-				'groupKey'    => $location['group'],
-				'types'       => $location['types'],
-				'files'       => ! empty( $location['files'] ),
-				'description' => $location['description'],
-			);
-		}
 		$types = array();
 		foreach ( Registry::type_labels() as $type => $label ) {
 			$types[] = array(
@@ -131,7 +115,7 @@ final class Editor_App {
 			'snippet'     => self::snippet(),
 			'codeEditors' => $editors ? $editors : null,
 			'types'       => $types,
-			'locations'   => $places,
+			'locations'   => self::locations(),
 			'smartTags'   => self::smart_tags(),
 			'tags'        => $tags->is_error() ? array() : array_values( wp_list_pluck( $tags->get_data(), 'name' ) ),
 			'canPhp'      => Capabilities::can_manage_php(),
@@ -161,12 +145,38 @@ final class Editor_App {
 	}
 
 	/**
+	 * Every placement, as the Where it runs card lists them. Also used by the
+	 * Library's setup modal.
+	 *
+	 * @return array
+	 */
+	public static function locations() {
+		$groups = Registry::location_groups();
+		$places = array();
+		foreach ( Registry::locations() as $key => $location ) {
+			$places[] = array(
+				'value'       => $key,
+				'label'       => $location['label'],
+				'short'       => Registry::short_label( $key ),
+				'hook'        => Registry::hook_label( $key ),
+				'context'     => Compiler::context_for( $key ),
+				'group'       => isset( $groups[ $location['group'] ] ) ? $groups[ $location['group'] ] : '',
+				'groupKey'    => $location['group'],
+				'types'       => $location['types'],
+				'files'       => ! empty( $location['files'] ),
+				'description' => $location['description'],
+			);
+		}
+		return $places;
+	}
+
+	/**
 	 * The content tabs of the page picker: Pages, Posts, Products (when the
 	 * post type exists) and Categories.
 	 *
 	 * @return array value (post type, or "terms"), label.
 	 */
-	private static function page_types() {
+	public static function page_types() {
 		$tabs = array();
 		foreach ( array( 'page', 'post', 'product' ) as $type ) {
 			$object = get_post_type_object( $type );

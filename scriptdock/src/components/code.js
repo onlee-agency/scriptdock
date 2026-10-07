@@ -22,6 +22,7 @@ import Icon from './icon';
 import { SearchField } from './form';
 import { TypeChip } from './display';
 import { cx, isApple, useOutsidePointer } from './utils';
+import { tokens } from './highlight';
 
 /**
  * No problems · Line 3: … · Checking… · Read-only.
@@ -1018,6 +1019,81 @@ export function SmartTagPalette( {
 					}
 				</code>
 			</div>
+		</div>
+	);
+}
+
+/**
+ * Read-only code, lightly highlighted, with line numbers. `marks` are bits
+ * of text to wash orange wherever they appear, such as a template's
+ * %%PLACEHOLDERS%% and the values typed in for them.
+ *
+ * @param {Object} props       Props.
+ * @param {string} props.code  Code.
+ * @param {string} props.label Accessible name.
+ * @param {Array}  props.marks Text to mark.
+ * @return {Element} The view.
+ */
+export function CodeView( { code, label, marks = [] } ) {
+	const lines = ( code || '' ).replace( /\n$/, '' ).split( '\n' );
+	const wanted = marks.filter( Boolean );
+	const split = wanted.length
+		? new RegExp(
+				'(' +
+					wanted
+						.map( ( mark ) =>
+							mark.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' )
+						)
+						.join( '|' ) +
+					')'
+			)
+		: null;
+	const painted = ( text ) =>
+		tokens( text ).map( ( piece, at ) =>
+			piece.kind ? (
+				<span key={ at } className={ `is-${ piece.kind }` }>
+					{ piece.text }
+				</span>
+			) : (
+				piece.text
+			)
+		);
+	return (
+		<div
+			className="sd-codeview"
+			tabIndex={ 0 }
+			role="region"
+			aria-label={ label }
+			dir="ltr"
+		>
+			{ lines.map( ( line, index ) => (
+				<div key={ index } className="sd-codeview__line">
+					<span className="sd-codeview__number" aria-hidden="true">
+						{ index + 1 }
+					</span>
+					<span className="sd-codeview__text">
+						{ split
+							? line
+									.split( split )
+									.filter( ( piece ) => piece !== '' )
+									.map( ( piece, at ) =>
+										wanted.includes( piece ) ? (
+											<mark
+												key={ at }
+												className="sd-placeholder"
+											>
+												{ piece }
+											</mark>
+										) : (
+											<span key={ at }>
+												{ painted( piece ) }
+											</span>
+										)
+									)
+							: painted( line ) }
+					</span>
+				</div>
+			) ) }
 		</div>
 	);
 }

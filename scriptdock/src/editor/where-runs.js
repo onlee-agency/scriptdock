@@ -96,6 +96,11 @@ function pickedCount( content ) {
  * @param {string}   props.modulesUrl The Addon Modules screen.
  * @param {boolean}  props.readOnly   Nothing can change.
  * @param {Function} props.onAdvanced Opens Advanced rules (the wizard).
+ * @param {boolean}  props.setup      The Library's setup modal: just
+ *                                    placement and pages, without the card,
+ *                                    module tabs or a priority box.
+ * @param {boolean}  props.noPages    Leave out Pages & content (PHP that
+ *                                    runs before WordPress picks a page).
  * @return {Element} The card.
  */
 export default function WhereRuns( {
@@ -109,6 +114,8 @@ export default function WhereRuns( {
 	modulesUrl,
 	readOnly,
 	onAdvanced,
+	setup = false,
+	noPages = false,
 } ) {
 	const [ target, setTarget ] = useState( () => toTargeting( draft ) );
 	const [ tab, setTab ] = useState( 'where' );
@@ -154,12 +161,16 @@ export default function WhereRuns( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ emptyPick, scope ] );
 
-	const enabled = moduleList().filter( ( item ) => modules[ item.key ] );
+	const enabled = setup
+		? []
+		: moduleList().filter( ( item ) => modules[ item.key ] );
 	const hasRule = moduleRules( target );
 	// Rules from modules that are switched off keep running; say so.
-	const hidden = moduleList().filter(
-		( item ) => ! modules[ item.key ] && hasRule[ item.key ]
-	);
+	const hidden = setup
+		? []
+		: moduleList().filter(
+				( item ) => ! modules[ item.key ] && hasRule[ item.key ]
+			);
 	const tabs = custom
 		? []
 		: [
@@ -244,27 +255,24 @@ export default function WhereRuns( {
 			</div>
 		);
 
-	return (
-		<section
-			className="sd-card sd-editor-card sd-where"
-			aria-label={ __( 'Where it runs', 'scriptdock' ) }
+	const grid = (
+		<div
+			id="sd-where-panel-where"
+			role={ tabs.length > 1 ? 'tabpanel' : undefined }
+			aria-labelledby={
+				tabs.length > 1 ? 'sd-where-tab-where' : undefined
+			}
+			hidden={ current !== 'where' }
+			className={ cx( 'sd-where__grid', noPages && 'is-placement-only' ) }
 		>
-			{ header }
-			<div
-				id="sd-where-panel-where"
-				role={ tabs.length > 1 ? 'tabpanel' : undefined }
-				aria-labelledby={
-					tabs.length > 1 ? 'sd-where-tab-where' : undefined
-				}
-				hidden={ current !== 'where' }
-				className="sd-where__grid"
-			>
-				<Placement
-					draft={ draft }
-					onChange={ onChange }
-					locations={ locations }
-					readOnly={ readOnly }
-				/>
+			<Placement
+				draft={ draft }
+				onChange={ onChange }
+				locations={ locations }
+				readOnly={ readOnly }
+				showPriority={ ! setup }
+			/>
+			{ ! noPages && (
 				<div className="sd-where__pages">
 					{ custom ? (
 						<CustomRules
@@ -296,7 +304,21 @@ export default function WhereRuns( {
 					) }
 					{ ! custom && <ExtraRules target={ target } /> }
 				</div>
-			</div>
+			) }
+		</div>
+	);
+
+	if ( setup ) {
+		return <div className="sd-where sd-where--setup">{ grid }</div>;
+	}
+
+	return (
+		<section
+			className="sd-card sd-editor-card sd-where"
+			aria-label={ __( 'Where it runs', 'scriptdock' ) }
+		>
+			{ header }
+			{ grid }
 			{ enabled.map( ( item ) => (
 				<div
 					key={ item.key }
@@ -372,14 +394,21 @@ function HeaderLinks( { modulesUrl, modulesLabel, onAdvanced } ) {
 /**
  * The placement column.
  *
- * @param {Object}   props           Props.
- * @param {Object}   props.draft     Editor draft.
- * @param {Function} props.onChange  Called with changed fields.
- * @param {Array}    props.locations Placements.
- * @param {boolean}  props.readOnly  Nothing can change.
+ * @param {Object}   props              Props.
+ * @param {Object}   props.draft        Editor draft.
+ * @param {Function} props.onChange     Called with changed fields.
+ * @param {Array}    props.locations    Placements.
+ * @param {boolean}  props.readOnly     Nothing can change.
+ * @param {boolean}  props.showPriority Offer the priority box.
  * @return {Element} The column.
  */
-function Placement( { draft, onChange, locations, readOnly } ) {
+function Placement( {
+	draft,
+	onChange,
+	locations,
+	readOnly,
+	showPriority = true,
+} ) {
 	const isPhp = draft.type === 'php';
 	const radios = ( isPhp ? PHP_PLACES : OUTPUT_PLACES )
 		.map( ( key ) => locations.find( ( item ) => item.value === key ) )
@@ -583,35 +612,37 @@ function Placement( { draft, onChange, locations, readOnly } ) {
 				</label>
 			) }
 
-			<label
-				className="sd-where__inline-field sd-where__priority"
-				htmlFor="sd-where-priority"
-			>
-				{ __( 'Priority', 'scriptdock' ) }
-				<input
-					id="sd-where-priority"
-					type="number"
-					className="sd-input sd-where__small-input"
-					value={ draft.priority }
-					min={ -9999 }
-					max={ 9999 }
-					readOnly={ readOnly }
-					onChange={ ( event ) =>
-						onChange( {
-							priority: Math.max(
-								-9999,
-								Math.min(
-									9999,
-									Number( event.target.value ) || 0
-								)
-							),
-						} )
-					}
-				/>
-				<span className="sd-where__muted">
-					{ __( 'Lower runs first', 'scriptdock' ) }
-				</span>
-			</label>
+			{ showPriority && (
+				<label
+					className="sd-where__inline-field sd-where__priority"
+					htmlFor="sd-where-priority"
+				>
+					{ __( 'Priority', 'scriptdock' ) }
+					<input
+						id="sd-where-priority"
+						type="number"
+						className="sd-input sd-where__small-input"
+						value={ draft.priority }
+						min={ -9999 }
+						max={ 9999 }
+						readOnly={ readOnly }
+						onChange={ ( event ) =>
+							onChange( {
+								priority: Math.max(
+									-9999,
+									Math.min(
+										9999,
+										Number( event.target.value ) || 0
+									)
+								),
+							} )
+						}
+					/>
+					<span className="sd-where__muted">
+						{ __( 'Lower runs first', 'scriptdock' ) }
+					</span>
+				</label>
+			) }
 			{ hook && (
 				<span className="sd-where__hook" dir="ltr">
 					{ sprintf(

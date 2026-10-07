@@ -8,6 +8,7 @@
 namespace ScriptDock\Admin;
 
 use ScriptDock\Rest\Rest;
+use ScriptDock\Snippets;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,8 +79,14 @@ final class Library_Page {
 		$response = rest_do_request( new \WP_REST_Request( 'GET', '/' . Rest::ROUTE_NAMESPACE . '/' . self::REST_BASE ) );
 
 		return array(
-			'item'    => $response->is_error() ? null : $response->get_data(),
-			'consent' => array( 'api' => function_exists( 'wp_has_consent' ) ),
+			'item'      => $response->is_error() ? null : $response->get_data(),
+			'consent'   => array( 'api' => function_exists( 'wp_has_consent' ) ),
+			// The setup modal's Where it runs card, as the editor draws it.
+			'locations' => Editor_App::locations(),
+			'pageTypes' => Editor_App::page_types(),
+			'urls'      => array(
+				'new' => Snippets::edit_url(),
+			),
 		);
 	}
 

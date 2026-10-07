@@ -5,6 +5,18 @@
 import { __ } from '@wordpress/i18n';
 
 /**
+ * Session storage key for a message the next page shows as a toast, such
+ * as after Save as copy, or linked snippets added from the Library.
+ */
+export const FLASH_KEY = 'sd-editor-flash';
+
+/**
+ * Session storage key the Library's setup modal leaves a new snippet under
+ * for "Open in the editor instead".
+ */
+export const LIBRARY_KEY = 'scriptdock-library-draft';
+
+/**
  * Fields the editor saves, in the order the leave dialog names them.
  */
 export const FIELDS = [

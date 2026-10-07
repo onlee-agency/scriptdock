@@ -27,11 +27,14 @@ return array(
 		'priority'    => 5,
 		'file'        => 'ga4.html',
 		'tags'        => array( 'analytics' ),
+		'options'     => array( 'consent' => 'statistics' ),
 		'fields'      => array(
 			'measurement_id' => array(
 				'label'       => __( 'Measurement ID', 'scriptdock' ),
-				'placeholder' => 'G-XXXXXXXXXX',
-				'pattern'     => '^G-[A-Z0-9]{4,20}$',
+				'placeholder' => 'G-8XK2N4P1QZ',
+				'pattern'     => '^G-[A-Z0-9]{6,12}$',
+				'error'       => __( 'Use the format G-XXXXXXXXXX', 'scriptdock' ),
+				'help'        => __( 'Find it in Analytics under Admin › Data streams.', 'scriptdock' ),
 			),
 		),
 	),
@@ -41,23 +44,27 @@ return array(
 		'description' => __( 'Creates two snippets: the container script in the head and the noscript fallback after <body>.', 'scriptdock' ),
 		'category'    => 'tracking',
 		'tags'        => array( 'analytics' ),
+		'options'     => array( 'consent' => 'statistics' ),
+		'parts_note'  => __( 'Both use the same container ID. Remove one and the other keeps working, but tracking will be incomplete.', 'scriptdock' ),
 		'fields'      => array(
 			'container_id' => array(
 				'label'       => __( 'Container ID', 'scriptdock' ),
-				'placeholder' => 'GTM-XXXXXXX',
-				'pattern'     => '^GTM-[A-Z0-9]{4,12}$',
+				'placeholder' => 'GTM-LUMEN7',
+				'pattern'     => '^GTM-[A-Z0-9]{4,9}$',
+				'error'       => __( 'Use the format GTM-XXXXXXX', 'scriptdock' ),
+				'help'        => __( 'Shown at the top of your Tag Manager workspace.', 'scriptdock' ),
 			),
 		),
 		'snippets'    => array(
 			array(
-				'title'    => __( 'Google Tag Manager (head)', 'scriptdock' ),
+				'title'    => __( 'Tag Manager (head)', 'scriptdock' ),
 				'type'     => 'html',
 				'location' => 'site_header',
 				'priority' => 1,
 				'file'     => 'gtm-head.html',
 			),
 			array(
-				'title'    => __( 'Google Tag Manager (body)', 'scriptdock' ),
+				'title'    => __( 'Tag Manager (body)', 'scriptdock' ),
 				'type'     => 'html',
 				'location' => 'site_body_open',
 				'priority' => 1,
@@ -78,8 +85,10 @@ return array(
 		'fields'      => array(
 			'pixel_id' => array(
 				'label'       => __( 'Pixel ID', 'scriptdock' ),
-				'placeholder' => '123456789012345',
-				'pattern'     => '^[0-9]{6,20}$',
+				'placeholder' => '804211937204518',
+				'pattern'     => '^[0-9]{15,16}$',
+				'error'       => __( 'Use the 15 or 16 digit number', 'scriptdock' ),
+				'help'        => __( 'Find it in Meta Events Manager under Data sources.', 'scriptdock' ),
 			),
 		),
 	),
@@ -114,8 +123,10 @@ return array(
 		'fields'      => array(
 			'project_id' => array(
 				'label'       => __( 'Project ID', 'scriptdock' ),
-				'placeholder' => 'abcd1234ef',
-				'pattern'     => '^[a-z0-9]{6,20}$',
+				'placeholder' => 'k3j9x2m1pq',
+				'pattern'     => '^[a-z0-9]{8,12}$',
+				'error'       => __( 'Use the 8 to 12 character ID from Clarity', 'scriptdock' ),
+				'help'        => __( 'Find it in Clarity under Settings › Overview.', 'scriptdock' ),
 			),
 		),
 	),
@@ -168,12 +179,12 @@ return array(
 		'tags'        => array( 'pixel', 'marketing' ),
 		'options'     => array( 'consent' => 'marketing' ),
 		'fields'      => array(
-			'partner_id' => array_merge(
-				$scriptdock_numeric_id,
-				array(
-					'label'       => __( 'Partner ID', 'scriptdock' ),
-					'placeholder' => '1234567',
-				)
+			'partner_id' => array(
+				'label'       => __( 'Partner ID', 'scriptdock' ),
+				'placeholder' => '4829103',
+				'pattern'     => '^[0-9]{5,8}$',
+				'error'       => __( 'Use the 5 to 8 digit number', 'scriptdock' ),
+				'help'        => __( 'Find it in Campaign Manager under Insight Tag.', 'scriptdock' ),
 			),
 		),
 	),
@@ -276,7 +287,7 @@ return array(
 	'search-console'         => array(
 		'title'       => __( 'Google Search Console verification', 'scriptdock' ),
 		'description' => __( 'Adds the google-site-verification meta tag.', 'scriptdock' ),
-		'category'    => 'tracking',
+		'category'    => 'seo',
 		'type'        => 'html',
 		'location'    => 'site_header',
 		'priority'    => 1,
@@ -287,6 +298,39 @@ return array(
 				'label'       => __( 'Verification code (the content value)', 'scriptdock' ),
 				'placeholder' => 'aBcD1234...',
 				'pattern'     => '^[A-Za-z0-9_-]{20,100}$',
+			),
+		),
+	),
+
+	/* --------------------------------------------------------------------- SEO */
+
+	'organization-schema'    => array(
+		'title'       => __( 'Organization schema', 'scriptdock' ),
+		'description' => __( 'Tells search engines your name, logo and social profiles.', 'scriptdock' ),
+		'category'    => 'seo',
+		'type'        => 'html',
+		'location'    => 'site_header',
+		'file'        => 'organization-schema.html',
+		'tags'        => array( 'seo' ),
+		'fields'      => array(
+			// Both go inside JSON strings, so they are JSON-escaped rather
+			// than held to a tight pattern.
+			'org_name' => array(
+				'label'       => __( 'Company name', 'scriptdock' ),
+				'placeholder' => 'Lumen Coffee Roasters',
+				'pattern'     => '\\S',
+				'escape'      => 'json',
+				'error'       => __( 'Add your company name', 'scriptdock' ),
+				'help'        => __( 'As it should appear in search results.', 'scriptdock' ),
+			),
+			'org_url'  => array(
+				'label'       => __( 'Website address', 'scriptdock' ),
+				'placeholder' => 'https://lumen.coffee',
+				'pattern'     => '^https://\\S+\\.\\S+$',
+				'escape'      => 'json',
+				'untrailing'  => true,
+				'error'       => __( 'Start with https://', 'scriptdock' ),
+				'help'        => __( 'Your logo is expected at /logo.png on this site.', 'scriptdock' ),
 			),
 		),
 	),
@@ -607,6 +651,16 @@ return array(
 		'type'        => 'html',
 		'location'    => 'site_footer',
 		'file'        => 'back-to-top.html',
+		'tags'        => array( 'design' ),
+	),
+
+	'smooth-scrolling'       => array(
+		'title'       => __( 'Smooth scrolling', 'scriptdock' ),
+		'description' => __( 'Smooth scrolling for anchor links, off for people who prefer less motion.', 'scriptdock' ),
+		'category'    => 'content',
+		'type'        => 'css',
+		'location'    => 'site_header',
+		'file'        => 'smooth-scrolling.css',
 		'tags'        => array( 'design' ),
 	),
 

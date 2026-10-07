@@ -536,7 +536,13 @@ final class Snippets_Controller extends \WP_REST_Controller {
 			}
 		}
 		$snippet->fill( $data );
-		return rest_ensure_response( array( 'targeting' => Targeting_Summary::describe( $snippet ) ) );
+		return rest_ensure_response(
+			array(
+				'targeting' => Targeting_Summary::describe( $snippet ),
+				// The Library's setup modal sums up the pages in a few words.
+				'scope'     => Targeting_Summary::scope( $snippet ),
+			)
+		);
 	}
 
 	/**

@@ -1,166 +1,535 @@
 /**
- * S10 Library: the hero, the category pills, the cards and the add modal.
- * The template cards, pills and modal style themselves; this file lays the
- * screen out.
+ * S10 Library: the heading, the category pills and search, the template
+ * cards, and the setup modal. The code view, the Where it runs card and
+ * the modal frame style themselves; this file lays them out.
  */
 
 .sd-app .sd-library {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	padding-block: 4px 32px;
+	padding-block: 6px 28px;
 }
 
-.sd-app .sd-library__hero {
+.sd-app .sd-library__head {
 	display: flex;
-	position: relative;
-	align-items: center;
-	justify-content: space-between;
-	padding: 22px 24px;
-	border: 1px solid var(--sd-gray-200);
-	border-radius: var(--sd-radius-card);
-	background: var(--sd-white);
-	overflow: hidden;
+	flex-direction: column;
+	gap: 4px;
+	padding-inline: 4px;
 }
 
-.sd-app .sd-library__heading {
-	position: relative;
-	z-index: 1;
-}
-
-.sd-app .sd-library .sd-screen__title {
-	display: flex;
-	align-items: center;
-	gap: 10px;
+.sd-app .sd-library__title {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 800 28px/34px var(--sd-font-sans);
+	letter-spacing: -0.02em;
 }
 
 .sd-app .sd-library__intro {
-	margin: 4px 0 0;
-	max-inline-size: 64ch;
-	color: var(--sd-gray-600);
-	font: 400 13.5px/20px var(--sd-font-sans);
-}
-
-.sd-app .sd-library__glow {
-	position: absolute;
-	inset-block-start: -140px;
-	inset-inline-end: -60px;
-	inline-size: 320px;
-	block-size: 280px;
-	border-radius: 50%;
-	background-image: radial-gradient(circle, var(--sd-ember-100), rgb(255 255 255 / 0%) 70%);
-	pointer-events: none;
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 14px/22px var(--sd-font-sans);
 }
 
 .sd-app .sd-library__tools {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
+	gap: 8px;
+	padding-inline: 4px;
 }
 
-.sd-app .sd-library__tools .sd-field {
-	min-inline-size: 260px;
+.sd-app .sd-library__search {
+	inline-size: 280px;
+	max-inline-size: 100%;
+	margin-inline-start: auto;
 }
 
 .sd-app .sd-library__grid {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
 	gap: 14px;
 }
 
-/* Add modal ---------------------------------------------------------------- */
-
-.sd-app .sd-addmodal__body {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 300px;
-	gap: 20px;
-	align-items: start;
-}
-
-.sd-app .sd-addmodal__code {
+/* A card. The name's button stretches over the whole card; Use sits above
+   it. */
+.sd-app .sd-libcard {
+	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	min-inline-size: 0;
+	gap: 10px;
+	padding: 18px 20px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: var(--sd-radius-card);
+	background: var(--sd-white);
+	transition: transform 200ms var(--sd-ease), box-shadow 200ms var(--sd-ease), border-color 200ms var(--sd-ease);
 }
 
-.sd-app .sd-addmodal__parts {
-	margin: 0;
-	color: var(--sd-gray-600);
-	font: 600 12.5px/18px var(--sd-font-sans);
+.sd-app .sd-libcard:not(.is-blocked):hover,
+.sd-app .sd-libcard:has(.sd-libcard__open:focus-visible) {
+	border-color: var(--sd-ink-900);
+	box-shadow: 0 8px 24px rgb(17 17 17 / 8%);
+	transform: translateY(-2px);
 }
 
-.sd-app .sd-addmodal__partline {
+/* Not available here: a dashed edge and the reason, never faded. */
+.sd-app .sd-libcard.is-blocked {
+	border-style: dashed;
+	border-color: var(--sd-gray-300);
+}
+
+.sd-app .sd-libcard__top {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 8px;
-	margin: 0 0 6px;
-	color: var(--sd-ink-900);
-	font: 600 13px/20px var(--sd-font-sans);
 }
 
-.sd-app .sd-addmodal__where {
+.sd-app .sd-libcard__category {
+	color: var(--sd-gray-600);
+	font: 600 12px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-libcard__added {
 	margin-inline-start: auto;
+	color: var(--sd-success-text);
+	font: 600 12px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-libcard__name {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 700 16px/22px var(--sd-font-sans);
+}
+
+.sd-app .sd-libcard__open {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.sd-app .sd-libcard__open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.sd-app .sd-libcard__open:focus-visible {
+	outline: none;
+}
+
+.sd-app .sd-libcard__text {
+	flex: 1;
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 13px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-libcard__footer {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-block-start: 10px;
+	border-block-start: 1px solid var(--sd-gray-200);
+}
+
+.sd-app .sd-libcard__where,
+.sd-app .sd-libcard__blocked {
 	color: var(--sd-gray-600);
 	font: 400 12px/18px var(--sd-font-sans);
 }
 
-.sd-app .sd-addmodal__form {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
+.sd-app .sd-libcard__use {
+	position: relative;
+	z-index: 1;
+	margin-inline-start: auto;
 }
 
-.sd-app .sd-addmodal__where-card {
-	padding: 12px;
+/* Nothing matches. */
+.sd-app .sd-library__empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	max-inline-size: 460px;
+	padding: 28px 26px;
 	border: 1px solid var(--sd-gray-200);
-	border-radius: var(--sd-radius-input);
+	border-radius: var(--sd-radius-card);
+	background: var(--sd-white);
+}
+
+.sd-app .sd-library__empty-title {
+	margin: 0;
+	padding: 0;
+	color: var(--sd-ink-900);
+	font: 700 18px/24px var(--sd-font-sans);
+}
+
+.sd-app .sd-library__empty-text {
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 13px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-library__empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-block-start: 4px;
+}
+
+/* Setup modal ------------------------------------------------------------- */
+
+.sd-app .sd-modal.sd-setup {
+	inline-size: 1120px;
+	max-inline-size: 94vw;
+	max-block-size: 90vh;
+	border-radius: var(--sd-radius-modal);
+}
+
+.sd-app .sd-setup .sd-modal__header {
+	min-block-size: 76px;
+	box-sizing: border-box;
+	padding-block: 14px;
+}
+
+.sd-app .sd-setup .sd-modal__subtitle {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 4px;
+	font-weight: 600;
+}
+
+.sd-app .sd-setup .sd-modal__body {
+	padding: 0;
+}
+
+.sd-app .sd-setup__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 340px;
+	min-block-size: 100%;
+}
+
+.sd-app .sd-setup__main {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-inline-size: 0;
+	padding: 22px 24px 24px;
+}
+
+.sd-app .sd-setup__side {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 22px 24px 24px;
+	border-inline-start: 1px solid var(--sd-gray-200);
+	background: var(--sd-white);
+}
+
+.sd-app .sd-setup__code-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.sd-app .sd-setup__overline,
+.sd-app .sd-setup__lock {
+	color: var(--sd-gray-600);
+	font: 700 11px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__overline {
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.sd-app .sd-setup__lock {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-inline-start: auto;
+}
+
+.sd-app .sd-setup__part {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sd-app .sd-setup__part .sd-codeview {
+	max-block-size: 260px;
+	overflow: auto;
+}
+
+.sd-app .sd-setup__part-name {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 8px;
+	color: var(--sd-ink-900);
+	font: 700 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__part-where {
+	color: var(--sd-gray-600);
+	font: 400 12px/16px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__hint {
+	margin: 0;
+	color: var(--sd-gray-600);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+/* Where it runs, under the code: a summary until Customize. */
+.sd-app .sd-setup__where {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-block-start: 4px;
+	padding: 16px 18px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: 16px;
 	background: var(--sd-gray-50);
 }
 
-.sd-app .sd-addmodal__placement {
-	margin: 6px 0 0;
+.sd-app .sd-setup__where.is-open {
+	background: var(--sd-white);
+}
+
+.sd-app .sd-setup__where-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sd-app .sd-setup__where-title {
+	margin: 0;
+	padding: 0;
 	color: var(--sd-ink-900);
-	font: 600 13px/20px var(--sd-font-sans);
+	font: 700 14px/20px var(--sd-font-sans);
 }
 
-.sd-app .sd-addmodal__hint {
-	margin: 2px 0 0;
+.sd-app .sd-setup__link {
+	margin-inline-start: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--sd-ember-700);
+	font: 600 13px/18px var(--sd-font-sans);
+	cursor: pointer;
+}
+
+.sd-app .sd-setup__where-head .sd-button {
+	margin-inline-start: auto;
+}
+
+.sd-app .sd-setup__link + .sd-button {
+	margin-inline-start: 0;
+}
+
+.sd-app .sd-setup__summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sd-app .sd-setup__summary-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 0;
+}
+
+.sd-app .sd-setup__summary-main {
+	color: var(--sd-ink-900);
+	font: 600 14px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__summary-sub {
 	color: var(--sd-gray-600);
-	font: 400 12.5px/18px var(--sd-font-sans);
+	font: 400 12px/16px var(--sd-font-sans);
 }
 
-@media (max-width: 1100px) {
+.sd-app .sd-setup__part-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	border-block-end: 1px solid var(--sd-gray-200);
+}
 
-	.sd-app .sd-library__grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+.sd-app .sd-setup__part-tab {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-block-end: -1px;
+	padding: 8px 0;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	background: none;
+	color: var(--sd-gray-700);
+	font: 500 13px/18px var(--sd-font-sans);
+	cursor: pointer;
+}
 
-	.sd-app .sd-addmodal__body {
+.sd-app .sd-setup__part-tab[aria-selected="true"] {
+	border-block-end-color: var(--sd-ink-900);
+	color: var(--sd-ink-900);
+	font-weight: 700;
+}
+
+/* The editor's card inside the modal: no frame of its own, and the picker
+   tabs wrap with search on a line of its own. */
+.sd-app .sd-where--setup .sd-where__grid {
+	border: 1px solid var(--sd-gray-200);
+	border-radius: 12px;
+}
+
+.sd-app .sd-where--setup .sd-picker__tabs {
+	flex-wrap: wrap;
+}
+
+.sd-app .sd-where--setup .sd-picker__search {
+	flex-basis: 100%;
+}
+
+/* Right column. */
+.sd-app .sd-setup__parts {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 14px;
+	border-radius: 12px;
+	background: var(--sd-gray-50);
+}
+
+.sd-app .sd-setup__parts-label {
+	color: var(--sd-ink-900);
+	font: 700 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__parts-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	color: var(--sd-ink-900);
+	font: 600 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__parts-note {
+	color: var(--sd-gray-700);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sd-app .sd-setup__label {
+	color: var(--sd-ink-900);
+	font: 600 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__required {
+	color: var(--sd-danger);
+}
+
+.sd-app .sd-input.sd-setup__input {
+	border-color: var(--sd-gray-400);
+}
+
+.sd-app .sd-input.sd-setup__input.is-valid {
+	border-color: var(--sd-success);
+}
+
+.sd-app .sd-input.sd-setup__input.is-error {
+	border-color: var(--sd-danger);
+}
+
+.sd-app .sd-setup__error {
+	color: var(--sd-danger-text);
+	font: 600 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__field-hint {
+	color: var(--sd-gray-600);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__ready {
+	margin: 0;
+	color: var(--sd-gray-700);
+	font: 400 13px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__rule {
+	inline-size: 100%;
+	margin: 0;
+	border: 0;
+	border-block-start: 1px solid var(--sd-gray-200);
+}
+
+.sd-app .sd-setup__activate {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sd-app .sd-setup__activate-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.sd-app .sd-setup__activate-label {
+	color: var(--sd-ink-900);
+	font: 600 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup__activate-sub {
+	color: var(--sd-gray-600);
+	font: 400 12px/16px var(--sd-font-sans);
+}
+
+/* Footer: 76px on the warm gray. */
+.sd-app .sd-setup .sd-modal__footer {
+	min-block-size: 76px;
+	box-sizing: border-box;
+	background: var(--sd-gray-50);
+}
+
+.sd-app .sd-setup__count {
+	margin-inline-end: auto;
+	color: var(--sd-gray-700);
+	font: 400 13px/20px var(--sd-font-sans);
+}
+
+.sd-app .sd-setup .sd-modal__footer > :last-child {
+	margin-inline-start: 0;
+}
+
+@media (max-width: 900px) {
+
+	.sd-app .sd-setup__body {
 		grid-template-columns: minmax(0, 1fr);
 	}
-}
 
-@media (max-width: 782px) {
-
-	.sd-app .sd-library__grid {
-		grid-template-columns: minmax(0, 1fr);
+	.sd-app .sd-setup__side {
+		border-block-start: 1px solid var(--sd-gray-200);
+		border-inline-start: 0;
 	}
-}
-
-/* The drawing on a card, one per category. ------------------------------- */
-
-.sd-app .sd-catart {
-	color: var(--sd-gray-500);
-}
-
-.sd-app .sd-catart__dot {
-	fill: var(--sd-ember-500);
-	stroke: none;
-}
-
-.sd-app .sd-template.is-blocked .sd-catart {
-	color: var(--sd-gray-400);
 }

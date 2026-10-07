@@ -49,7 +49,7 @@ final class Shell {
 	 * Component stylesheets in assets/css/app/. Each needs only the tokens
 	 * and base styles.
 	 */
-	const COMPONENT_STYLES = array( 'button', 'form', 'display', 'feedback', 'overlay', 'navigation', 'code', 'surface' );
+	const COMPONENT_STYLES = array( 'button', 'form', 'display', 'feedback', 'overlay', 'navigation', 'code', 'surface', 'where' );
 
 	/**
 	 * Registers the design-system styles and the shell script.

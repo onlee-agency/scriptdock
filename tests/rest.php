@@ -686,6 +686,79 @@ foreach ( $lib_again['templates'] as $template ) {
 	}
 }
 $check( 'and the card knows the site has it', $ga4_again['added'] && '' !== $ga4_again['edit_url'] );
+$templates_by_id = array();
+foreach ( $lib_again['templates'] as $template ) {
+	$templates_by_id[ $template['id'] ] = $template;
+}
+$check( 'placeholders read in capitals, the way the editor marks them', false !== strpos( $templates_by_id['ga4']['snippets'][0]['code'], '%%MEASUREMENT_ID%%' ) && '%%MEASUREMENT_ID%%' === $templates_by_id['ga4']['fields'][0]['token'] );
+$check( 'fields carry their error and hint', 'Use the format G-XXXXXXXXXX' === $templates_by_id['ga4']['fields'][0]['error'] && '' !== $templates_by_id['ga4']['fields'][0]['help'] );
+$check( 'Organization schema and Smooth scrolling are in the library', 'seo' === $templates_by_id['organization-schema']['category'] && 'content' === $templates_by_id['smooth-scrolling']['category'] );
+// The six templates with a stricter ID rule.
+$too_loose = array(
+	array( 'ga4', 'measurement_id', 'G-AB12' ),
+	array( 'gtm', 'container_id', 'GTM-ABCDEFGHIJ' ),
+	array( 'clarity', 'project_id', 'abc1234' ),
+	array( 'meta-pixel', 'pixel_id', '12345678901234' ),
+	array( 'linkedin-insight', 'partner_id', '1234' ),
+	array( 'organization-schema', 'org_url', 'http://lumen.coffee' ),
+);
+$refused = array();
+foreach ( $too_loose as $case ) {
+	list( $status, $bad ) = $call( 'POST', '/library/' . $case[0], array( 'values' => array( $case[1] => $case[2], 'org_name' => 'Lumen' ) ) );
+	if ( 400 === $status && $case[1] === $bad['data']['field'] ) {
+		$refused[] = $case[0];
+	}
+}
+$check( 'IDs outside the stricter rules are refused', count( $too_loose ) === count( $refused ), implode( ',', $refused ) );
+list( $status ) = $call( 'POST', '/library/ga4', array( 'values' => array( 'measurement_id' => 'G-RESTTEST01' ), 'placements' => array( array( 'location' => 'php_everywhere' ) ) ) );
+$check( 'a placement the code cannot go to is refused', 400 === $status, (string) $status );
+// Google Tag Manager: two linked parts, each with its own placement, the pages shared.
+$gtm_rules = array(
+	'enabled' => true,
+	'action'  => 'show',
+	'groups'  => array( array( array( 'rule' => 'post', 'operator' => 'is', 'value' => array( (string) $page ) ) ) ),
+);
+list( $status, $gtm ) = $call(
+	'POST',
+	'/library/gtm',
+	array(
+		'values'     => array( 'container_id' => 'GTM-REST7' ),
+		'placements' => array( array( 'location' => 'site_header' ), array( 'location' => 'site_footer' ) ),
+		'conditions' => $gtm_rules,
+		'consent'    => 'marketing',
+		'activate'   => true,
+	)
+);
+$gtm_ids   = wp_list_pluck( $gtm['created'], 'id' );
+$created   = array_merge( $created, $gtm_ids );
+$gtm_parts = array_map( array( ScriptDock\Snippet::class, 'get' ), $gtm_ids );
+$groups    = array_map(
+	static function ( $id ) {
+		return get_post_meta( $id, ScriptDock\Snippet::META_GROUP, true );
+	},
+	$gtm_ids
+);
+$check( 'a two-part template adds two linked snippets', 201 === $status && 2 === count( $gtm_ids ) && $groups[0]['id'] === $groups[1]['id'] && 'Google Tag Manager' === $groups[0]['name'], wp_json_encode( $groups ) );
+$check( 'each part goes where it was put', 'site_header' === $gtm_parts[0]->location && 'site_footer' === $gtm_parts[1]->location && 'Tag Manager (head)' === $gtm_parts[0]->title );
+$check( 'the pages, consent and switch apply to both', $gtm_parts[0]->conditions['groups'] === $gtm_parts[1]->conditions['groups'] && array( (string) $page ) === $gtm_parts[1]->conditions['groups'][0][0]['value'] && 'marketing' === $gtm_parts[1]->options['consent'] && $gtm_parts[0]->active && $gtm_parts[1]->active );
+$check( 'the toast says both are running', '2 snippets added and running' === $gtm['notice']['message'], $gtm['notice']['message'] );
+list( , $gtm_editor ) = $call( 'GET', '/snippets/' . $gtm_ids[0] );
+$check( 'and the editor sees them as one set', 2 === count( $gtm_editor['group']['parts'] ) );
+// Open both in the editor instead: added switched off, the ID still to fill.
+list( $status, $later ) = $call( 'POST', '/library/gtm', array( 'values' => array(), 'unfinished' => true, 'activate' => true ) );
+$later_ids = wp_list_pluck( $later['created'], 'id' );
+$created   = array_merge( $created, $later_ids );
+$later_one = ScriptDock\Snippet::get( $later_ids[0] );
+$check( 'unfinished parts are added switched off, placeholders kept', 201 === $status && ! $later_one->active && false !== strpos( $later_one->code, '%%CONTAINER_ID%%' ) && false !== strpos( $later['notice']['message'], 'Finish them in the editor' ), $later['notice']['message'] );
+// Free text inside JSON is escaped, not trusted.
+list( $status, $org ) = $call( 'POST', '/library/organization-schema', array( 'values' => array( 'org_name' => 'Lumen "Coffee" </script>', 'org_url' => 'https://lumen.coffee/' ) ) );
+$created[] = $org['created'][0]['id'];
+$org_code  = ScriptDock\Snippet::get( $org['created'][0]['id'] )->code;
+$escaped   = '"name": "Lumen \\"Coffee\\" ' . chr( 92 ) . 'u003C/script' . chr( 92 ) . 'u003E"';
+$check( 'a company name cannot break out of the schema', 201 === $status && false !== strpos( $org_code, $escaped ) && false === strpos( $org_code, 'Coffee" </script>' ), $org_code );
+$check( 'and the logo sits on the site address', false !== strpos( $org_code, '"logo": "https://lumen.coffee/logo.png"' ) );
+list( , $described ) = $call( 'POST', '/snippets/describe', array( 'type' => 'html', 'location' => 'site_header', 'conditions' => $gtm_rules ) );
+$check( 'the setup modal can sum up the pages', 'pick' === $described['scope']['mode'] && 1 === count( $described['scope']['items'] ), wp_json_encode( $described['scope'] ) );
 
 WP_CLI::log( 'Import & Export' );
 list( $status, $tools ) = $call( 'GET', '/tools' );
