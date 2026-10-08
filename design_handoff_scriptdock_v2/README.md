@@ -308,18 +308,32 @@ Placeholders read in capitals (`%%CONTAINER_ID%%`). Snippets added before 2.0 ma
   - Turning a module off hides its tab only; its rules keep running. When N > 0 snippets carry those rules, an Off card adds a gray line under the status: "Rules in **N snippets** keep running." (12px `#6B6C69`; the link is 600 `#C2410C`). The link opens Snippets filtered to those snippets, with a "Module: <name>" chip to clear the filter.
 
 ### 4.8 WordPress-side surfaces
-- **List table "Code" column:**
+- **List table "Code" column** (Pages, Posts, Products, and any other type that has page code):
   - A gradient dot plus a label such as "1 page code · 2 snippets", or "—".
-  - Row actions: Edit | **Page code** (`#C2410C`, 600) | View.
+  - **What it counts:** "N page code" is the page code slots with code in them. "N snippets" is non-PHP snippets set to "Only these" that include this page, whether switched on or off (not trashed).
+  - Row actions: Edit | **Page code** (`#C2410C`, 600) | then WordPress's own Quick Edit, Trash and View. Clicking the Code cell opens the same modal.
 - **Page code modal:**
   - 1000px wide, 600px tall, radius 24px.
   - Slot pills (**Head / Body open / Content / Footer**, with a dot when a slot has code). On Content, a **Position** row (Before content / After content) appears above the editor, with "Prints above or below the page content."
-  - Editor, lint status, hook, "See everything that runs here", and Cancel / Save page code.
+  - Editor (its toolbar shows the code check), "Runs <where> on <title> only" with the hook, "See everything that runs here", and Cancel / the main button.
+  - **Save page code vs Done:**
+    - From a list, the button reads **Save page code** and saves straight away. The row's Code column updates.
+    - From the block editor ("Larger editor"), it reads **Done**: the code goes back into the post and saves with the post's Update, like the box.
+  - Saving is blocked while the code has a problem.
 - **Block editor:**
-  - **Header toggle:** a 36px button with a gradient dot. It opens a 340px sidebar with the 4 stats, a "Runs on this page, in order" list (the dot is ember for page code, gray otherwise), and "Full code map in ScriptDock".
-  - **Bottom meta box: "ScriptDock: page code".** A collapsible header bar shows "Runs on <title> only" and an unsaved count.
-    - It has WordPress-style tabs (**Head / Body open / Content / Footer**) plus the hook, the editor, and "Larger editor". The Content tab adds the same Before content / After content switch above the editor.
+  - **Header toggle:** a 36px button with a gradient dot. It opens a 340px sidebar with:
+    - the 4 stats, then **Edit page code** (opens the Meta Boxes pane and scrolls to the ScriptDock box);
+    - a "Runs on this page, in order" list. The dot is ember for page code and gray otherwise. A page-code row opens that tab in the box (opening the pane first when it is closed); snippets and Header & Footer open in a new tab.
+    - Site-wide code **turned off on this page** (including "everything off" from before 2.0) is listed in gray with "Off on this page" and **Change in Pages**.
+    - "This page's own code is in the ScriptDock box under the content." and **Full code map in ScriptDock**.
+    - The list shows what is saved, and refreshes after each Update.
+  - **Bottom meta box: "ScriptDock: page code".** From WordPress 7 meta boxes live in the collapsible **Meta Boxes** pane at the foot of the editor, so the box is there.
+    - The box's own first line reads "Runs on <title> only", with an unsaved count.
+    - It has WordPress-style tabs (**Head / Body open / Content / Footer**, with dots) plus the hook, the editor, and **Larger editor**. The Content tab adds the same Before content / After content switch above the editor.
+    - Under the editor: "N unsaved page code change(s). Update the page to save." or "Page code saves when you update the page."
     - **The code saves with the post's Update button.**
+  - **Per-page turn-offs now live in Pages** ("Turn off on this page" / "Turn back on"). The block editor no longer switches site-wide snippets off for one page, and turn-offs made before 2.0 are kept and respected.
+- **Classic editor:** keeps its own box, titled "ScriptDock: page code", with the same four tabs and position.
 - **Live site with the admin bar:** the snippets' real effects show on the page (promo bar, trust badges, chat bubble, cookie banner, reading-progress bar), and they disappear when a snippet is turned off or safe mode is on.
   - Admin bar menu (400px, dark): a header reading "Code on /path/", the summary, rows with a status dot that link to the editor, "Open in ScriptDock Pages", and the safe-mode toggle.
 - **Safe mode landing:** a 600px card with a warning box, "Go to ScriptDock" and "Turn off safe mode".

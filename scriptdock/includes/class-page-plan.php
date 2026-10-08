@@ -165,7 +165,7 @@ final class Page_Plan {
 			if ( $safe ) {
 				$skip = self::safe_reason();
 			} elseif ( $page['disable_all'] ) {
-				$skip = array( __( 'site-wide code is off on this page', 'scriptdock' ), '' );
+				$skip = array( __( 'site-wide code is off on this page', 'scriptdock' ), '', true );
 			} elseif ( ! $global_ok ) {
 				$skip = array( __( 'it changed outside ScriptDock', 'scriptdock' ), __( 'Approve it in Header & Footer.', 'scriptdock' ) );
 			}
@@ -330,9 +330,9 @@ final class Page_Plan {
 		} elseif ( ! $snippet->active ) {
 			$skip = array( __( 'the snippet is turned off', 'scriptdock' ), __( 'Turn it on in the snippet to run it here.', 'scriptdock' ) );
 		} elseif ( $disabled ) {
-			$skip = array( __( 'turned off on this page', 'scriptdock' ), '' );
+			$skip = array( __( 'turned off on this page', 'scriptdock' ), '', true );
 		} elseif ( $page['disable_all'] ) {
-			$skip = array( __( 'site-wide code is off on this page', 'scriptdock' ), '' );
+			$skip = array( __( 'site-wide code is off on this page', 'scriptdock' ), '', true );
 		} elseif ( $end && $now >= $end ) {
 			/* translators: %s: date. */
 			$skip = array( __( 'its schedule has ended', 'scriptdock' ), sprintf( __( 'It ended %s.', 'scriptdock' ), Targeting_Summary::date_label( $end ) ) );
@@ -425,7 +425,9 @@ final class Page_Plan {
 	 * A block with its status filled in.
 	 *
 	 * @param array      $fields Block fields.
-	 * @param array|null $skip   reason and detail, when it does not run here.
+	 * @param array|null $skip   reason, detail and (optional) whether it is
+	 *                           turned off on this page, when it does not
+	 *                           run here.
 	 * @return array
 	 */
 	private static function block( array $fields, $skip ) {
@@ -438,6 +440,9 @@ final class Page_Plan {
 			),
 			$fields
 		);
+		// Turned off on this page: by its own switch, or by "turn off all
+		// site-wide code here" from before 2.0.
+		$block['off_here'] = $skip && ! empty( $skip[2] );
 		if ( $skip ) {
 			$block['status'] = 'skipped';
 			$block['reason'] = $skip[0];

@@ -11,9 +11,35 @@ import PageCodeModal from '../page-code/modal';
 import usePageCode, { unsavedCount } from './page-code';
 
 /**
- * Event the sidebar sends to open a slot here.
+ * Event the sidebar sends to open the box, at a slot when it names one.
  */
 export const OPEN_SLOT = 'sd:page-code-slot';
+
+/**
+ * Brings the box into view: opens WordPress's "Meta Boxes" pane (WordPress
+ * 7 keeps it closed at the foot of the editor), opens the box if it was
+ * folded, and scrolls to it.
+ */
+export function revealBox() {
+	const pane = document.querySelector(
+		'.edit-post-meta-boxes-main button[aria-expanded="false"]'
+	);
+	if ( pane ) {
+		pane.click();
+	}
+	const box = document.getElementById( 'scriptdock-page-code' );
+	if ( ! box ) {
+		return;
+	}
+	if ( box.classList.contains( 'closed' ) ) {
+		box.querySelector( '.handlediv' )?.click();
+	}
+	// After the pane has opened.
+	window.setTimeout(
+		() => box.scrollIntoView( { behavior: 'smooth', block: 'start' } ),
+		250
+	);
+}
 
 /**
  * @param {Object} props      Props.
@@ -33,10 +59,10 @@ export default function PageCodeBox( { boot } ) {
 	// The sidebar's run order opens a slot here.
 	useEffect( () => {
 		const onOpen = ( event ) => {
-			setCurrent( event.detail );
-			document
-				.getElementById( 'scriptdock-page-code' )
-				?.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			if ( event.detail ) {
+				setCurrent( event.detail );
+			}
+			revealBox();
 		};
 		window.addEventListener( OPEN_SLOT, onOpen );
 		return () => window.removeEventListener( OPEN_SLOT, onOpen );

@@ -114,6 +114,18 @@ export default function Sidebar( { boot } ) {
 				) ) }
 			</div>
 
+			<Button
+				size="sm"
+				className="sd-runorder__edit"
+				onClick={ () =>
+					window.dispatchEvent(
+						new window.CustomEvent( OPEN_SLOT, { detail: '' } )
+					)
+				}
+			>
+				{ __( 'Edit page code', 'scriptdock' ) }
+			</Button>
+
 			<div className="sd-runorder__list">
 				<span className="sd-runorder__overline">
 					{ __( 'Runs on this page, in order', 'scriptdock' ) }
@@ -136,37 +148,66 @@ export default function Sidebar( { boot } ) {
 						{ __( 'Nothing runs on this page.', 'scriptdock' ) }
 					</p>
 				) }
-				{ blocks.map( ( block, index ) => (
-					<button
-						key={ block.key }
-						type="button"
-						className={ cx(
-							'sd-runorder__item',
-							block.status === 'skipped' && 'is-skipped'
-						) }
-						onClick={ () => open( block ) }
-					>
-						<span className="sd-runorder__num">{ index + 1 }</span>
-						<span
-							className={ cx(
-								'sd-runorder__dot',
-								block.kind === 'page' && 'is-page'
-							) }
-							aria-hidden="true"
-						/>
-						<span className="sd-runorder__name">
-							{ block.name }
-						</span>
-						<span
-							className={ cx(
-								'sd-runorder__state',
-								`is-${ block.status }`
-							) }
+				{ blocks.map( ( block, index ) =>
+					block.off_here ? (
+						<div
+							key={ block.key }
+							className="sd-runorder__item is-off"
 						>
-							{ states[ block.status ] }
-						</span>
-					</button>
-				) ) }
+							<span className="sd-runorder__num">
+								{ index + 1 }
+							</span>
+							<span
+								className="sd-runorder__dot"
+								aria-hidden="true"
+							/>
+							<span className="sd-runorder__name">
+								{ block.name }
+								<a
+									className="sd-runorder__change"
+									href={ boot.urls.pages }
+								>
+									{ __( 'Change in Pages', 'scriptdock' ) }
+								</a>
+							</span>
+							<span className="sd-runorder__state is-skipped">
+								{ __( 'Off on this page', 'scriptdock' ) }
+							</span>
+						</div>
+					) : (
+						<button
+							key={ block.key }
+							type="button"
+							className={ cx(
+								'sd-runorder__item',
+								block.status === 'skipped' && 'is-skipped'
+							) }
+							onClick={ () => open( block ) }
+						>
+							<span className="sd-runorder__num">
+								{ index + 1 }
+							</span>
+							<span
+								className={ cx(
+									'sd-runorder__dot',
+									block.kind === 'page' && 'is-page'
+								) }
+								aria-hidden="true"
+							/>
+							<span className="sd-runorder__name">
+								{ block.name }
+							</span>
+							<span
+								className={ cx(
+									'sd-runorder__state',
+									`is-${ block.status }`
+								) }
+							>
+								{ states[ block.status ] }
+							</span>
+						</button>
+					)
+				) }
 			</div>
 
 			<div className="sd-runorder__foot">

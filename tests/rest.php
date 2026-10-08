@@ -808,6 +808,40 @@ $slots = ScriptDock\Page_Scripts::slot_info();
 $check( 'each slot says where it prints and on which hook', 'wp_head · 50' === $slots[0]['hook']['after'] && 'the_content · before · 10' === $slots[2]['hook']['before'] && 'wp_footer · 21' === $slots[3]['hook']['after'] );
 wp_delete_post( $column_page, true );
 
+WP_CLI::log( 'Per-page turn-offs from before 2.0' );
+$off_page = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'REST turned off here', 'post_status' => 'publish' ) );
+$off_snip = $make_tracked( array( 'title' => 'REST site-wide for turn-off', 'location' => 'site_footer' ) );
+$off_snippet         = ScriptDock\Snippet::get( $off_snip );
+$off_snippet->active = true;
+$off_snippet->save();
+// The old sidebar stored the turn-off in the page's own code entry.
+ScriptDock\Page_Scripts::save( $off_page, array( 'head' => '<meta name="rest-off">', 'disable' => array( $off_snip ) ) );
+list( , $off_plan ) = $call( 'GET', '/pages/post/' . $off_page );
+$off_row = null;
+foreach ( $off_plan['blocks'] as $block ) {
+	if ( 'snippet-' . $off_snip === $block['key'] ) {
+		$off_row = $block;
+	}
+}
+$check( 'a snippet turned off on a page is still skipped there, marked as off here', $off_row && 'skipped' === $off_row['status'] && true === $off_row['off_here'], wp_json_encode( $off_row ) );
+// The block editor saves page code through the post's meta: the turn-off stays.
+$meta_save = new WP_REST_Request( 'POST', '/wp/v2/pages/' . $off_page );
+$meta_save->set_param( 'meta', array( ScriptDock\Page_Scripts::META => array_merge( ScriptDock\Page_Scripts::get( $off_page ), array( 'footer' => '<!-- rest box save -->', 'v' => 2 ) ) ) );
+$meta_response = rest_do_request( $meta_save );
+$after_box     = ScriptDock\Page_Scripts::get( $off_page );
+$check( 'saving page code from the block editor keeps the turn-off', 200 === $meta_response->get_status() && in_array( $off_snip, array_map( 'intval', $after_box['disable'] ), true ) && '<!-- rest box save -->' === $after_box['footer'], (string) $meta_response->get_status() );
+// "Turn off all site-wide code here", from before 2.0.
+ScriptDock\Page_Scripts::save( $off_page, array( 'disable_all' => true ) );
+list( , $all_plan ) = $call( 'GET', '/pages/post/' . $off_page );
+$site_wide_off = array_filter(
+	$all_plan['blocks'],
+	static function ( $block ) {
+		return in_array( $block['kind'], array( 'snippet', 'global' ), true ) && 'skipped' === $block['status'] && 'site-wide code is off on this page' === $block['reason'];
+	}
+);
+$check( 'the old turn-everything-off is still respected and marked', $site_wide_off && ! in_array( false, wp_list_pluck( $site_wide_off, 'off_here' ), true ), (string) count( $site_wide_off ) );
+wp_delete_post( $off_page, true );
+
 WP_CLI::log( 'Import & Export' );
 list( $status, $tools ) = $call( 'GET', '/tools' );
 $check( 'the import screen answers', 200 === $status && isset( $tools['sources'], $tools['export']['cli'] ) );
