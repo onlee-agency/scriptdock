@@ -8,3 +8,6 @@ vendor/
 .claude/
 docs/qa-plan.md
 dev/mu-plugins/axe.min.js
+
+# The 1.x upgrade check unpacks 1.0.0 here.
+dev/.upgrade/

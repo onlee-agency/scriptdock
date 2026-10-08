@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Logs into the local dev site and loads every ScriptDock admin screen,
+# Signs into the local dev site (dev-login) and loads every ScriptDock admin screen,
 # reporting HTTP status and any PHP errors printed in the page.
 # Usage: tests/check-admin-pages.sh [base-url]
 set -u
@@ -7,12 +7,8 @@ BASE="${1:-http://localhost:8089}"
 TMP="$(mktemp -d)"
 JAR="$TMP/cookies.txt"
 
-curl -s -c "$JAR" -b "$JAR" -o /dev/null "$BASE/wp-login.php"
-curl -s -c "$JAR" -b "$JAR" -o /dev/null \
-	--data-urlencode "log=admin" --data-urlencode "pwd=admin" \
-	--data-urlencode "wp-submit=Log In" --data-urlencode "testcookie=1" \
-	--data-urlencode "redirect_to=$BASE/wp-admin/" \
-	"$BASE/wp-login.php"
+# The dev-login mu-plugin signs in as the admin; no password is sent.
+curl -s -c "$JAR" -b "$JAR" -o /dev/null "$BASE/wp-admin/?dev-login=1"
 
 PAGES=(
 	"admin.php?page=scriptdock"

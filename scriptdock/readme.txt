@@ -4,7 +4,7 @@ Tags: code snippets, header footer, custom css, custom javascript, php
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,7 @@ ScriptDock's screens use two fonts that ship with the plugin, so the admin never
 * Changed: first-run setup is one window in four steps: welcome, save your safe mode link, choose where your snippets come from, and what to do next. Imports from setup now go through the Import & Export preview and arrive switched off.
 * Fixed: the Pages list and search could fail when a draft page was in the results.
 * Changed: page code now has four places: Head, Body open, Content (before or after the content) and Footer. Existing page code moves over by itself: CSS goes into Head and JavaScript into Footer, each in its own tag. A page that used both "before content" and "after content" keeps the after part; the before part becomes a snippet that runs only on that page, and ScriptDock lists those pages once.
+* Changed: page code prints at new priorities: Head at 50 (was 12), Body open at 20 (was 12), Content at 10 (was 21) and Footer at 21 (was 12; page JavaScript was already at 21). So page code can now print after snippets in the same place whose priority sits between the old and new numbers: head snippets at 13 to 49, body snippets at 13 to 19, footer snippets at 13 to 20. Before- and after-content code now sits next to content snippets at priority 10 instead of outside them. Pages shows the exact order for any page.
 * Changed: Header & Footer code now always prints first in the head and after the opening body tag, and last in the footer, after every snippet and page code. Its priority setting is gone. If you had changed it, that code may now print in a different place relative to your snippets, and ScriptDock tells you once which areas this affects.
 
 = 1.0.0 =

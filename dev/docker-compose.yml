@@ -5,6 +5,13 @@
 #   docker compose run --rm cli plugin activate scriptdock
 # Site: http://localhost:8089  (admin / admin), bound to 127.0.0.1 only.
 # Dev-only: add ?dev-login=1 to any URL to log in as the admin (mu-plugins/dev-autologin.php).
+#
+# A second site from the same file (the minimum-versions run, the 1.x
+# upgrade check) sets COMPOSE_PROJECT_NAME and these, all optional:
+#   SD_PORT       port on 127.0.0.1 (8089)
+#   SD_WP_IMAGE   WordPress and PHP (wordpress:php8.3-apache)
+#   SD_CLI_IMAGE  WP-CLI (wordpress:cli-php8.3)
+#   SD_PLUGIN     the plugin folder to mount (../scriptdock)
 name: scriptdock-dev
 
 x-db-env: &db-env
@@ -25,10 +32,10 @@ services:
       - db:/var/lib/mysql
 
   wordpress:
-    image: wordpress:php8.3-apache
+    image: ${SD_WP_IMAGE:-wordpress:php8.3-apache}
     depends_on: [db]
     ports:
-      - "127.0.0.1:8089:80"
+      - "127.0.0.1:${SD_PORT:-8089}:80"
     environment:
       <<: *db-env
       WORDPRESS_DEBUG: "1"
@@ -39,11 +46,11 @@ services:
         define( 'SCRIPT_DEBUG', true );
     volumes:
       - wp:/var/www/html
-      - ../scriptdock:/var/www/html/wp-content/plugins/scriptdock
+      - ${SD_PLUGIN:-../scriptdock}:/var/www/html/wp-content/plugins/scriptdock
       - ./mu-plugins:/var/www/html/wp-content/mu-plugins
 
   cli:
-    image: wordpress:cli-php8.3
+    image: ${SD_CLI_IMAGE:-wordpress:cli-php8.3}
     depends_on: [db, wordpress]
     user: "33:33"
     environment:
@@ -51,7 +58,7 @@ services:
       HOME: /tmp
     volumes:
       - wp:/var/www/html
-      - ../scriptdock:/var/www/html/wp-content/plugins/scriptdock
+      - ${SD_PLUGIN:-../scriptdock}:/var/www/html/wp-content/plugins/scriptdock
       - ../tests:/tests
     entrypoint: ["wp"]
     command: ["--info"]

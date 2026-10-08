@@ -3,7 +3,7 @@
  * Plugin Name:       ScriptDock
  * Plugin URI:        https://github.com/onlee-agency/scriptdock
  * Description:       Add PHP, HTML, CSS and JavaScript snippets anywhere on your site — site-wide, per page, or by smart conditions — with error protection, revisions and no upsells.
- * Version:           1.0.0
+ * Version:           2.0.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            ScriptDock
@@ -26,7 +26,7 @@ if ( ! defined( 'SCRIPTDOCK_UPDATE_REPO' ) ) {
 	define( 'SCRIPTDOCK_UPDATE_REPO', 'onlee-agency/scriptdock' );
 }
 
-define( 'SCRIPTDOCK_VERSION', '1.0.0' );
+define( 'SCRIPTDOCK_VERSION', '2.0.0' );
 define( 'SCRIPTDOCK_FILE', __FILE__ );
 define( 'SCRIPTDOCK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCRIPTDOCK_URL', plugin_dir_url( __FILE__ ) );
