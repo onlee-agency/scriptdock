@@ -202,7 +202,7 @@ export default function App( { boot } ) {
 								size="compact"
 								onClick={ () => revision( 'dismiss' ) }
 							>
-								{ __( 'Keep it', 'scriptdock' ) }
+								{ __( 'Keep the imported code', 'scriptdock' ) }
 							</Button>
 						</>
 					}

@@ -80,6 +80,23 @@ final class Settings_Controller extends \WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/safe-mode',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'switch_safe_mode' ),
+				'permission_callback' => $manage,
+				'args'                => array(
+					'on' => array(
+						'description' => __( 'Whether snippets stop for every visitor.', 'scriptdock' ),
+						'type'        => 'boolean',
+						'required'    => true,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/test-email',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -113,6 +130,59 @@ final class Settings_Controller extends \WP_REST_Controller {
 						'type'        => 'boolean',
 						'required'    => true,
 					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Whether Settings can let a role in here: it exists, and its people can
+	 * post unfiltered HTML (on a network only super admins can).
+	 *
+	 * @param string $role Role name.
+	 * @return array exists, ok, reason.
+	 */
+	private static function role_access( $role ) {
+		$object = get_role( $role );
+		if ( ! $object ) {
+			return array(
+				'exists' => false,
+				'ok'     => false,
+				'reason' => '',
+			);
+		}
+		$reason = '';
+		if ( is_multisite() ) {
+			$reason = __( 'On a network only super admins may post unfiltered HTML, so this role cannot be let in.', 'scriptdock' );
+		} elseif ( ! $object->has_cap( 'unfiltered_html' ) ) {
+			$reason = __( 'This role cannot post unfiltered HTML on this site, so it cannot be let in.', 'scriptdock' );
+		}
+		return array(
+			'exists' => true,
+			'ok'     => '' === $reason,
+			'reason' => $reason,
+		);
+	}
+
+	/**
+	 * Turns safe mode for every visitor on or off, straight away, outside
+	 * the rest of the settings.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public function switch_safe_mode( $request ) {
+		$on = (bool) $request['on'];
+		Settings::update( array( 'safe_mode' => $on ) );
+		Compiler::mark_dirty();
+		return rest_ensure_response(
+			array(
+				'item'   => $this->data(),
+				'notice' => array(
+					'code'    => $on ? 'safe_on' : 'safe_off',
+					'message' => $on
+						? __( 'Safe mode is on. Snippets are stopped for every visitor.', 'scriptdock' )
+						: __( 'Safe mode is off. Snippets are running again.', 'scriptdock' ),
 				),
 			)
 		);
@@ -251,7 +321,6 @@ final class Settings_Controller extends \WP_REST_Controller {
 				'revisions'           => (int) $settings['revisions'],
 				'delete_on_uninstall' => (bool) $settings['delete_on_uninstall'],
 				'modules'             => Settings::modules(),
-				'safe_mode'           => (bool) $settings['safe_mode'],
 				'alert_email'         => (string) $settings['alert_email'],
 				'test_mode_default'   => (bool) $settings['test_mode_default'],
 				'line_wrap'           => (bool) $settings['line_wrap'],
@@ -262,8 +331,8 @@ final class Settings_Controller extends \WP_REST_Controller {
 			// Where alerts go while no address is set.
 			'admin_email' => (string) get_option( 'admin_email' ),
 			'roles'       => array(
-				'shop'      => (bool) get_role( 'shop_manager' ),
-				'multisite' => is_multisite(),
+				'editor' => self::role_access( 'editor' ),
+				'shop'   => self::role_access( 'shop_manager' ),
 			),
 			'tour'        => \ScriptDock\Admin\Onboarding_Page::url(),
 			'types'   => $types,
@@ -275,10 +344,12 @@ final class Settings_Controller extends \WP_REST_Controller {
 				'current' => Page_Scripts::post_types(),
 			),
 			'safe'    => array(
-				'url'      => Safe_Mode::recovery_url(),
-				'forced'   => Safe_Mode::is_forced(),
-				'active'   => Safe_Mode::is_active(),
-				'constant' => "define( 'SCRIPTDOCK_SAFE_MODE', true );",
+				'url'       => Safe_Mode::recovery_url(),
+				'forced'    => Safe_Mode::is_forced(),
+				'active'    => Safe_Mode::is_active(),
+				// The Settings switch, which applies straight away.
+				'site_wide' => Safe_Mode::is_site_wide(),
+				'constant'  => "define( 'SCRIPTDOCK_SAFE_MODE', true );",
 			),
 			'tamper'  => array(
 				'on'        => Signer::enabled(),

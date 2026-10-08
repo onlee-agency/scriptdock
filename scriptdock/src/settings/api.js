@@ -53,3 +53,12 @@ export const testEmail = ( to ) =>
 		method: 'POST',
 		data: { to },
 	} );
+
+/**
+ * Turns safe mode for every visitor on or off, straight away.
+ *
+ * @param {boolean} on On.
+ * @return {Promise} { item, notice }.
+ */
+export const switchSafeMode = ( on ) =>
+	apiFetch( { path: `${ BASE }/safe-mode`, method: 'POST', data: { on } } );

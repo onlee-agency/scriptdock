@@ -37,15 +37,15 @@ final class Global_Scripts {
 	const ORDER_NOTICE = 'scriptdock_global_order_notice';
 
 	/**
-	 * Option keeping the code from before it was replaced by an import, so
-	 * it can be restored: newest first, at most REVISIONS_KEPT.
+	 * Option keeping the code from before the last import replaced it, so
+	 * it can be restored. It stays until it is restored or dismissed.
 	 */
 	const REVISIONS = 'scriptdock_global_revisions';
 
 	/**
-	 * How many earlier versions are kept.
+	 * How many earlier versions are kept: the one before the last import.
 	 */
-	const REVISIONS_KEPT = 5;
+	const REVISIONS_KEPT = 1;
 
 	/**
 	 * Where each area prints: hook and priority. The footer prints last.
@@ -191,13 +191,12 @@ final class Global_Scripts {
 		array_unshift(
 			$revisions,
 			array(
-				'time'      => time(),
-				'by'        => $user && $user->exists() ? $user->display_name : '',
-				'reason'    => sanitize_key( $reason ),
-				'head'      => (string) $data['head'],
-				'body'      => (string) $data['body'],
-				'footer'    => (string) $data['footer'],
-				'dismissed' => false,
+				'time'   => time(),
+				'by'     => $user && $user->exists() ? $user->display_name : '',
+				'reason' => sanitize_key( $reason ),
+				'head'   => (string) $data['head'],
+				'body'   => (string) $data['body'],
+				'footer' => (string) $data['footer'],
 			)
 		);
 		update_option( self::REVISIONS, array_slice( $revisions, 0, self::REVISIONS_KEPT ), false );
@@ -239,16 +238,14 @@ final class Global_Scripts {
 	}
 
 	/**
-	 * Hides the notice about a version; it can still be restored.
+	 * Keeps the code as it is and lets the earlier version go.
 	 *
 	 * @param int $index Version, 0 for the newest.
 	 */
 	public static function dismiss_revision( $index ) {
 		$revisions = self::revisions();
-		if ( isset( $revisions[ $index ] ) ) {
-			$revisions[ $index ]['dismissed'] = true;
-			update_option( self::REVISIONS, $revisions, false );
-		}
+		unset( $revisions[ $index ] );
+		update_option( self::REVISIONS, array_values( $revisions ), false );
 	}
 
 	/**

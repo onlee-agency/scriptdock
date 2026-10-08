@@ -884,7 +884,11 @@ $check( 'the toast says what was replaced', false !== strpos( $applied['notice']
 list( , $global_now ) = $call( 'GET', '/global' );
 $check( 'Header & Footer offers the code from before', is_array( $global_now['replaced'] ) && 0 === $global_now['replaced']['index'] );
 list( , $restored ) = $call( 'POST', '/global/revisions/0', array( 'action' => 'restore' ) );
-$check( 'and restoring puts it back, approved', '<meta name="rest-before-import">' === ScriptDock\Global_Scripts::get()['head'] && ScriptDock\Global_Scripts::is_trusted() && null === $restored['item']['replaced'] );
+$check( 'and restoring puts it back, approved, and lets the copy go', '<meta name="rest-before-import">' === ScriptDock\Global_Scripts::get()['head'] && ScriptDock\Global_Scripts::is_trusted() && null === $restored['item']['replaced'] && ! ScriptDock\Global_Scripts::revisions() );
+// Keeping the imported code deletes the copy too.
+ScriptDock\Global_Scripts::keep_revision( 'import' );
+list( , $kept ) = $call( 'POST', '/global/revisions/0', array( 'action' => 'dismiss' ) );
+$check( 'keeping the imported code deletes the saved copy', null === $kept['item']['replaced'] && ! ScriptDock\Global_Scripts::revisions() );
 update_option( ScriptDock\Settings::OPTION, $settings_before );
 ScriptDock\Settings::flush();
 ScriptDock\Global_Scripts::save( $global_before );
@@ -958,12 +962,15 @@ $reset_safe = static function () {
 	$prop->setAccessible( true );
 	$prop->setValue( null, null );
 };
-$call( 'POST', '/settings', array( 'values' => array( 'safe_mode' => true ) ) );
+list( , $safe_on ) = $call( 'POST', '/settings/safe-mode', array( 'on' => true ) );
 $reset_safe();
-$check( 'the Safe mode switch stops snippets for everyone', ScriptDock\Safe_Mode::is_active() && ScriptDock\Safe_Mode::is_site_wide() );
-$call( 'POST', '/settings', array( 'values' => array( 'safe_mode' => false ) ) );
+$check( 'the Safe mode switch stops snippets for everyone, straight away', ScriptDock\Safe_Mode::is_active() && $safe_on['item']['safe']['site_wide'] );
+list( , $after_save ) = $call( 'POST', '/settings', array( 'values' => array( 'revisions' => 21 ) ) );
+$check( 'and Save settings leaves it as it is', $after_save['item']['safe']['site_wide'] && ! array_key_exists( 'safe_mode', $after_save['item']['values'] ) );
+list( , $safe_off ) = $call( 'POST', '/settings/safe-mode', array( 'on' => false ) );
 $reset_safe();
-$check( 'and off again', ! ScriptDock\Safe_Mode::is_active() );
+$check( 'and off again', ! ScriptDock\Safe_Mode::is_active() && 'Safe mode is off. Snippets are running again.' === $safe_off['notice']['message'], $safe_off['notice']['message'] );
+$check( 'each role says whether it can be let in', isset( $safe_off['item']['roles']['editor']['ok'] ) && $safe_off['item']['roles']['editor']['exists'] );
 // Access: editors only when let in, never PHP, never settings.
 $access_user = get_current_user_id();
 $access_ed   = wp_insert_user( array( 'user_login' => 'rest_test_access_editor', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );

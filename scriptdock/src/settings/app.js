@@ -107,6 +107,19 @@ export default function App( { boot } ) {
 			.finally( () => setBusy( '' ) );
 	};
 
+	// Safe mode applies straight away, outside the save bar.
+	const switchSafeMode = ( on ) => {
+		setConfirm( null );
+		setBusy( 'safe' );
+		api.switchSafeMode( on )
+			.then( ( result ) => {
+				setItem( result.item );
+				toast.show( { message: result.notice.message } );
+			} )
+			.catch( fail )
+			.finally( () => setBusy( '' ) );
+	};
+
 	const newLink = () => {
 		setConfirm( null );
 		setBusy( 'link' );
@@ -156,9 +169,12 @@ export default function App( { boot } ) {
 				>
 					<Switch
 						label={ __( 'Safe mode', 'scriptdock' ) }
-						checked={ item.safe.forced || draft.safe_mode }
+						checked={ item.safe.forced || item.safe.site_wide }
 						locked={ item.safe.forced }
-						onChange={ ( on ) => set( { safe_mode: on } ) }
+						busy={ busy === 'safe' }
+						onChange={ ( on ) =>
+							on ? setConfirm( 'safe' ) : switchSafeMode( false )
+						}
 					/>
 				</Row>
 				<Row
@@ -298,39 +314,29 @@ export default function App( { boot } ) {
 						{ __( 'Always on', 'scriptdock' ) }
 					</span>
 				</Row>
-				<Row
-					title={ __( 'Editors', 'scriptdock' ) }
-					text={ accessText(
-						__(
+				{ item.roles.editor.exists && (
+					<RoleRow
+						title={ __( 'Editors', 'scriptdock' ) }
+						text={ __(
 							'Can edit HTML, CSS and JavaScript. Never PHP.',
 							'scriptdock'
-						),
-						item.roles
-					) }
-				>
-					<Switch
-						label={ __( 'Editors', 'scriptdock' ) }
+						) }
+						access={ item.roles.editor }
 						checked={ draft.role_editor }
 						onChange={ ( on ) => set( { role_editor: on } ) }
 					/>
-				</Row>
-				{ item.roles.shop && (
-					<Row
+				) }
+				{ item.roles.shop.exists && (
+					<RoleRow
 						title={ __( 'Shop managers', 'scriptdock' ) }
-						text={ accessText(
-							__(
-								'The same as editors: HTML, CSS and JavaScript. Never PHP.',
-								'scriptdock'
-							),
-							item.roles
+						text={ __(
+							'The same as editors: HTML, CSS and JavaScript. Never PHP.',
+							'scriptdock'
 						) }
-					>
-						<Switch
-							label={ __( 'Shop managers', 'scriptdock' ) }
-							checked={ draft.role_shop }
-							onChange={ ( on ) => set( { role_shop: on } ) }
-						/>
-					</Row>
+						access={ item.roles.shop }
+						checked={ draft.role_shop }
+						onChange={ ( on ) => set( { role_shop: on } ) }
+					/>
 				) }
 			</Group>
 
@@ -647,6 +653,33 @@ export default function App( { boot } ) {
 			/>
 
 			<ConfirmDialog
+				open={ confirm === 'safe' }
+				title={ __(
+					'Stop all snippets for every visitor?',
+					'scriptdock'
+				) }
+				onCancel={ () => setConfirm( null ) }
+				actions={
+					<>
+						<Button
+							variant="secondary"
+							onClick={ () => setConfirm( null ) }
+						>
+							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
+						<Button
+							variant="danger-solid"
+							onClick={ () => switchSafeMode( true ) }
+						>
+							{ __( 'Turn on safe mode', 'scriptdock' ) }
+						</Button>
+					</>
+				}
+			>
+				{ __( 'Analytics and other tracking stop too.', 'scriptdock' ) }
+			</ConfirmDialog>
+
+			<ConfirmDialog
 				open={ confirm === 'link' }
 				title={ __( 'Make a new safe mode link?', 'scriptdock' ) }
 				onCancel={ () => setConfirm( null ) }
@@ -757,17 +790,38 @@ function Row( { id, title, text, wide, children } ) {
 }
 
 /**
- * What a role can do, and, on a network, why it may not take effect.
+ * A role Settings can let in. When the role cannot post unfiltered HTML
+ * here, the switch is locked and a gray line says why.
  *
- * @param {string} text  What the role can do.
- * @param {Object} roles shop, multisite.
- * @return {string} Text.
+ * @param {Object}   props          Props.
+ * @param {string}   props.title    Role.
+ * @param {string}   props.text     What it can do.
+ * @param {Object}   props.access   exists, ok, reason.
+ * @param {boolean}  props.checked  Let in.
+ * @param {Function} props.onChange Called with the new state.
+ * @return {Element} The row.
  */
-function accessText( text, roles ) {
-	return roles.multisite
-		? `${ text } ${ __(
-				'On a network only super admins may post unfiltered HTML, so this lets nobody else in.',
-				'scriptdock'
-			) }`
-		: text;
+function RoleRow( { title, text, access, checked, onChange } ) {
+	return (
+		<Row
+			title={ title }
+			text={
+				<>
+					{ text }
+					{ ! access.ok && (
+						<span className="sd-settings__locked-note">
+							{ access.reason }
+						</span>
+					) }
+				</>
+			}
+		>
+			<Switch
+				label={ title }
+				checked={ access.ok && checked }
+				locked={ ! access.ok }
+				onChange={ onChange }
+			/>
+		</Row>
+	);
 }

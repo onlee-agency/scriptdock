@@ -63,7 +63,7 @@ final class Content_Controller extends \WP_REST_Controller {
 						'minimum'     => 0,
 					),
 					'action' => array(
-						'description' => __( 'restore puts it back; dismiss hides its notice.', 'scriptdock' ),
+						'description' => __( 'restore puts it back; dismiss keeps the code as it is. Either way the saved copy is deleted.', 'scriptdock' ),
 						'type'        => 'string',
 						'enum'        => array( 'restore', 'dismiss' ),
 						'required'    => true,
@@ -244,10 +244,10 @@ final class Content_Controller extends \WP_REST_Controller {
 			);
 		}
 
-		// The newest version an import replaced, while its notice shows.
+		// The code the last import replaced, until it is restored or let go.
 		$replaced  = null;
 		$revisions = Global_Scripts::revisions();
-		if ( $revisions && 'import' === $revisions[0]['reason'] && empty( $revisions[0]['dismissed'] ) ) {
+		if ( $revisions && 'import' === $revisions[0]['reason'] ) {
 			$replaced = array(
 				'index' => 0,
 				/* translators: %s: time since, for example "2 hours ago". */
@@ -264,8 +264,8 @@ final class Content_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Puts back the Header & Footer code an import replaced, or hides the
-	 * notice about it.
+	 * Puts back the Header & Footer code an import replaced, or keeps the
+	 * code as it is. Either way the saved copy goes.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error

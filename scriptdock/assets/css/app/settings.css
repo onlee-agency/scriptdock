@@ -216,3 +216,9 @@
 .sd-app .sd-settings__advanced-body .sd-banner {
 	margin-block: 4px 10px;
 }
+
+.sd-app .sd-settings__locked-note {
+	color: var(--sd-gray-600);
+	font-size: 12px;
+	line-height: 18px;
+}

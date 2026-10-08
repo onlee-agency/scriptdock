@@ -284,11 +284,25 @@ Placeholders read in capitals (`%%CONTAINER_ID%%`). Snippets added before 2.0 ma
     - When the file has settings or Header & Footer code: a checkbox, off by default, "Also apply settings and Header & Footer code from this file", and under it a gray line such as "Replaces: Settings, Header, Footer". Only areas with code in the file are replaced. The safe mode key is never imported. The Header & Footer code it replaces is kept, and Header & Footer shows "An import replaced this code" with **Restore the code from before**.
     - Imported snippets always arrive **switched off** and tagged `imported`. Adding them opens Snippets filtered to that tag, with the toast "N snippets imported, all switched off".
   - **Export:** a checklist ("N of M selected", All snippets), an "Include settings and Header & Footer code" switch (never the safe mode key), and **Download N snippets** (JSON). The command-line equivalent is shown under it.
-- **Settings:** sections for Safety, Editor, Access and Data, with a sticky Save/Discard bar.
-  - Safety holds the safe mode switch, the secret link (Try the link / Copy link), auto-disable on fatal, and email alerts (with Send a test).
-  - Editor holds test mode by default, wrap long lines, and code size.
-  - Access holds Editors (never PHP) and Shop managers.
-  - Data holds keep data on uninstall and restart the tour.
+- **Settings:** four groups (Safety, Editor, Access, Data), then **Advanced**, closed until opened. A sticky bar ("All settings saved" / "Unsaved changes", Discard, **Save settings**, ⌘S) saves everything except the Safe mode switch.
+  - **Safety**
+    - **Safe mode** stops snippets for every visitor. It applies straight away, outside the save bar.
+      - Turning it on asks first: "Stop all snippets for every visitor?" / "Analytics and other tracking stop too." with **Turn on safe mode** (destructive) and Cancel.
+      - Turning it off needs no confirm; the toast reads "Safe mode is off. Snippets are running again."
+      - While it is on, every admin screen shows a notice with a link back here. When wp-config.php forces safe mode, the switch is locked and says so.
+    - **Secret safe mode link:** the link, "Opens the site with snippets off for your browser only…", then **Try the link** (new tab) and **Copy link**.
+    - Switch off snippets that cause a fatal error.
+    - **Email me when something breaks**, with **Send a test** and an address field. With no address, alerts go to the WordPress admin email, shown as the placeholder. Send a test uses the address typed, even before saving.
+  - **Editor:** start new snippets in test mode (snippets made in the editor; Library adds keep "Activate now"), wrap long lines, and code size Small / Medium / Large (12 / 13 / 15px). Wrapping and code size apply to **every code editor**: snippets, Pages and Header & Footer, for everyone.
+  - **Access:**
+    - Administrators: "Always on".
+    - **Editors:** "Can edit HTML, CSS and JavaScript. Never PHP."
+    - **Shop managers:** "The same as editors: HTML, CSS and JavaScript. Never PHP." Shown only when WooCommerce's role exists.
+    - Both are off by default and need `unfiltered_html`. When the role can't post unfiltered HTML on the site (or on a network), its switch is locked with a gray line saying why.
+    - The group ends with "Settings and Addon Modules stay with administrators."
+  - **What stays admin-only:** Settings, Addon Modules, the setup tour, and applying settings from an import. Editors and shop managers don't see those screens in the top bar or menu.
+  - **Data:** keep snippets if ScriptDock is deleted; Welcome tour **Start again**.
+  - **Advanced:** admin bar inspector, which content types get page code, serve CSS/JS as files, minify CSS, editor theme default, versions to keep, a new safe mode link (with the wp-config constant), tamper protection (with **Review** when snippets wait; the old "Approve all" button is gone), PHP snippets status, and the version.
 - **Addon Modules:** cards for Audience, Devices, Schedule and URL rules, all off by default. Turning one on adds its tab to the editor straight away.
   - Card descriptions: Audience "Show code only to logged-in or logged-out visitors." · Devices "Run code only on desktop, or on mobile and tablet." (the App's "desktop, tablet or mobile" is replaced to match the tab's two choices) · Schedule "Run code on certain days of the week." · URL rules "Also match pages by URL, including ones outside WordPress."
   - Turning a module off hides its tab only; its rules keep running. When N > 0 snippets carry those rules, an Off card adds a gray line under the status: "Rules in **N snippets** keep running." (12px `#6B6C69`; the link is 600 `#C2410C`). The link opens Snippets filtered to those snippets, with a "Module: <name>" chip to clear the filter.
