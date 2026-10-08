@@ -100,7 +100,10 @@ export default function App( { boot } ) {
 		{
 			key: 'file',
 			label: __( 'A file from another site', 'scriptdock' ),
-			sub: __( 'JSON export from ScriptDock or WPCode', 'scriptdock' ),
+			sub: __(
+				'JSON export from ScriptDock, WPCode or Code Snippets',
+				'scriptdock'
+			),
 		},
 		{
 			key: 'fresh',

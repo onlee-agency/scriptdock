@@ -342,6 +342,11 @@ Placeholders read in capitals (`%%CONTAINER_ID%%`). Snippets added before 2.0 ma
 ### 4.9 Global overlays
 - **⌘K command palette:** 640px, grouped into Go to / Actions / Snippets / Pages. ↑↓ moves and ↵ opens.
 - **Onboarding:** 720px, 4 steps: Welcome · Save your safe mode link · Bring your snippets (WPCode / file / fresh) · You're ready. It shows on first run and can be restarted from Settings.
+  - In the plugin it is a page of its own (the first visit to ScriptDock opens it; Settings → Start again reopens it), drawn as the 720px window on the warm canvas.
+  - Step 3 lists each snippet plugin found on the site ("N snippets found on this site"), then "A file from another site" / "JSON export from ScriptDock, WPCode or Code Snippets", then "Start fresh" / "Skip importing for now".
+  - Setup never imports by itself: "Review imported snippets" opens Import & Export with that plugin's "Ready to import" list open, and everything arrives switched off.
+  - "I've saved it" is always available and records the link as saved for the Overview checklist. "Email it to me at <address>" sits under the link.
+- **⌘K palette (as built):** Go to (every screen this person can open), Actions (New snippet; Turn on / Turn off safe mode for every visitor, administrators only, with the same confirm as Settings; Exit safe mode for this browser when the secret link is in use; Export snippets), Snippets, and Pages (pages, posts, products and categories, once something is typed). At most 14 rows.
 - **Toast:** an ink pill, bottom-centre, 4s, with an optional **Undo**, `role="status"`.
 - **Confirm dialog:** 460px. The destructive button is `#B32D2E`.
 - **Esc** closes the top-most overlay. **⌘S** saves the current screen.
