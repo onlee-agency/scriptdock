@@ -33,6 +33,23 @@ final class Capabilities {
 	const MANAGE_PHP = 'scriptdock_manage_php';
 
 	/**
+	 * Meta capability for ScriptDock's own settings (Settings, Addon
+	 * Modules, applying settings from an import). Always administrators,
+	 * even when Settings lets editors or shop managers use ScriptDock, so
+	 * nobody can widen their own access.
+	 */
+	const SETTINGS = 'scriptdock_settings';
+
+	/**
+	 * Roles Settings can let in, with the setting that does and the
+	 * capability that marks the role.
+	 */
+	const ROLE_GRANTS = array(
+		'editor'       => array( 'role_editor', 'edit_others_posts' ),
+		'shop_manager' => array( 'role_shop', 'manage_woocommerce' ),
+	);
+
+	/**
 	 * Hooks the capability mapper.
 	 */
 	public static function init() {
@@ -52,12 +69,12 @@ final class Capabilities {
 	 */
 	public static function map_meta_cap( $caps, $cap, $user_id ) {
 		$caps     = (array) $caps;
-		$wants    = array_intersect( array( self::MANAGE, self::MANAGE_PHP ), array_merge( array( $cap ), $caps ) );
+		$wants    = array_intersect( array( self::MANAGE, self::MANAGE_PHP, self::SETTINGS ), array_merge( array( $cap ), $caps ) );
 		if ( ! $wants ) {
 			return $caps;
 		}
 
-		$caps = array_values( array_diff( $caps, array( self::MANAGE, self::MANAGE_PHP ) ) );
+		$caps = array_values( array_diff( $caps, array( self::MANAGE, self::MANAGE_PHP, self::SETTINGS ) ) );
 
 		if ( in_array( self::MANAGE_PHP, $wants, true ) && ! self::php_enabled() ) {
 			return array( 'do_not_allow' );
@@ -75,6 +92,16 @@ final class Capabilities {
 		 */
 		$required = (array) apply_filters( 'scriptdock_required_capabilities', array( 'manage_options', 'unfiltered_html' ) );
 
+		// Editors and shop managers, when Settings lets them in: HTML, CSS
+		// and JavaScript only, and only with unfiltered_html (which
+		// multisite gives to super admins alone).
+		if ( array( self::MANAGE ) === array_values( $wants ) ) {
+			$granted = self::granted_role( (int) $user_id );
+			if ( $granted ) {
+				$required = array( 'unfiltered_html', self::ROLE_GRANTS[ $granted ][1] );
+			}
+		}
+
 		if ( in_array( self::MANAGE_PHP, $wants, true ) && ! ( defined( 'SCRIPTDOCK_ALLOW_PHP_WITHOUT_FILE_EDIT' ) && SCRIPTDOCK_ALLOW_PHP_WITHOUT_FILE_EDIT ) ) {
 			$required[] = 'edit_plugins';
 		}
@@ -84,6 +111,35 @@ final class Capabilities {
 		}
 
 		return array_values( array_unique( $caps ) );
+	}
+
+	/**
+	 * The role through which Settings lets a user in, if any. Administrators
+	 * never need it.
+	 *
+	 * @param int $user_id User ID.
+	 * @return string Role, or ''.
+	 */
+	private static function granted_role( $user_id ) {
+		$user = $user_id ? get_userdata( $user_id ) : null;
+		if ( ! $user || in_array( 'administrator', (array) $user->roles, true ) ) {
+			return '';
+		}
+		foreach ( self::ROLE_GRANTS as $role => $grant ) {
+			if ( in_array( $role, (array) $user->roles, true ) && Settings::get( $grant[0] ) ) {
+				return $role;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Whether the current user may change ScriptDock's settings.
+	 *
+	 * @return bool
+	 */
+	public static function can_manage_settings() {
+		return current_user_can( self::SETTINGS );
 	}
 
 	/**

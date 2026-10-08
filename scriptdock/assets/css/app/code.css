@@ -256,7 +256,9 @@
 	block-size: 220px;
 	background: var(--sd-editor-bg);
 	color: var(--sd-editor-text);
-	font: 400 13px/22px var(--sd-font-mono);
+
+	/* Code size from Settings: 12, 13 or 15px. */
+	font: 400 var(--sd-code-size, 13px) / calc(var(--sd-code-size, 13px) + 9px) var(--sd-font-mono);
 	direction: ltr;
 }
 
@@ -291,7 +293,7 @@
 	z-index: 1;
 	margin: 0;
 	color: var(--sd-editor-gutter);
-	font: 400 13px/22px var(--sd-font-mono);
+	font: 400 var(--sd-code-size, 13px) / calc(var(--sd-code-size, 13px) + 9px) var(--sd-font-mono);
 	white-space: pre-wrap;
 	pointer-events: none;
 }

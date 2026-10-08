@@ -85,7 +85,7 @@ final class Onboarding_Page {
 	 * takes over a screen the reader was in the middle of.
 	 */
 	public static function maybe_redirect() {
-		if ( self::done() || wp_doing_ajax() || ! Capabilities::can_manage() ) {
+		if ( self::done() || wp_doing_ajax() || ! Capabilities::can_manage_settings() ) {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which screen was asked for.

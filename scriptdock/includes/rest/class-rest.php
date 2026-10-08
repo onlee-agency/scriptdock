@@ -66,4 +66,21 @@ final class Rest {
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
+
+	/**
+	 * Permission callback: may the current user change ScriptDock's
+	 * settings? Administrators only, whoever else may use ScriptDock.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public static function can_manage_settings() {
+		if ( Capabilities::can_manage_settings() ) {
+			return true;
+		}
+		return new \WP_Error(
+			'rest_forbidden',
+			__( 'Sorry, only administrators can change ScriptDock’s settings.', 'scriptdock' ),
+			array( 'status' => rest_authorization_required_code() )
+		);
+	}
 }

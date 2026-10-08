@@ -96,8 +96,8 @@ final class Admin {
 		add_submenu_page( self::MENU, __( 'Snippet Library', 'scriptdock' ), __( 'Library', 'scriptdock' ), $cap, Library_Page::SLUG, array( Library_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'Site files', 'scriptdock' ), __( 'Site files', 'scriptdock' ), $cap, Files_Page::SLUG, array( Files_Page::class, 'render' ) );
 		add_submenu_page( self::MENU, __( 'Import & Export', 'scriptdock' ), __( 'Import & Export', 'scriptdock' ), $cap, Tools_Page::SLUG, array( Tools_Page::class, 'render' ) );
-		add_submenu_page( self::MENU, __( 'Addon Modules', 'scriptdock' ), __( 'Addon Modules', 'scriptdock' ), $cap, Modules_Page::SLUG, array( Modules_Page::class, 'render' ) );
-		add_submenu_page( self::MENU, __( 'ScriptDock Settings', 'scriptdock' ), __( 'Settings', 'scriptdock' ), $cap, Settings_Page::SLUG, array( Settings_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'Addon Modules', 'scriptdock' ), __( 'Addon Modules', 'scriptdock' ), Capabilities::SETTINGS, Modules_Page::SLUG, array( Modules_Page::class, 'render' ) );
+		add_submenu_page( self::MENU, __( 'ScriptDock Settings', 'scriptdock' ), __( 'Settings', 'scriptdock' ), Capabilities::SETTINGS, Settings_Page::SLUG, array( Settings_Page::class, 'render' ) );
 
 		// The editor is reached from Snippets and New snippet, not the menu.
 		// It is registered under ScriptDock so WordPress routes it and keeps
@@ -250,7 +250,7 @@ final class Admin {
 						'indentUnit'     => 4,
 						'tabSize'        => 4,
 						'indentWithTabs' => true,
-						'lineWrapping'   => false,
+						'lineWrapping'   => (bool) Settings::get( 'line_wrap' ),
 					),
 				)
 			);
@@ -287,6 +287,11 @@ final class Admin {
 			echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'ScriptDock safe mode is on.', 'scriptdock' ) . '</strong> ';
 			if ( Safe_Mode::is_forced() ) {
 				esc_html_e( 'No snippets run anywhere on the site. Remove SCRIPTDOCK_SAFE_MODE from wp-config.php to turn it off.', 'scriptdock' );
+			} elseif ( Safe_Mode::is_site_wide() ) {
+				esc_html_e( 'No snippets run anywhere on the site, for any visitor.', 'scriptdock' );
+				if ( Capabilities::can_manage_settings() ) {
+					echo ' <a href="' . esc_url( Settings::page_url( 'safety' ) ) . '">' . esc_html__( 'Turn it off in Settings', 'scriptdock' ) . '</a>';
+				}
 			} else {
 				esc_html_e( 'No snippets run for your browser, so you can fix a broken snippet. Visitors are not affected.', 'scriptdock' );
 				echo ' <a class="button button-small" href="' . esc_url( Safe_Mode::toggle_url( false ) ) . '">' . esc_html__( 'Exit safe mode', 'scriptdock' ) . '</a>';

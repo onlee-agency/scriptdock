@@ -1,40 +1,27 @@
 /**
- * S13: Settings. Section nav on the left, cards on the right, one save bar
- * for everything that can be changed.
- *
- * The cards that explain safety read the site's own state; they are not
- * settings and have no switches.
+ * S13: Settings. How ScriptDock protects the site and who can use it, in
+ * four groups (Safety, Editor, Access, Data), then the older settings under
+ * Advanced, closed until opened. One bar saves them all.
  */
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
 	Banner,
 	Button,
-	Card,
 	Checkbox,
 	ConfirmDialog,
-	CopyChip,
+	Icon,
 	NumberStepper,
-	SaveBar,
 	SegmentedControl,
-	SettingsRow,
-	SwitchField,
+	StatusSaveBar,
+	Switch,
+	copyText,
 	cx,
 	useToast,
 } from '../components';
+import useLeaveGuard from '../editor/use-leave-guard';
 import * as api from './api';
-
-const SECTIONS = [
-	{ key: 'general', label: __( 'General', 'scriptdock' ) },
-	{ key: 'errors', label: __( 'Error protection', 'scriptdock' ) },
-	{ key: 'pages', label: __( 'Page scripts', 'scriptdock' ) },
-	{ key: 'performance', label: __( 'Performance', 'scriptdock' ) },
-	{ key: 'editor', label: __( 'Editor', 'scriptdock' ) },
-	{ key: 'safety', label: __( 'Safety & security', 'scriptdock' ) },
-	{ key: 'uninstall', label: __( 'Uninstall', 'scriptdock' ) },
-	{ key: 'about', label: __( 'About', 'scriptdock' ) },
-];
 
 /**
  * @param {Object} props      Props.
@@ -48,38 +35,76 @@ export default function App( { boot } ) {
 	const [ saving, setSaving ] = useState( false );
 	const [ confirm, setConfirm ] = useState( null );
 	const [ busy, setBusy ] = useState( '' );
+	const [ advanced, setAdvanced ] = useState(
+		() => window.location.hash === '#advanced'
+	);
+	const [ leaving, setLeaving ] = useState( null );
 	const dirty = JSON.stringify( draft ) !== JSON.stringify( item.values );
-
-	useEffect( () => {
-		const onKeyDown = ( event ) => {
-			const meta = event.metaKey || event.ctrlKey;
-			if ( ! meta || event.key !== 's' || event.defaultPrevented ) {
-				return;
-			}
-			event.preventDefault();
-			if ( dirty ) {
-				save();
-			}
-		};
-		document.addEventListener( 'keydown', onKeyDown );
-		return () => document.removeEventListener( 'keydown', onKeyDown );
-	} );
+	const guard = useLeaveGuard( dirty, setLeaving );
 
 	const set = ( change ) => setDraft( ( old ) => ( { ...old, ...change } ) );
-
 	const fail = ( error ) =>
 		toast.show( { tone: 'error', message: api.errorMessage( error ) } );
 
 	const save = () => {
+		if ( saving || ! dirty ) {
+			return;
+		}
 		setSaving( true );
 		api.saveSettings( draft )
 			.then( ( result ) => {
 				setItem( result.item );
 				setDraft( result.item.values );
-				toast.show( { message: result.notice.message } );
+				toast.show( { message: __( 'Settings saved', 'scriptdock' ) } );
 			} )
 			.catch( fail )
 			.finally( () => setSaving( false ) );
+	};
+	const saveRef = useRef();
+	saveRef.current = save;
+
+	useEffect( () => {
+		const onKeyDown = ( event ) => {
+			if (
+				( event.metaKey || event.ctrlKey ) &&
+				! event.altKey &&
+				event.key.toLowerCase() === 's' &&
+				! event.defaultPrevented
+			) {
+				event.preventDefault();
+				saveRef.current();
+			}
+		};
+		document.addEventListener( 'keydown', onKeyDown );
+		return () => document.removeEventListener( 'keydown', onKeyDown );
+	}, [] );
+
+	const copyLink = () =>
+		copyText( item.safe.url )
+			.then( () => {
+				api.safeLinkKept();
+				toast.show( {
+					message: __( 'Safe mode link copied', 'scriptdock' ),
+				} );
+			} )
+			.catch( () =>
+				toast.show( {
+					tone: 'error',
+					message: __(
+						'The link could not be copied. Select it and copy it yourself.',
+						'scriptdock'
+					),
+				} )
+			);
+
+	const sendTest = () => {
+		setBusy( 'email' );
+		api.testEmail( draft.alert_email )
+			.then( ( result ) =>
+				toast.show( { message: result.notice.message } )
+			)
+			.catch( fail )
+			.finally( () => setBusy( '' ) );
 	};
 
 	const newLink = () => {
@@ -94,109 +119,309 @@ export default function App( { boot } ) {
 			.finally( () => setBusy( '' ) );
 	};
 
+	const types = [
+		{ value: '12', label: __( 'Small', 'scriptdock' ) },
+		{ value: '13', label: __( 'Medium', 'scriptdock' ) },
+		{ value: '15', label: __( 'Large', 'scriptdock' ) },
+	];
+
 	return (
 		<div className="sd-settings">
 			<div className="sd-settings__head">
-				<h1 className="sd-screen__title">
+				<h1 className="sd-settings__title">
 					{ __( 'Settings', 'scriptdock' ) }
 				</h1>
+				<p className="sd-settings__intro">
+					{ __(
+						'How ScriptDock protects your site and who can use it.',
+						'scriptdock'
+					) }
+				</p>
 			</div>
 
-			<div className="sd-settings__layout">
-				<nav
-					className="sd-settings__nav"
-					aria-label={ __( 'Settings sections', 'scriptdock' ) }
+			<Group id="safety" label={ __( 'Safety', 'scriptdock' ) }>
+				<Row
+					title={ __( 'Safe mode', 'scriptdock' ) }
+					text={
+						item.safe.forced
+							? __(
+									'Forced on for everyone by SCRIPTDOCK_SAFE_MODE in wp-config.php.',
+									'scriptdock'
+								)
+							: __(
+									'Stops snippets for every visitor until you turn it off.',
+									'scriptdock'
+								)
+					}
 				>
-					<ul>
-						{ SECTIONS.map( ( section ) => (
-							<li key={ section.key }>
-								<a href={ `#sd-${ section.key }` }>
-									{ section.label }
-									{ section.key === 'safety' &&
-										item.tamper.review > 0 && (
-											<span className="sd-settings__count">
-												{ item.tamper.review }
-											</span>
-										) }
-								</a>
-							</li>
-						) ) }
-					</ul>
-				</nav>
-
-				<div className="sd-settings__cards">
-					<Card
-						anchor="sd-general"
-						title={ __( 'General', 'scriptdock' ) }
-					>
-						<SettingsRow
-							title={ __( 'Admin bar inspector', 'scriptdock' ) }
-							description={ __(
-								'Shows which snippets ran on the page you are looking at, for admins only.',
-								'scriptdock'
-							) }
-						>
-							<SwitchField
-								label={ __(
-									'Show the inspector',
+					<Switch
+						label={ __( 'Safe mode', 'scriptdock' ) }
+						checked={ item.safe.forced || draft.safe_mode }
+						locked={ item.safe.forced }
+						onChange={ ( on ) => set( { safe_mode: on } ) }
+					/>
+				</Row>
+				<Row
+					id="safe-mode"
+					title={ __( 'Secret safe mode link', 'scriptdock' ) }
+					text={
+						<>
+							<span className="sd-settings__link" dir="ltr">
+								{ item.safe.url }
+							</span>
+							<span className="sd-settings__link-note">
+								{ __(
+									'Opens the site with snippets off for your browser only, so you can fix it. Keep it somewhere outside the site.',
 									'scriptdock'
 								) }
-								checked={ draft.admin_bar }
-								onChange={ ( on ) => set( { admin_bar: on } ) }
-							/>
-						</SettingsRow>
-					</Card>
-
-					<Card
-						anchor="sd-errors"
-						title={ __( 'Error protection', 'scriptdock' ) }
+							</span>
+						</>
+					}
+				>
+					<Button
+						size="sm"
+						href={ item.safe.url }
+						target="_blank"
+						rel="noreferrer"
 					>
-						<SettingsRow
-							title={ __(
-								'Switch off code that crashes',
+						{ __( 'Try the link', 'scriptdock' ) }
+					</Button>
+					<Button size="sm" onClick={ copyLink }>
+						{ __( 'Copy link', 'scriptdock' ) }
+					</Button>
+				</Row>
+				<Row
+					title={ __(
+						'Switch off snippets that cause a fatal error',
+						'scriptdock'
+					) }
+					text={ __(
+						'The site stays up and the snippet is flagged on Overview.',
+						'scriptdock'
+					) }
+				>
+					<Switch
+						label={ __( 'Auto disable', 'scriptdock' ) }
+						checked={ draft.auto_disable }
+						onChange={ ( on ) => set( { auto_disable: on } ) }
+					/>
+				</Row>
+				<Row
+					title={
+						<>
+							{ __(
+								'Email me when something breaks',
 								'scriptdock'
 							) }
-							description={ __(
-								'A PHP snippet that causes a fatal error is switched off, so the site keeps working.',
-								'scriptdock'
-							) }
-						>
-							<SwitchField
-								label={ __( 'Switch it off', 'scriptdock' ) }
-								checked={ draft.auto_disable }
-								onChange={ ( on ) =>
-									set( { auto_disable: on } )
+							<button
+								type="button"
+								className="sd-settings__inline-link"
+								aria-busy={ busy === 'email' || undefined }
+								onClick={ sendTest }
+							>
+								{ __( 'Send a test', 'scriptdock' ) }
+							</button>
+						</>
+					}
+					text={
+						draft.error_email ? (
+							<input
+								type="email"
+								className="sd-input sd-settings__email"
+								aria-label={ __( 'Alert email', 'scriptdock' ) }
+								value={ draft.alert_email }
+								placeholder={ item.admin_email }
+								onChange={ ( event ) =>
+									set( { alert_email: event.target.value } )
 								}
 							/>
-						</SettingsRow>
-						<SettingsRow
-							title={ __(
-								'Email me when that happens',
-								'scriptdock'
-							) }
-							description={ sprintf(
-								/* translators: %s: email address. */
-								__( 'Sent to %s.', 'scriptdock' ),
-								item.email
-							) }
-						>
-							<SwitchField
-								label={ __( 'Send the email', 'scriptdock' ) }
-								checked={ draft.error_email }
-								onChange={ ( on ) =>
-									set( { error_email: on } )
-								}
-							/>
-						</SettingsRow>
-					</Card>
+						) : null
+					}
+				>
+					<Switch
+						label={ __( 'Email alerts', 'scriptdock' ) }
+						checked={ draft.error_email }
+						onChange={ ( on ) => set( { error_email: on } ) }
+					/>
+				</Row>
+			</Group>
 
-					<Card
-						anchor="sd-pages"
-						title={ __( 'Page scripts', 'scriptdock' ) }
-						subtitle={ __(
-							'Which content types get their own code box in the editor.',
+			<Group id="editor" label={ __( 'Editor', 'scriptdock' ) }>
+				<Row
+					title={ __(
+						'Start new snippets in test mode',
+						'scriptdock'
+					) }
+					text={ __(
+						'Only admins see them until you turn test mode off.',
+						'scriptdock'
+					) }
+				>
+					<Switch
+						label={ __( 'Test mode default', 'scriptdock' ) }
+						checked={ draft.test_mode_default }
+						onChange={ ( on ) => set( { test_mode_default: on } ) }
+					/>
+				</Row>
+				<Row title={ __( 'Wrap long lines', 'scriptdock' ) }>
+					<Switch
+						label={ __( 'Wrap long lines', 'scriptdock' ) }
+						checked={ draft.line_wrap }
+						onChange={ ( on ) => set( { line_wrap: on } ) }
+					/>
+				</Row>
+				<Row title={ __( 'Code size', 'scriptdock' ) }>
+					<SegmentedControl
+						label={ __( 'Code size', 'scriptdock' ) }
+						value={ String( draft.code_size ) }
+						onChange={ ( size ) =>
+							set( { code_size: Number( size ) } )
+						}
+						options={ types }
+					/>
+				</Row>
+			</Group>
+
+			<Group
+				id="access"
+				label={ __( 'Access', 'scriptdock' ) }
+				note={ __(
+					'Settings and Addon Modules stay with administrators.',
+					'scriptdock'
+				) }
+			>
+				<Row
+					title={ __( 'Administrators', 'scriptdock' ) }
+					text={ __( 'Always have full access.', 'scriptdock' ) }
+				>
+					<span className="sd-settings__always">
+						{ __( 'Always on', 'scriptdock' ) }
+					</span>
+				</Row>
+				<Row
+					title={ __( 'Editors', 'scriptdock' ) }
+					text={ accessText(
+						__(
+							'Can edit HTML, CSS and JavaScript. Never PHP.',
+							'scriptdock'
+						),
+						item.roles
+					) }
+				>
+					<Switch
+						label={ __( 'Editors', 'scriptdock' ) }
+						checked={ draft.role_editor }
+						onChange={ ( on ) => set( { role_editor: on } ) }
+					/>
+				</Row>
+				{ item.roles.shop && (
+					<Row
+						title={ __( 'Shop managers', 'scriptdock' ) }
+						text={ accessText(
+							__(
+								'The same as editors: HTML, CSS and JavaScript. Never PHP.',
+								'scriptdock'
+							),
+							item.roles
+						) }
+					>
+						<Switch
+							label={ __( 'Shop managers', 'scriptdock' ) }
+							checked={ draft.role_shop }
+							onChange={ ( on ) => set( { role_shop: on } ) }
+						/>
+					</Row>
+				) }
+			</Group>
+
+			<Group id="data" label={ __( 'Data', 'scriptdock' ) }>
+				<Row
+					title={ __(
+						'Keep snippets if ScriptDock is deleted',
+						'scriptdock'
+					) }
+					text={ __(
+						'Turn off to remove every snippet and setting on uninstall.',
+						'scriptdock'
+					) }
+				>
+					<Switch
+						label={ __( 'Keep data', 'scriptdock' ) }
+						checked={ ! draft.delete_on_uninstall }
+						onChange={ ( on ) =>
+							set( { delete_on_uninstall: ! on } )
+						}
+					/>
+				</Row>
+				<Row
+					title={ __( 'Welcome tour', 'scriptdock' ) }
+					text={ __(
+						'Show the four setup steps again.',
+						'scriptdock'
+					) }
+				>
+					<Button size="sm" href={ item.tour }>
+						{ __( 'Start again', 'scriptdock' ) }
+					</Button>
+				</Row>
+			</Group>
+
+			<section
+				id="advanced"
+				className={ cx(
+					'sd-settings__advanced',
+					advanced && 'is-open'
+				) }
+			>
+				<button
+					type="button"
+					className="sd-settings__advanced-toggle"
+					aria-expanded={ advanced }
+					aria-controls="sd-settings-advanced"
+					onClick={ () => setAdvanced( ! advanced ) }
+				>
+					<span className="sd-settings__advanced-text">
+						<span className="sd-settings__overline">
+							{ __( 'Advanced', 'scriptdock' ) }
+						</span>
+						<span className="sd-settings__advanced-sub">
+							{ __(
+								'Admin bar, page code, performance, editor theme, history, and how the site is protected.',
+								'scriptdock'
+							) }
+						</span>
+					</span>
+					<Icon
+						name={ advanced ? 'chevron-up' : 'chevron-down' }
+						size={ 18 }
+						stroke={ 2 }
+					/>
+				</button>
+				<div
+					id="sd-settings-advanced"
+					className="sd-settings__advanced-body"
+					hidden={ ! advanced }
+				>
+					<Row
+						title={ __( 'Admin bar inspector', 'scriptdock' ) }
+						text={ __(
+							'Shows which snippets ran on the page you are looking at, for admins only.',
 							'scriptdock'
 						) }
+					>
+						<Switch
+							label={ __( 'Admin bar inspector', 'scriptdock' ) }
+							checked={ draft.admin_bar }
+							onChange={ ( on ) => set( { admin_bar: on } ) }
+						/>
+					</Row>
+					<Row
+						title={ __( 'Page code', 'scriptdock' ) }
+						text={ __(
+							'Which content types get their own page code, in Pages and when editing them.',
+							'scriptdock'
+						) }
+						wide
 					>
 						<div className="sd-settings__checks">
 							{ item.types.map( ( type ) => (
@@ -222,288 +447,204 @@ export default function App( { boot } ) {
 								/>
 							) ) }
 						</div>
-					</Card>
-
-					<Card
-						anchor="sd-performance"
-						title={ __( 'Performance', 'scriptdock' ) }
+					</Row>
+					<Row
+						title={ __(
+							'Serve CSS and JS as files',
+							'scriptdock'
+						) }
+						text={ sprintf(
+							/* translators: %s: folder the files are written to. */
+							__(
+								'Files load faster than inline code and can be cached by the browser. Written to %s.',
+								'scriptdock'
+							),
+							item.files.path
+						) }
 					>
-						<SettingsRow
-							title={ __(
-								'Serve CSS and JS as files',
-								'scriptdock'
-							) }
-							description={ sprintf(
-								/* translators: %s: folder the files are written to. */
-								__(
-									'Cached files load faster than inline code and can be cached by the browser. Written to %s.',
-									'scriptdock'
-								),
-								item.files.path
-							) }
-						>
-							<SwitchField
-								label={ __( 'Use files', 'scriptdock' ) }
-								checked={ draft.asset_files }
-								onChange={ ( on ) =>
-									set( { asset_files: on } )
-								}
-							/>
-						</SettingsRow>
-						<SettingsRow
-							title={ __( 'Minify CSS', 'scriptdock' ) }
-							description={ __(
-								'Strips comments and spacing from CSS snippets as they are served.',
-								'scriptdock'
-							) }
-						>
-							<SwitchField
-								label={ __( 'Minify', 'scriptdock' ) }
-								checked={ draft.minify_css }
-								onChange={ ( on ) => set( { minify_css: on } ) }
-							/>
-						</SettingsRow>
-					</Card>
-
-					<Card
-						anchor="sd-editor"
-						title={ __( 'Editor', 'scriptdock' ) }
-					>
-						<SettingsRow
-							title={ __( 'Theme', 'scriptdock' ) }
-							description={ __(
-								'The default for everyone; each person can switch it in the editor.',
-								'scriptdock'
-							) }
-						>
-							<SegmentedControl
-								label={ __( 'Editor theme', 'scriptdock' ) }
-								value={ draft.editor_theme }
-								onChange={ ( theme ) =>
-									set( { editor_theme: theme } )
-								}
-								options={ [
-									{
-										value: 'default',
-										label: __( 'Light', 'scriptdock' ),
-									},
-									{
-										value: 'dark',
-										label: __( 'Dark', 'scriptdock' ),
-									},
-								] }
-							/>
-						</SettingsRow>
-						<SettingsRow
-							title={ __( 'Versions to keep', 'scriptdock' ) }
-							description={ __(
-								'Older versions stay in a snippet’s history so you can put them back.',
-								'scriptdock'
-							) }
-						>
-							<NumberStepper
-								label={ __( 'Versions', 'scriptdock' ) }
-								value={ draft.revisions }
-								min={ 0 }
-								max={ 200 }
-								onChange={ ( revisions ) =>
-									set( { revisions } )
-								}
-							/>
-						</SettingsRow>
-					</Card>
-
-					<Card
-						anchor="sd-safety"
-						title={ __( 'Safe mode', 'scriptdock' ) }
-						subtitle={ __(
-							'A private link that stops every snippet running for your browser, so a broken site can still be fixed.',
+						<Switch
+							label={ __( 'Serve as files', 'scriptdock' ) }
+							checked={ draft.asset_files }
+							onChange={ ( on ) => set( { asset_files: on } ) }
+						/>
+					</Row>
+					<Row
+						title={ __( 'Minify CSS', 'scriptdock' ) }
+						text={ __(
+							'Strips comments and spacing from CSS snippets as they are served.',
 							'scriptdock'
 						) }
 					>
-						<CopyChip
-							value={ item.safe.url }
-							onCopy={ api.safeLinkKept }
+						<Switch
+							label={ __( 'Minify CSS', 'scriptdock' ) }
+							checked={ draft.minify_css }
+							onChange={ ( on ) => set( { minify_css: on } ) }
 						/>
-						<p className="sd-settings__hint">
-							{ __(
-								'Keep this somewhere safe, outside the site. Anyone with the link can turn snippets off for themselves.',
-								'scriptdock'
-							) }
-						</p>
-						<div className="sd-settings__row">
-							<Button
-								size="compact"
-								loading={ busy === 'link' }
-								loadingLabel={ __( 'Making…', 'scriptdock' ) }
-								onClick={ () => setConfirm( 'link' ) }
-							>
-								{ __( 'Make a new link', 'scriptdock' ) }
-							</Button>
-							<code className="sd-settings__code">
-								{ item.safe.constant }
-							</code>
-						</div>
-						{ item.safe.forced && (
-							<Banner tone="warning" inline>
-								{ __(
-									'Safe mode is forced on for everyone by that constant in wp-config.php.',
-									'scriptdock'
-								) }
-							</Banner>
+					</Row>
+					<Row
+						title={ __( 'Editor theme', 'scriptdock' ) }
+						text={ __(
+							'The default for everyone; each person can switch it in the editor.',
+							'scriptdock'
 						) }
-					</Card>
-
-					<Card title={ __( 'Tamper protection', 'scriptdock' ) }>
-						<p className="sd-settings__state">
-							<Badge
-								tone={ item.tamper.on ? 'success' : 'warning' }
-								size="sm"
-							>
-								{ item.tamper.on
-									? __( 'On', 'scriptdock' )
-									: __( 'Off', 'scriptdock' ) }
-							</Badge>
-							{ item.tamper.on
-								? __(
+					>
+						<SegmentedControl
+							label={ __( 'Editor theme', 'scriptdock' ) }
+							value={ draft.editor_theme }
+							onChange={ ( theme ) =>
+								set( { editor_theme: theme } )
+							}
+							options={ [
+								{
+									value: 'default',
+									label: __( 'Light', 'scriptdock' ),
+								},
+								{
+									value: 'dark',
+									label: __( 'Dark', 'scriptdock' ),
+								},
+							] }
+						/>
+					</Row>
+					<Row
+						title={ __( 'Versions to keep', 'scriptdock' ) }
+						text={ __(
+							'Older versions stay in a snippet’s history so you can put them back.',
+							'scriptdock'
+						) }
+					>
+						<NumberStepper
+							label={ __( 'Versions', 'scriptdock' ) }
+							value={ draft.revisions }
+							min={ 0 }
+							max={ 200 }
+							onChange={ ( revisions ) => set( { revisions } ) }
+						/>
+					</Row>
+					<Row
+						title={ __( 'New safe mode link', 'scriptdock' ) }
+						text={
+							<>
+								{ __(
+									'Makes a new secret link; the old one stops working. To force safe mode from wp-config.php:',
+									'scriptdock'
+								) }{ ' ' }
+								<code className="sd-settings__code">
+									{ item.safe.constant }
+								</code>
+							</>
+						}
+					>
+						<Button
+							size="sm"
+							loading={ busy === 'link' }
+							loadingLabel={ __( 'Making…', 'scriptdock' ) }
+							onClick={ () => setConfirm( 'link' ) }
+						>
+							{ __( 'Make a new link', 'scriptdock' ) }
+						</Button>
+					</Row>
+					<Row
+						title={ __( 'Tamper protection', 'scriptdock' ) }
+						text={
+							item.tamper.on
+								? `${ __(
 										'Snippets are signed, so code changed straight in the database does not run.',
 										'scriptdock'
-									)
-								: item.tamper.off_note }
-						</p>
-						{ item.tamper.on && (
-							<p className="sd-settings__hint">
-								{ item.tamper.source }
-							</p>
-						) }
-						{ item.tamper.review > 0 && (
-							<Banner
-								tone="danger"
-								compact
-								className="sd-banner--side-actions"
-								actions={
-									<>
-										<Button
-											size="compact"
-											variant="outline"
-											href={ item.tamper.review_url }
-										>
-											{ __( 'Review', 'scriptdock' ) }
-										</Button>
-										<Button
-											size="compact"
-											variant="danger"
-											onClick={ () =>
-												setConfirm( 'approve' )
-											}
-										>
-											{ __(
-												'Approve all',
-												'scriptdock'
-											) }
-										</Button>
-									</>
-								}
-							>
-								{ sprintf(
-									/* translators: %d: number of snippets. */
-									_n(
-										'%d snippet is waiting for review.',
-										'%d snippets are waiting for review.',
-										item.tamper.review,
-										'scriptdock'
-									),
-									item.tamper.review
-								) }
-							</Banner>
-						) }
-					</Card>
-
-					<Card title={ __( 'PHP snippets', 'scriptdock' ) }>
-						<p className="sd-settings__state">
-							<Badge
-								tone={
-									item.php.available ? 'success' : 'warning'
-								}
-								size="sm"
-							>
-								{ item.php.available
-									? __( 'Available', 'scriptdock' )
-									: __( 'Unavailable', 'scriptdock' ) }
-							</Badge>
-							{ item.php.available
-								? __(
-										'You can write and run PHP snippets on this site.',
-										'scriptdock'
-									)
-								: item.php.reason }
-						</p>
-						<ul className="sd-settings__constants">
-							{ item.php.constants.map( ( line ) => (
-								<li key={ line }>
-									<code>{ line }</code>
-								</li>
-							) ) }
-						</ul>
-					</Card>
-
-					<Card
-						anchor="sd-uninstall"
-						title={ __( 'Uninstall', 'scriptdock' ) }
-						className={ cx(
-							'sd-settings__danger',
-							draft.delete_on_uninstall && 'is-armed'
-						) }
+									) } ${ item.tamper.source }`
+								: item.tamper.off_note
+						}
 					>
-						<SettingsRow
-							title={ __(
-								'Delete everything when the plugin is deleted',
-								'scriptdock'
-							) }
-							description={ __(
-								'Snippets, the code on your pages, settings and files all go with it. Deactivating the plugin never deletes anything.',
-								'scriptdock'
-							) }
+						<Badge
+							tone={ item.tamper.on ? 'success' : 'warning' }
+							size="sm"
 						>
-							<SwitchField
-								label={ __( 'Delete my data', 'scriptdock' ) }
-								checked={ draft.delete_on_uninstall }
-								onChange={ ( on ) =>
-									set( { delete_on_uninstall: on } )
-								}
-							/>
-						</SettingsRow>
-					</Card>
-
-					<Card
-						anchor="sd-about"
-						title={ __( 'About', 'scriptdock' ) }
-					>
-						<p className="sd-settings__state">
+							{ item.tamper.on
+								? __( 'On', 'scriptdock' )
+								: __( 'Off', 'scriptdock' ) }
+						</Badge>
+					</Row>
+					{ item.tamper.review > 0 && (
+						<Banner
+							tone="danger"
+							compact
+							actions={
+								<Button
+									size="compact"
+									variant="outline"
+									href={ item.tamper.review_url }
+								>
+									{ __( 'Review', 'scriptdock' ) }
+								</Button>
+							}
+						>
 							{ sprintf(
-								/* translators: %s: version number. */
-								__( 'ScriptDock %s', 'scriptdock' ),
-								item.about.version
+								/* translators: %d: number of snippets. */
+								_n(
+									'%d snippet is waiting for review.',
+									'%d snippets are waiting for review.',
+									item.tamper.review,
+									'scriptdock'
+								),
+								item.tamper.review
 							) }
-						</p>
-						<div className="sd-settings__badges">
-							{ item.about.badges.map( ( badge ) => (
-								<Badge key={ badge } tone="muted" size="sm">
-									{ badge }
-								</Badge>
-							) ) }
-						</div>
-					</Card>
+						</Banner>
+					) }
+					<Row
+						title={ __( 'PHP snippets', 'scriptdock' ) }
+						text={
+							<>
+								{ item.php.available
+									? __(
+											'You can write and run PHP snippets on this site. To switch them off, or to allow them without file editing:',
+											'scriptdock'
+										)
+									: item.php.reason }
+								{ item.php.available &&
+									item.php.constants.map( ( line ) => (
+										<code
+											key={ line }
+											className="sd-settings__code"
+										>
+											{ line }
+										</code>
+									) ) }
+							</>
+						}
+					>
+						<Badge
+							tone={ item.php.available ? 'success' : 'warning' }
+							size="sm"
+						>
+							{ item.php.available
+								? __( 'Available', 'scriptdock' )
+								: __( 'Unavailable', 'scriptdock' ) }
+						</Badge>
+					</Row>
+					<Row
+						title={ sprintf(
+							/* translators: %s: version number. */
+							__( 'ScriptDock %s', 'scriptdock' ),
+							item.about.version
+						) }
+						text={ item.about.badges.join( ' · ' ) }
+					/>
 				</div>
-			</div>
+			</section>
 
-			{ dirty && (
-				<SaveBar
-					saving={ saving }
-					onDiscard={ () => setDraft( item.values ) }
-					onSave={ save }
-				/>
-			) }
+			<StatusSaveBar
+				tone={ dirty ? 'dirty' : 'saved' }
+				text={
+					dirty
+						? __( 'Unsaved changes', 'scriptdock' )
+						: __( 'All settings saved', 'scriptdock' )
+				}
+				onDiscard={ () => setDraft( item.values ) }
+				onSave={ save }
+				saveLabel={ __( 'Save settings', 'scriptdock' ) }
+				saveDisabled={ ! dirty }
+				saving={ saving }
+			/>
 
 			<ConfirmDialog
 				open={ confirm === 'link' }
@@ -530,31 +671,103 @@ export default function App( { boot } ) {
 			</ConfirmDialog>
 
 			<ConfirmDialog
-				open={ confirm === 'approve' }
-				title={ __( 'Approve every waiting snippet?', 'scriptdock' ) }
-				onCancel={ () => setConfirm( null ) }
+				open={ !! leaving }
+				title={ __( 'Discard unsaved changes?', 'scriptdock' ) }
+				onCancel={ () => setLeaving( null ) }
 				actions={
 					<>
 						<Button
 							variant="secondary"
-							onClick={ () => setConfirm( null ) }
+							onClick={ () => setLeaving( null ) }
 						>
-							{ __( 'Cancel', 'scriptdock' ) }
+							{ __( 'Keep editing', 'scriptdock' ) }
 						</Button>
 						<Button
-							variant="primary"
-							href={ item.tamper.review_url }
+							variant="danger-solid"
+							onClick={ () => guard.leave( leaving ) }
 						>
-							{ __( 'Review them first', 'scriptdock' ) }
+							{ __( 'Discard changes', 'scriptdock' ) }
 						</Button>
 					</>
 				}
 			>
 				{ __(
-					'Approving marks the code as it stands now as trusted. Only do that if you changed your security keys or moved the site yourself — otherwise look at the changes first.',
+					'You have changes that are not saved yet. If you leave now, they are lost.',
 					'scriptdock'
 				) }
 			</ConfirmDialog>
 		</div>
 	);
+}
+
+/**
+ * A group of settings under an overline: Safety, Editor, Access, Data.
+ *
+ * @param {Object}  props          Props.
+ * @param {string}  props.id       Anchor.
+ * @param {string}  props.label    Overline.
+ * @param {string}  props.note     Line under the rows.
+ * @param {Element} props.children Rows.
+ * @return {Element} The group.
+ */
+function Group( { id, label, note, children } ) {
+	return (
+		<section
+			id={ id }
+			className="sd-settings__group"
+			aria-labelledby={ `sd-settings-${ id }` }
+		>
+			<h2 id={ `sd-settings-${ id }` } className="sd-settings__overline">
+				{ label }
+			</h2>
+			<div className="sd-settings__rows">{ children }</div>
+			{ note && <p className="sd-settings__note">{ note }</p> }
+		</section>
+	);
+}
+
+/**
+ * One setting: what it is on the left, its control on the right.
+ *
+ * @param {Object}  props          Props.
+ * @param {string}  props.id       Anchor.
+ * @param {Element} props.title    Name.
+ * @param {Element} props.text     Line under it.
+ * @param {boolean} props.wide     The control takes its own line.
+ * @param {Element} props.children Control.
+ * @return {Element} The row.
+ */
+function Row( { id, title, text, wide, children } ) {
+	return (
+		<div
+			id={ id }
+			className={ cx( 'sd-settings__row', wide && 'is-wide' ) }
+		>
+			<span className="sd-settings__row-text">
+				<span className="sd-settings__row-title">{ title }</span>
+				{ text && (
+					<span className="sd-settings__row-sub">{ text }</span>
+				) }
+			</span>
+			{ children && (
+				<span className="sd-settings__row-control">{ children }</span>
+			) }
+		</div>
+	);
+}
+
+/**
+ * What a role can do, and, on a network, why it may not take effect.
+ *
+ * @param {string} text  What the role can do.
+ * @param {Object} roles shop, multisite.
+ * @return {string} Text.
+ */
+function accessText( text, roles ) {
+	return roles.multisite
+		? `${ text } ${ __(
+				'On a network only super admins may post unfiltered HTML, so this lets nobody else in.',
+				'scriptdock'
+			) }`
+		: text;
 }

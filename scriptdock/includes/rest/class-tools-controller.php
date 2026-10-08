@@ -7,6 +7,7 @@
 
 namespace ScriptDock\Rest;
 
+use ScriptDock\Capabilities;
 use ScriptDock\Compiler;
 use ScriptDock\Import_Export;
 use ScriptDock\Migrator;
@@ -274,7 +275,7 @@ final class Tools_Controller extends \WP_REST_Controller {
 				'counts'   => $counts,
 				'warnings' => $read['warnings'],
 				// Settings and Header & Footer areas the file could replace.
-				'extras'   => array_values( Import_Export::extras( $read ) ),
+				'extras'   => Capabilities::can_manage_settings() ? array_values( Import_Export::extras( $read ) ) : array(),
 			)
 		);
 	}
@@ -302,7 +303,8 @@ final class Tools_Controller extends \WP_REST_Controller {
 			)
 		);
 		$results['skipped'] = array_merge( $read['warnings'], $results['skipped'] );
-		$results['applied'] = $request['extras'] ? Import_Export::apply_extras( $read ) : array();
+		// Settings stay with administrators, whoever else may import snippets.
+		$results['applied'] = $request['extras'] && Capabilities::can_manage_settings() ? Import_Export::apply_extras( $read ) : array();
 		Compiler::rebuild();
 		self::remember( $results );
 		return rest_ensure_response( $this->results( $results, $read['from'] ) );

@@ -935,6 +935,57 @@ list( , $new_link ) = $call( 'POST', '/settings/safe-link' );
 $check( 'a new safe mode link replaces the old one', $new_link['item']['safe']['url'] !== $old_link );
 list( , $chosen ) = $call( 'POST', '/settings', array( 'values' => array( 'safe_mode_key' => 'aaaaaaaaaaaaaaaaaaaaaaaa' ) ) );
 $check( 'nobody can choose the safe mode key', $chosen['item']['safe']['url'] === $new_link['item']['safe']['url'] );
+// 2.0 settings: what Settings saves, and what each does.
+list( , $two ) = $call( 'POST', '/settings', array( 'values' => array( 'code_size' => 14, 'alert_email' => 'not an email', 'line_wrap' => true, 'test_mode_default' => true ) ) );
+$check( 'code size takes only Small, Medium or Large, and a bad address is dropped', 13 === $two['item']['values']['code_size'] && '' === $two['item']['values']['alert_email'] && $two['item']['values']['line_wrap'] && $two['item']['values']['test_mode_default'], wp_json_encode( $two['item']['values'] ) );
+list( , $two ) = $call( 'POST', '/settings', array( 'values' => array( 'code_size' => 15, 'alert_email' => 'alerts@example.com' ) ) );
+$check( 'and keeps good values', 15 === $two['item']['values']['code_size'] && 'alerts@example.com' === ScriptDock\Crash_Email::recipient() );
+$check( 'the screen knows the fallback address and the setup tour', '' !== $two['item']['admin_email'] && false !== strpos( $two['item']['tour'], 'scriptdock-setup' ) );
+$sent_to = null;
+$catch   = static function ( $return, $atts ) use ( &$sent_to ) {
+	$sent_to = $atts['to'];
+	return true;
+};
+add_filter( 'pre_wp_mail', $catch, 10, 2 );
+list( $status, $tested ) = $call( 'POST', '/settings/test-email', array( 'to' => 'typed@example.com' ) );
+$check( 'Send a test goes to the address typed in', 200 === $status && 'typed@example.com' === $sent_to && 'Test alert sent to typed@example.com' === $tested['notice']['message'], (string) $status );
+list( $status ) = $call( 'POST', '/settings/test-email', array( 'to' => 'nope' ) );
+$check( 'and refuses an address that is not one', 400 === $status, (string) $status );
+remove_filter( 'pre_wp_mail', $catch, 10 );
+// Safe mode for every visitor.
+$reset_safe = static function () {
+	$prop = new ReflectionProperty( ScriptDock\Safe_Mode::class, 'active' );
+	$prop->setAccessible( true );
+	$prop->setValue( null, null );
+};
+$call( 'POST', '/settings', array( 'values' => array( 'safe_mode' => true ) ) );
+$reset_safe();
+$check( 'the Safe mode switch stops snippets for everyone', ScriptDock\Safe_Mode::is_active() && ScriptDock\Safe_Mode::is_site_wide() );
+$call( 'POST', '/settings', array( 'values' => array( 'safe_mode' => false ) ) );
+$reset_safe();
+$check( 'and off again', ! ScriptDock\Safe_Mode::is_active() );
+// Access: editors only when let in, never PHP, never settings.
+$access_user = get_current_user_id();
+$access_ed   = wp_insert_user( array( 'user_login' => 'rest_test_access_editor', 'user_pass' => wp_generate_password(), 'role' => 'editor' ) );
+wp_set_current_user( $access_ed );
+$check( 'an editor has no access by default', ! ScriptDock\Capabilities::can_manage() );
+ScriptDock\Settings::update( array( 'role_editor' => true ) );
+wp_set_current_user( $access_ed );
+$check( 'let in, an editor can manage HTML, CSS and JavaScript', ScriptDock\Capabilities::can_manage() );
+$check( 'but never PHP', ! ScriptDock\Capabilities::can_manage_php() );
+$check( 'and never the settings', ! ScriptDock\Capabilities::can_manage_settings() );
+list( $status ) = $call( 'GET', '/settings' );
+$check( 'so the settings answer no', 403 === $status, (string) $status );
+list( $status ) = $call( 'POST', '/settings/modules', array( 'module' => 'url', 'on' => true ) );
+$check( 'Addon Modules too', 403 === $status, (string) $status );
+list( $status ) = $call( 'GET', '/snippets' );
+$check( 'while the snippets answer', 200 === $status, (string) $status );
+wp_set_current_user( $access_user );
+ScriptDock\Settings::update( array( 'role_editor' => false ) );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $access_ed );
+$check( 'an administrator can always manage settings', ScriptDock\Capabilities::can_manage_settings() );
+ScriptDock\Settings::update( array( 'alert_email' => '', 'code_size' => 13, 'line_wrap' => false, 'test_mode_default' => false, 'safe_mode' => false ) );
 $modules_before = ScriptDock\Settings::modules();
 list( , $mods ) = $call( 'POST', '/settings', array( 'values' => array( 'modules' => array( 'audience' => true, 'bogus' => true ) ) ) );
 $check( 'addon modules save, unknown ones are dropped', array( 'audience' => true, 'devices' => false, 'schedule' => false, 'url' => false ) === $mods['item']['values']['modules'], wp_json_encode( $mods['item']['values']['modules'] ) );

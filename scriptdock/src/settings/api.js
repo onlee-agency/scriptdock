@@ -40,3 +40,16 @@ export const approveAll = ( ids ) =>
 		method: 'POST',
 		data: { action: 'approve', ids },
 	} );
+
+/**
+ * Sends a test error alert.
+ *
+ * @param {string} to Address; the saved one when empty.
+ * @return {Promise} { notice }.
+ */
+export const testEmail = ( to ) =>
+	apiFetch( {
+		path: `${ BASE }/test-email`,
+		method: 'POST',
+		data: { to },
+	} );

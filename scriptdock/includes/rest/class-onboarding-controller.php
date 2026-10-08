@@ -35,7 +35,7 @@ final class Onboarding_Controller extends \WP_REST_Controller {
 	 * Registers the routes.
 	 */
 	public function register_routes() {
-		$manage = array( Rest::class, 'can_manage' );
+		$manage = array( Rest::class, 'can_manage_settings' );
 
 		register_rest_route(
 			$this->namespace,

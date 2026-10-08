@@ -58,8 +58,22 @@ final class Settings {
 			'delete_on_uninstall' => false,
 			'safe_mode_key'       => '',
 			'modules'             => array_fill_keys( self::MODULES, false ),
+			// 2.0: safe mode for every visitor, the alert address, editor
+			// preferences and who else may use ScriptDock.
+			'safe_mode'           => false,
+			'alert_email'         => '',
+			'test_mode_default'   => false,
+			'line_wrap'           => false,
+			'code_size'           => 13,
+			'role_editor'         => false,
+			'role_shop'           => false,
 		);
 	}
+
+	/**
+	 * Code sizes Settings offers: Small, Medium, Large.
+	 */
+	const CODE_SIZES = array( 12, 13, 15 );
 
 	/**
 	 * Which addon modules are on.
@@ -187,6 +201,13 @@ final class Settings {
 			'delete_on_uninstall' => ! empty( $input['delete_on_uninstall'] ),
 			'safe_mode_key'       => self::sanitize_key_value( $input, $current ),
 			'modules'             => self::sanitize_modules( $input, $current ),
+			'safe_mode'           => ! empty( $input['safe_mode'] ),
+			'alert_email'         => isset( $input['alert_email'] ) && is_email( trim( (string) $input['alert_email'] ) ) ? sanitize_email( trim( (string) $input['alert_email'] ) ) : '',
+			'test_mode_default'   => ! empty( $input['test_mode_default'] ),
+			'line_wrap'           => ! empty( $input['line_wrap'] ),
+			'code_size'           => isset( $input['code_size'] ) && in_array( (int) $input['code_size'], self::CODE_SIZES, true ) ? (int) $input['code_size'] : $defaults['code_size'],
+			'role_editor'         => ! empty( $input['role_editor'] ),
+			'role_shop'           => ! empty( $input['role_shop'] ),
 		);
 
 		self::$cache = null;

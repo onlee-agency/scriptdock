@@ -115,7 +115,7 @@ final class Safe_Mode {
 			return self::$active;
 		}
 
-		if ( defined( 'SCRIPTDOCK_SAFE_MODE' ) && SCRIPTDOCK_SAFE_MODE ) {
+		if ( ( defined( 'SCRIPTDOCK_SAFE_MODE' ) && SCRIPTDOCK_SAFE_MODE ) || self::is_site_wide() ) {
 			self::$active = true;
 			return true;
 		}
@@ -141,6 +141,15 @@ final class Safe_Mode {
 		}
 
 		return self::$active;
+	}
+
+	/**
+	 * Whether safe mode is switched on for every visitor in Settings.
+	 *
+	 * @return bool
+	 */
+	public static function is_site_wide() {
+		return (bool) Settings::get( 'safe_mode' );
 	}
 
 	/**

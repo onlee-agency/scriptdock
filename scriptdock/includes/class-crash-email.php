@@ -46,21 +46,26 @@ final class Crash_Email {
 	 *
 	 * @param \WP_Post $post  Snippet post.
 	 * @param array    $error Error data: message, line, time, url.
+	 * @param bool     $test  A test from Settings: the subject says so.
+	 * @param string   $to    Address, instead of the one in Settings.
 	 * @return string The address it went to, or '' when nothing was sent.
 	 */
-	public static function send( $post, array $error ) {
-		$to = get_option( 'admin_email' );
-		if ( ! is_email( $to ) ) {
+	public static function send( $post, array $error, $test = false, $to = '' ) {
+		$to = is_email( $to ) ? $to : self::recipient();
+		if ( '' === $to ) {
 			return '';
 		}
 
 		$site    = wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES );
-		$subject = sprintf(
-			/* translators: 1: site name, 2: snippet title. */
-			__( '[%1$s] ScriptDock switched off “%2$s”', 'scriptdock' ),
-			$site,
-			$post->post_title
-		);
+		$subject = $test
+			/* translators: %s: site name. */
+			? sprintf( __( '[%s] ScriptDock test alert: nothing was switched off', 'scriptdock' ), $site )
+			: sprintf(
+				/* translators: 1: site name, 2: snippet title. */
+				__( '[%1$s] ScriptDock switched off “%2$s”', 'scriptdock' ),
+				$site,
+				$post->post_title
+			);
 
 		$html = self::html( $post, $error, $site );
 		$text = self::text( $post, $error, $site );
@@ -81,6 +86,47 @@ final class Crash_Email {
 		remove_filter( 'wp_mail_content_type', $type );
 
 		return $sent ? $to : '';
+	}
+
+	/**
+	 * Where alerts go: the address in Settings, or the site's admin email.
+	 *
+	 * @return string Address, or '' when neither is a valid one.
+	 */
+	public static function recipient() {
+		$to = (string) Settings::get( 'alert_email' );
+		if ( ! is_email( $to ) ) {
+			$to = (string) get_option( 'admin_email' );
+		}
+		return is_email( $to ) ? $to : '';
+	}
+
+	/**
+	 * "Send a test": the alert as it looks, about an example snippet, with
+	 * a subject that says nothing happened.
+	 *
+	 * @param string $to Address, instead of the one in Settings.
+	 * @return string The address it went to, or '' when it could not be sent.
+	 */
+	public static function send_test( $to = '' ) {
+		$post = new \WP_Post(
+			(object) array(
+				'ID'         => 0,
+				'post_title' => __( 'Example snippet', 'scriptdock' ),
+				'post_type'  => Post_Type::NAME,
+			)
+		);
+		return self::send(
+			$post,
+			array(
+				'message' => __( 'This is a test. Real alerts show the error here.', 'scriptdock' ),
+				'line'    => 12,
+				'url'     => home_url( '/' ),
+				'time'    => time(),
+			),
+			true,
+			$to
+		);
 	}
 
 	/**

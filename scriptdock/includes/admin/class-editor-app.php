@@ -215,6 +215,8 @@ final class Editor_App {
 		$snippet           = new Snippet();
 		$snippet->type     = $type;
 		$snippet->location = Registry::default_location( $type );
+		// "Start new snippets in test mode" in Settings.
+		$snippet->options['test_mode'] = (bool) Settings::get( 'test_mode_default' );
 		return ( new Snippets_Controller() )->blank( $snippet );
 	}
 

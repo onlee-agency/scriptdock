@@ -9,6 +9,7 @@ namespace ScriptDock\Rest;
 
 use ScriptDock\Capabilities;
 use ScriptDock\Compiler;
+use ScriptDock\Crash_Email;
 use ScriptDock\Page_Scripts;
 use ScriptDock\Safe_Mode;
 use ScriptDock\Settings;
@@ -42,7 +43,7 @@ final class Settings_Controller extends \WP_REST_Controller {
 	 * Registers the routes.
 	 */
 	public function register_routes() {
-		$manage = array( Rest::class, 'can_manage' );
+		$manage = array( Rest::class, 'can_manage_settings' );
 
 		register_rest_route(
 			$this->namespace,
@@ -79,6 +80,22 @@ final class Settings_Controller extends \WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/test-email',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'test_email' ),
+				'permission_callback' => $manage,
+				'args'                => array(
+					'to' => array(
+						'description' => __( 'Address to send the test to; the saved one when empty.', 'scriptdock' ),
+						'type'        => 'string',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/modules',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -96,6 +113,32 @@ final class Settings_Controller extends \WP_REST_Controller {
 						'type'        => 'boolean',
 						'required'    => true,
 					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * "Send a test": the error alert as it looks, about an example snippet.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function test_email( $request ) {
+		$to = trim( (string) $request['to'] );
+		if ( '' !== $to && ! is_email( $to ) ) {
+			return new \WP_Error( 'scriptdock_email', __( 'That email address does not look right.', 'scriptdock' ), array( 'status' => 400 ) );
+		}
+		$sent = Crash_Email::send_test( $to );
+		if ( '' === $sent ) {
+			return new \WP_Error( 'scriptdock_email_failed', __( 'The test alert could not be sent. Check that this site can send email.', 'scriptdock' ), array( 'status' => 500 ) );
+		}
+		return rest_ensure_response(
+			array(
+				'notice' => array(
+					'code'    => 'sent',
+					/* translators: %s: email address. */
+					'message' => sprintf( __( 'Test alert sent to %s', 'scriptdock' ), $sent ),
 				),
 			)
 		);
@@ -208,7 +251,21 @@ final class Settings_Controller extends \WP_REST_Controller {
 				'revisions'           => (int) $settings['revisions'],
 				'delete_on_uninstall' => (bool) $settings['delete_on_uninstall'],
 				'modules'             => Settings::modules(),
+				'safe_mode'           => (bool) $settings['safe_mode'],
+				'alert_email'         => (string) $settings['alert_email'],
+				'test_mode_default'   => (bool) $settings['test_mode_default'],
+				'line_wrap'           => (bool) $settings['line_wrap'],
+				'code_size'           => (int) $settings['code_size'],
+				'role_editor'         => (bool) $settings['role_editor'],
+				'role_shop'           => (bool) $settings['role_shop'],
 			),
+			// Where alerts go while no address is set.
+			'admin_email' => (string) get_option( 'admin_email' ),
+			'roles'       => array(
+				'shop'      => (bool) get_role( 'shop_manager' ),
+				'multisite' => is_multisite(),
+			),
+			'tour'        => \ScriptDock\Admin\Onboarding_Page::url(),
 			'types'   => $types,
 			'email'   => $user->user_email,
 			'files'   => array(

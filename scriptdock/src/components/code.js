@@ -237,7 +237,10 @@ function CodeEditor(
 			codemirror: {
 				...( base.codemirror || {} ),
 				lineNumbers: true,
-				lineWrapping: false,
+				// "Wrap long lines" in Settings.
+				lineWrapping: !! (
+					base.codemirror && base.codemirror.lineWrapping
+				),
 				readOnly,
 				// Lint underlines only; our gutter marks lines (no lint gutter).
 				gutters: [ 'CodeMirror-linenumbers' ],

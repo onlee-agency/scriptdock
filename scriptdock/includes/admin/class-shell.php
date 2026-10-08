@@ -73,6 +73,8 @@ final class Shell {
 			$all[] = 'scriptdock-' . $name;
 		}
 		wp_register_style( 'scriptdock-ui', false, $all, SCRIPTDOCK_VERSION );
+		// Code size from Settings, for every code editor.
+		wp_add_inline_style( 'scriptdock-code', '.sd-app{--sd-code-size:' . (int) Settings::get( 'code_size' ) . 'px}' );
 		wp_register_style( 'scriptdock-shell', $url . 'css/app/shell.css', array( 'scriptdock-button', 'scriptdock-overlay' ), Admin::asset_version( 'css/app/shell.css' ) );
 		wp_register_script( 'scriptdock-shell', $url . 'js/shell.js', array(), Admin::asset_version( 'js/shell.js' ), true );
 	}
@@ -174,7 +176,7 @@ final class Shell {
 			return admin_url( 'admin.php?page=' . $slug );
 		};
 
-		return array(
+		$sections = array(
 			'overview' => array(
 				'label' => __( 'Overview', 'scriptdock' ),
 				'url'   => $page( Overview_Page::SLUG ),
@@ -226,6 +228,13 @@ final class Shell {
 				'group' => 'more',
 			),
 		);
+
+		// Editors and shop managers let in through Settings do not see the
+		// screens that change settings.
+		if ( ! Capabilities::can_manage_settings() ) {
+			unset( $sections['modules'], $sections['settings'] );
+		}
+		return $sections;
 	}
 
 	/**
