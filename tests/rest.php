@@ -796,6 +796,18 @@ $check( 'a template that does not exist is not recorded', 201 === $status_bogus 
 list( , $described ) = $call( 'POST', '/snippets/describe', array( 'type' => 'html', 'location' => 'site_header', 'conditions' => $gtm_rules ) );
 $check( 'the setup modal can sum up the pages', 'pick' === $described['scope']['mode'] && 1 === count( $described['scope']['items'] ), wp_json_encode( $described['scope'] ) );
 
+WP_CLI::log( 'WordPress lists: the Code column' );
+$check( 'the column reads like the design', '2 page code · 1 snippet' === ScriptDock\Admin\Page_Column::words( 2, 1 ) && '3 snippets' === ScriptDock\Admin\Page_Column::words( 0, 3 ) && '' === ScriptDock\Admin\Page_Column::words( 0, 0 ) );
+$column_page = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'REST column page', 'post_status' => 'publish' ) );
+ScriptDock\Page_Scripts::save( $column_page, array( 'head' => '<meta name="rest-column">', 'footer' => '<!-- rest column -->' ) );
+$column_snip = $make_tracked( array( 'title' => 'REST column snippet', 'conditions' => array( 'enabled' => true, 'action' => 'show', 'groups' => array( array( array( 'rule' => 'post', 'operator' => 'is', 'value' => array( (string) $column_page ) ) ) ) ) ) );
+$check( 'a page with two slots and a snippet picked for it', '2 page code · 1 snippet' === ScriptDock\Admin\Page_Column::label( $column_page ), ScriptDock\Admin\Page_Column::label( $column_page ) );
+$actions = ScriptDock\Admin\Page_Column::row_actions( array( 'edit' => 'Edit', 'trash' => 'Trash' ), get_post( $column_page ) );
+$check( 'Page code sits right after Edit', array( 'edit', 'scriptdock_page_code', 'trash' ) === array_keys( $actions ) && false !== strpos( $actions['scriptdock_page_code'], 'data-post="' . $column_page . '"' ) );
+$slots = ScriptDock\Page_Scripts::slot_info();
+$check( 'each slot says where it prints and on which hook', 'wp_head · 50' === $slots[0]['hook']['after'] && 'the_content · before · 10' === $slots[2]['hook']['before'] && 'wp_footer · 21' === $slots[3]['hook']['after'] );
+wp_delete_post( $column_page, true );
+
 WP_CLI::log( 'Import & Export' );
 list( $status, $tools ) = $call( 'GET', '/tools' );
 $check( 'the import screen answers', 200 === $status && isset( $tools['sources'], $tools['export']['cli'] ) );

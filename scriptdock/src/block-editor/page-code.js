@@ -69,40 +69,44 @@ export function lineCount( code ) {
 }
 
 /**
- * How much of its own ScriptDock is doing on this page: code slots in use
- * plus site-wide snippets switched off. This is what the ember badge on the
- * toolbar button counts, and nought means the page is plain.
+ * How many slots (and the Content position) differ from what is saved:
+ * the box's "N unsaved".
  *
- * @param {Object} data  Page data.
- * @param {number} total How many site-wide snippets there are.
- * @return {number} Count.
+ * @param {Object} data  Page data being edited.
+ * @param {Object} saved Page data as saved.
+ * @return {number} Changes.
  */
-export function pageCount( data, total ) {
+export function unsavedCount( data, saved ) {
 	const slots = FIELDS.filter(
-		( field ) => data[ field ].trim() !== ''
+		( field ) => data[ field ] !== saved[ field ]
 	).length;
-	return slots + ( data.disable_all ? total : data.disable.length );
+	return slots + ( data.position !== saved.position ? 1 : 0 );
 }
 
 /**
  * The post's page code, and a way to change it.
  *
  * @param {string} metaKey Meta key page code is stored in.
- * @return {Object} { data, update, title, saving }.
+ * @return {Object} { data, saved, update, title, saving }.
  */
 export default function usePageCode( metaKey ) {
-	const { meta, title, saving } = useSelect( ( select ) => {
+	const { meta, savedMeta, title, saving } = useSelect( ( select ) => {
 		const editor = select( editorStore );
 		return {
 			meta: editor.getEditedPostAttribute( 'meta' ),
+			savedMeta: editor.getCurrentPostAttribute( 'meta' ),
 			title: editor.getEditedPostAttribute( 'title' ),
-			saving: editor.isSavingPost(),
+			saving: editor.isSavingPost() && ! editor.isAutosavingPost(),
 		};
 	}, [] );
 	const { editPost } = useDispatch( editorStore );
 	const data = useMemo(
 		() => read( meta ? meta[ metaKey ] : null ),
 		[ meta, metaKey ]
+	);
+	const saved = useMemo(
+		() => read( savedMeta ? savedMeta[ metaKey ] : null ),
+		[ savedMeta, metaKey ]
 	);
 
 	const update = useCallback(
@@ -116,5 +120,5 @@ export default function usePageCode( metaKey ) {
 		[ data, editPost, metaKey ]
 	);
 
-	return { data, update, title, saving };
+	return { data, saved, update, title, saving };
 }

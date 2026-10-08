@@ -31,6 +31,7 @@ const plugin = {
 		settings: path.resolve( __dirname, 'scriptdock/src/settings/index.js' ),
 		tools: path.resolve( __dirname, 'scriptdock/src/tools/index.js' ),
 		editor: path.resolve( __dirname, 'scriptdock/src/editor/index.js' ),
+		'wp-list': path.resolve( __dirname, 'scriptdock/src/wp-list/index.js' ),
 	},
 	output: {
 		...defaultConfig.output,

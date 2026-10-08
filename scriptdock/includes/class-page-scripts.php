@@ -87,6 +87,58 @@ final class Page_Scripts {
 	}
 
 	/**
+	 * The four places page code can go, as the editing screens show them:
+	 * label, the hook line for each position, and where it prints.
+	 *
+	 * @return array key, label, hook (before, after), where (before, after).
+	 */
+	public static function slot_info() {
+		$labels = array(
+			'head'    => __( 'Head', 'scriptdock' ),
+			'body'    => __( 'Body open', 'scriptdock' ),
+			'content' => __( 'Content', 'scriptdock' ),
+			'footer'  => __( 'Footer', 'scriptdock' ),
+		);
+		$where  = array(
+			'head'    => __( 'inside <head>', 'scriptdock' ),
+			'body'    => __( 'right after <body>', 'scriptdock' ),
+			'footer'  => __( 'before </body>', 'scriptdock' ),
+		);
+		$slots  = array();
+		foreach ( self::HOOKS as $key => $hook ) {
+			if ( 'content' === $key ) {
+				$slots[] = array(
+					'key'   => $key,
+					'label' => $labels[ $key ],
+					'hook'  => array(
+						'before' => $hook[0] . ' · before · ' . $hook[1],
+						'after'  => $hook[0] . ' · after · ' . $hook[1],
+					),
+					'where' => array(
+						'before' => __( 'just above the page content', 'scriptdock' ),
+						'after'  => __( 'just below the page content', 'scriptdock' ),
+					),
+				);
+				continue;
+			}
+			$line    = $hook[0] . ' · ' . $hook[1];
+			$slots[] = array(
+				'key'   => $key,
+				'label' => $labels[ $key ],
+				'hook'  => array(
+					'before' => $line,
+					'after'  => $line,
+				),
+				'where' => array(
+					'before' => $where[ $key ],
+					'after'  => $where[ $key ],
+				),
+			);
+		}
+		return $slots;
+	}
+
+	/**
 	 * Post types that can have page code.
 	 *
 	 * @return string[]

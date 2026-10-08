@@ -111,6 +111,10 @@ const FILE_EXTENSION = {
 	universal: 'php',
 };
 
+// One empty list for every editor without errors or marks, so a default
+// does not count as a change on each render (onLint would fire every time).
+const NONE = [];
+
 /**
  * The code editor: toolbar, CodeMirror and status bar.
  *
@@ -158,10 +162,10 @@ function CodeEditor(
 		theme = 'dark',
 		onThemeChange,
 		readOnly = false,
-		errors = [],
+		errors = NONE,
 		lintPhp,
 		onLint,
-		marks = [],
+		marks = NONE,
 		onSave,
 		smartTags = null,
 		toolbarExtra,

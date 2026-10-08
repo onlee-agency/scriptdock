@@ -8,7 +8,6 @@
 namespace ScriptDock\Admin;
 
 use ScriptDock\Capabilities;
-use ScriptDock\Compiler;
 use ScriptDock\Page_Scripts;
 use ScriptDock\Registry;
 use ScriptDock\Snippet;
@@ -70,7 +69,8 @@ final class Block_Editor {
 		$page  = self::applies( $post ) ? self::page_data( $post ) : null;
 
 		Shell::register();
-		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/block-editor.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/block-editor.css' ) );
+		wp_enqueue_style( 'scriptdock-page-code', SCRIPTDOCK_URL . 'assets/css/app/page-code.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/page-code.css' ) );
+		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/block-editor.css', array( 'scriptdock-page-code' ), Admin::asset_version( 'css/app/block-editor.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/block-editor.js', $asset['dependencies'], $asset['version'], true );
 		wp_set_script_translations( self::HANDLE, 'scriptdock' );
 		wp_add_inline_script(
@@ -87,7 +87,7 @@ final class Block_Editor {
 	}
 
 	/**
-	 * What the page scripts panel opens with.
+	 * What the sidebar and the page code box open with.
 	 *
 	 * @param \WP_Post $post Post being edited.
 	 * @return array
@@ -95,84 +95,21 @@ final class Block_Editor {
 	private static function page_data( $post ) {
 		// Also enqueues CodeMirror and wp.codeEditor. False when the viewer
 		// turned syntax highlighting off in their profile.
-		$editors = Admin::code_editor_settings( array( 'html', 'css', 'js' ) );
+		$editors = Admin::code_editor_settings( array( 'html' ) );
 
 		return array(
+			'postId'      => (int) $post->ID,
+			'path'        => wp_make_link_relative( (string) get_permalink( $post ) ),
 			'metaKey'     => Page_Scripts::META,
-			'slots'       => self::slots(),
-			'snippets'    => self::page_snippets(),
+			'slots'       => Page_Scripts::slot_info(),
 			'trusted'     => Page_Scripts::is_trusted( $post->ID, Page_Scripts::get( $post->ID ) ),
 			'codeEditors' => $editors ? $editors : null,
-			'smartTags'   => Editor_App::smart_tags(),
 			'theme'       => Editor_App::theme(),
-			'phpNote'     => __( 'PHP snippets that run everywhere start before WordPress knows which page is loading, so they cannot be switched off per page. Use conditional logic for those.', 'scriptdock' ),
-			'manageUrl'   => Snippets::list_url(),
-		);
-	}
-
-	/**
-	 * The four places page code can go, in page order.
-	 *
-	 * @return array key, label, language, title, description.
-	 */
-	private static function slots() {
-		return array(
-			array(
-				'key'         => 'head',
-				'label'       => __( 'Head', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'Head code for this page only', 'scriptdock' ),
-				'description' => __( 'Printed in the <head> of this page. It runs nowhere else.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'body',
-				'label'       => __( 'Body open', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'Body open code for this page only', 'scriptdock' ),
-				'description' => __( 'Printed right after the opening <body> tag, before anything your theme draws.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'content',
-				'label'       => __( 'Content', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'Content code for this page only', 'scriptdock' ),
-				'description' => __( 'HTML added just before or after the content, inside your theme’s layout. Choose the side in ScriptDock › Pages.', 'scriptdock' ),
-			),
-			array(
-				'key'         => 'footer',
-				'label'       => __( 'Footer', 'scriptdock' ),
-				'language'    => 'html',
-				'title'       => __( 'Footer code for this page only', 'scriptdock' ),
-				'description' => __( 'Printed before the closing </body> tag, after the page’s other scripts.', 'scriptdock' ),
+			'urls'        => array(
+				'pages'  => Pages_Page::url( 'post', $post->ID ),
+				'global' => admin_url( 'admin.php?page=' . Global_Page::SLUG ),
 			),
 		);
-	}
-
-	/**
-	 * Site-wide snippets that can be switched off on a single page: the ones
-	 * that run on the front end and are placed by ScriptDock rather than by
-	 * the writer.
-	 *
-	 * @return array id, title, type, typeLabel, location.
-	 */
-	private static function page_snippets() {
-		$labels = Registry::type_labels();
-		$list   = array();
-
-		foreach ( Compiler::get()['snippets'] as $id => $snippet ) {
-			if ( 'frontend' !== Compiler::context_for( $snippet['location'] ) || 'shortcode' === $snippet['location'] ) {
-				continue;
-			}
-			$list[] = array(
-				'id'        => (int) $id,
-				'title'     => $snippet['title'],
-				'type'      => $snippet['type'],
-				'typeLabel' => $labels[ $snippet['type'] ],
-				'location'  => Registry::location_label( $snippet['location'] ),
-				'editUrl'   => Snippets::edit_url( (int) $id ),
-			);
-		}
-		return $list;
 	}
 
 	/**

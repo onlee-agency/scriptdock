@@ -51,10 +51,24 @@ final class Page_Meta_Box {
 	 * @param \WP_Post $post      Post.
 	 */
 	public static function register( $post_type, $post ) {
-		if ( ! self::applies( $post_type ) || Block_Editor::applies( $post ) ) {
+		if ( ! self::applies( $post_type ) ) {
 			return;
 		}
-		add_meta_box( 'scriptdock-page-scripts', __( 'ScriptDock: page scripts', 'scriptdock' ), array( __CLASS__, 'render' ), $post_type, 'normal', 'low' );
+		// The block editor gets the same box at the foot of the post, drawn
+		// by its own bundle and saved with the post's Update button.
+		if ( Block_Editor::applies( $post ) ) {
+			add_meta_box( 'scriptdock-page-code', __( 'ScriptDock: page code', 'scriptdock' ), array( __CLASS__, 'render_block' ), $post_type, 'normal', 'low' );
+			return;
+		}
+		add_meta_box( 'scriptdock-page-scripts', __( 'ScriptDock: page code', 'scriptdock' ), array( __CLASS__, 'render' ), $post_type, 'normal', 'low' );
+	}
+
+	/**
+	 * The block editor's box: a mount point. It has no form fields, so the
+	 * post's own save never sends anything for it.
+	 */
+	public static function render_block() {
+		echo '<div id="sd-page-code-box" class="sd-app sd-pagebox-root"></div>';
 	}
 
 	/**
@@ -67,7 +81,8 @@ final class Page_Meta_Box {
 			return;
 		}
 		$screen = get_current_screen();
-		if ( ! $screen || ! self::applies( $screen->post_type ) ) {
+		// The block editor's box comes with the block editor bundle.
+		if ( ! $screen || ! self::applies( $screen->post_type ) || $screen->is_block_editor() ) {
 			return;
 		}
 		$editors = Admin::code_editor_settings( array( 'html', 'css', 'js' ) );

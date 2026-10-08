@@ -1,290 +1,305 @@
 /**
- * S08a and S08b: ScriptDock inside the block editor.
- *
- * The panel sits in WordPress's own sidebar, so it keeps the block editor's
- * measurements — 280px wide, 13px text, 2px radii, #e0e0e0 rules — while its
- * insides are ScriptDock components. Nothing here restyles Gutenberg itself.
- * The two rules outside .sd-app are for the toolbar button, which WordPress
- * draws for us and which only holds our dot and its badge.
+ * S08 in the block editor: the header button's gradient dot, the sidebar
+ * (counts and run order) and the page code box under the content. The
+ * modal and the position control come from page-code.css.
  */
 
-/* The toolbar button ---------------------------------------------------- */
+/* The header button ------------------------------------------------------ */
 
 .sd-sidebar-dot {
-	display: block;
-	width: 18px;
-	height: 18px;
+	display: inline-block;
+	inline-size: 12px;
+	block-size: 12px;
 	border-radius: 50%;
-	background: linear-gradient(135deg, #fb8e01, #c2410c);
+	background: linear-gradient(135deg, #fb8e01, #ff6400);
 }
 
-.sd-sidebar-icon {
-	position: relative;
-	display: block;
-	width: 18px;
-	height: 18px;
+/* The sidebar: 340px. WordPress sets 280px inline on the two wrappers,
+   so this wins only while ScriptDock's sidebar is the one open. */
+.interface-complementary-area__fill:has(.sd-sidebar),
+.interface-complementary-area:has(.sd-sidebar) {
+	inline-size: 340px !important;
 }
 
-.sd-sidebar-icon__badge {
-	position: absolute;
-	top: -7px;
-	inset-inline-end: -8px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 16px;
-	height: 16px;
-	padding: 0 4px;
-	box-sizing: border-box;
-	border: 1.5px solid #fff;
-	border-radius: 8px;
-	background: #ff6400;
-	color: #111;
-	font-size: 10px;
-	font-weight: 800;
-	line-height: 1;
-}
-
-/* The panel ------------------------------------------------------------- */
-
-.sd-app.sd-pagepanel {
-	font: var(--sd-text-small);
-	color: var(--sd-ink-900);
-}
-
-.sd-app.sd-pagepanel .sd-pagepanel__section {
+.sd-app.sd-runorder {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
-	padding: 14px 16px;
-	border-bottom: 1px solid var(--sd-gray-200);
+	gap: 18px;
+	padding: 16px;
 }
 
-.sd-app.sd-pagepanel .sd-pagepanel__section--last {
-	border-bottom: 0;
+.sd-app .sd-runorder__stats {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
 }
 
-.sd-app.sd-pagepanel .sd-pagepanel__heading {
+.sd-app .sd-runorder__stat {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 10px 8px;
+	border: 1px solid var(--sd-gray-200);
+	border-radius: 12px;
+	background: var(--sd-white);
+}
+
+.sd-app .sd-runorder__stat-number {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--sd-ink-900);
+	font: 800 18px/22px var(--sd-font-sans);
+}
+
+.sd-app .sd-runorder__stat-dot {
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--sd-gray-400);
+}
+
+.sd-app .sd-runorder__stat.is-runs .sd-runorder__stat-dot {
+	background: var(--sd-success);
+}
+
+.sd-app .sd-runorder__stat.is-conditional .sd-runorder__stat-dot {
+	background: var(--sd-warning);
+}
+
+.sd-app .sd-runorder__stat.is-editable .sd-runorder__stat-dot {
+	background: var(--sd-ember-500);
+}
+
+.sd-app .sd-runorder__stat-label {
 	color: var(--sd-gray-600);
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
+	font: 600 11px/14px var(--sd-font-sans);
+}
+
+.sd-app .sd-runorder__list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.sd-app .sd-runorder__overline {
+	margin-block-end: 6px;
+	color: var(--sd-gray-600);
+	font: 700 11px/16px var(--sd-font-sans);
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
-/* Page code rows -------------------------------------------------------- */
-
-.sd-app .sd-pagepanel__slots {
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.sd-app .sd-pagepanel__slot-open {
+.sd-app .sd-runorder__item {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	width: 100%;
-	padding: 5px 6px;
+	padding: 8px;
 	border: 0;
-	border-radius: var(--sd-radius-input);
+	border-radius: 10px;
 	background: none;
-	color: inherit;
-	font: inherit;
+	color: var(--sd-ink-900);
+	font: 500 13px/18px var(--sd-font-sans);
 	text-align: start;
 	cursor: pointer;
 }
 
-.sd-app .sd-pagepanel__slot-open:hover {
+.sd-app .sd-runorder__item:hover {
 	background: var(--sd-gray-100);
 }
 
-.sd-app .sd-pagepanel__slot-name {
-	min-width: 0;
+.sd-app .sd-runorder__item:focus-visible {
+	box-shadow: var(--sd-focus-ring);
+	outline: none;
+}
+
+.sd-app .sd-runorder__item.is-skipped {
+	color: var(--sd-gray-600);
+}
+
+.sd-app .sd-runorder__num {
+	inline-size: 16px;
+	color: var(--sd-gray-600);
+	font: 400 11px/16px var(--sd-font-mono);
+	text-align: end;
+}
+
+.sd-app .sd-runorder__dot {
+	flex-shrink: 0;
+	inline-size: 7px;
+	block-size: 7px;
+	border-radius: 50%;
+	background: var(--sd-gray-400);
+}
+
+.sd-app .sd-runorder__dot.is-page {
+	background: var(--sd-ember-500);
+}
+
+.sd-app .sd-runorder__name {
+	flex: 1;
+	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.sd-app .sd-pagepanel__slot-state {
+.sd-app .sd-runorder__state {
+	color: var(--sd-success-text);
+	font: 600 11px/14px var(--sd-font-sans);
+}
+
+.sd-app .sd-runorder__state.is-conditional {
+	color: var(--sd-warning-text);
+}
+
+.sd-app .sd-runorder__state.is-skipped {
+	color: var(--sd-gray-600);
+}
+
+.sd-app .sd-runorder__empty,
+.sd-app .sd-runorder__note {
+	margin: 0;
+	color: var(--sd-gray-600);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-runorder__foot {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	padding-block-start: 14px;
+	border-block-start: 1px solid var(--sd-gray-200);
+}
+
+/* The page code box under the content ------------------------------------ */
+
+#scriptdock-page-code .inside {
+	margin: 0;
+	padding: 0;
+}
+
+.sd-app .sd-pagebox {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 14px 16px 16px;
+}
+
+.sd-app .sd-pagebox__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--sd-gray-700);
+	font: 400 13px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-pagebox__unsaved {
+	margin-inline-start: auto;
+	color: var(--sd-ember-700);
+	font-weight: 600;
+}
+
+/* Tabs drawn the way WordPress draws them. */
+.sd-app .sd-pagebox__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+	border-block-end: 1px solid #dcdcde;
+}
+
+.sd-app .sd-pagebox__tablist {
+	display: flex;
+	gap: 4px;
+	margin-block-end: -1px;
+}
+
+.sd-app .sd-pagebox__tab {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	margin-inline-start: auto;
-	flex-shrink: 0;
-	color: var(--sd-gray-600);
-}
-
-.sd-app .sd-pagepanel__slot-state.is-filled {
-	color: var(--sd-gray-700);
-}
-
-.sd-app .sd-pagepanel__slot-dot {
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--sd-success);
-}
-
-.sd-app .sd-pagepanel__edit {
-	height: 36px;
-	margin-top: 4px;
-	border: 1px solid var(--sd-ink-900);
-	border-radius: 2px;
-	background: var(--sd-white);
-	color: var(--sd-ink-900);
-	font: inherit;
-	font-weight: 600;
+	padding: 8px 14px;
+	border: 1px solid transparent;
+	border-block-end: 0;
+	border-radius: 4px 4px 0 0;
+	background: transparent;
+	color: #50575e;
+	font: 500 13px/18px var(--sd-font-sans);
 	cursor: pointer;
 }
 
-.sd-app .sd-pagepanel__edit:hover {
-	background: var(--sd-gray-100);
-}
-
-/* Site-wide snippets ---------------------------------------------------- */
-
-.sd-app .sd-pagepanel__snippets {
-	display: flex;
-	flex-direction: column;
-	gap: 11px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.sd-app .sd-pagepanel__snippet {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.sd-app .sd-pagepanel__snippet-name {
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-/* Switched off here: said with a line through the name, never with
-   opacity, so the text keeps its contrast. */
-.sd-app .sd-pagepanel__snippet.is-off .sd-pagepanel__snippet-name {
-	color: var(--sd-gray-600);
-	text-decoration: line-through;
-}
-
-.sd-app .sd-pagepanel__snippet .sd-switch {
-	margin-inline-start: auto;
-	flex-shrink: 0;
-}
-
-.sd-app .sd-pagepanel__all {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding-top: 12px;
-	border-top: 1px solid var(--sd-gray-200);
-}
-
-.sd-app .sd-pagepanel__all .sd-switch {
-	margin-inline-start: auto;
-	flex-shrink: 0;
-}
-
-.sd-app .sd-pagepanel__empty,
-.sd-app .sd-pagepanel__note {
-	color: var(--sd-gray-600);
-	font-size: 12px;
-	line-height: 18px;
-}
-
-.sd-app .sd-pagepanel__manage {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	font-size: 12px;
-	font-weight: 600;
-}
-
-/* S08b · the Page code window ------------------------------------------- */
-
-.sd-app .sd-pagewin {
-	max-inline-size: 1040px;
-	block-size: min(720px, 86vh);
-}
-
-.sd-app .sd-pagewin .sd-modal__body {
-	display: flex;
-	min-block-size: 0;
-	padding: 0;
-}
-
-.sd-app .sd-pagewin__layout {
-	display: flex;
-	flex: 1;
-	min-inline-size: 0;
-	min-block-size: 0;
-}
-
-.sd-app .sd-pagewin__tabs {
-	inline-size: 210px;
-	flex-shrink: 0;
-	padding: 14px 10px;
-	border-inline-end: 1px solid var(--sd-gray-200);
-	background: var(--sd-gray-50);
-	overflow-y: auto;
-}
-
-.sd-app .sd-pagewin__panel {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: 14px;
-	min-inline-size: 0;
-	min-block-size: 0;
-	padding: 20px 24px;
-}
-
-.sd-app .sd-pagewin__intro {
-	display: flex;
-	flex-direction: column;
-	gap: 3px;
-}
-
-.sd-app .sd-pagewin__title {
-	font-size: 15px;
+.sd-app .sd-pagebox__tab[aria-selected="true"] {
+	border-color: #dcdcde;
+	background: var(--sd-white);
+	color: var(--sd-ink-900);
 	font-weight: 700;
 }
 
-.sd-app .sd-pagewin__desc {
-	color: var(--sd-gray-700);
-	font-size: 13px;
-	line-height: 20px;
+.sd-app .sd-pagebox__tab:focus-visible {
+	box-shadow: var(--sd-focus-ring);
+	outline: none;
 }
 
-.sd-app .sd-pagewin__panel .sd-editor {
-	flex: 1;
-	min-block-size: 0;
+.sd-app .sd-pagebox__hook {
+	margin-inline-start: auto;
+	padding-block-end: 8px;
+	color: var(--sd-gray-600);
+	font: 400 12px/16px var(--sd-font-mono);
 }
 
-/* The window gives the editor a fixed frame, so the code area fills what is
-   left rather than growing with the code. */
-.sd-app .sd-pagewin .sd-editor:not(.is-fullscreen) .CodeMirror {
-	block-size: 100%;
-	min-block-size: 0;
+.sd-app .sd-pagebox__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
-.sd-app .sd-pagewin .sd-editor__body {
-	overflow: hidden;
+.sd-app .sd-pagebox__editor {
+	border: 1px solid transparent;
+	border-radius: 14px;
 }
 
-.sd-app .sd-pagewin__note {
-	display: inline-flex;
+.sd-app .sd-pagebox__editor.is-dirty {
+	border-color: var(--sd-ember-500);
+}
+
+.sd-app .sd-pagebox__editor.is-error {
+	border-color: var(--sd-danger);
+}
+
+.sd-app .sd-pagebox .sd-editor:not(.is-fullscreen) .CodeMirror {
+	block-size: 200px;
+}
+
+.sd-app .sd-pagebox__foot {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
-	margin-inline-end: auto;
-	color: var(--sd-gray-700);
-	font-size: 13px;
+	gap: 10px;
+}
+
+.sd-app .sd-pagebox__error {
+	color: var(--sd-danger-text);
+	font: 600 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-pagebox__state {
+	color: var(--sd-gray-600);
+	font: 400 12px/18px var(--sd-font-sans);
+}
+
+.sd-app .sd-pagebox__state.is-dirty {
+	color: var(--sd-ember-700);
+	font-weight: 600;
+}
+
+.sd-app .sd-pagebox__large {
+	margin-inline-start: auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--sd-ember-700);
+	font: 600 13px/18px var(--sd-font-sans);
+	cursor: pointer;
 }

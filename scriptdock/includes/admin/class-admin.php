@@ -59,6 +59,7 @@ final class Admin {
 		Editor_Page::init();
 		Page_Meta_Box::init();
 		Block_Editor::init();
+		Page_Column::init();
 		Safe_Mode_Banner::init();
 		No_Access::init();
 		Pages_Page::init();
