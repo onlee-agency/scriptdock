@@ -69,9 +69,9 @@ export default function App( { boot } ) {
 			.catch( fail );
 	};
 
-	const confirm = () => {
+	const confirm = ( extras ) => {
 		setBusy( 'import' );
-		api.importSnippets( preview.what )
+		api.importSnippets( { ...preview.what, extras } )
 			.then( ( result ) => {
 				try {
 					window.sessionStorage.setItem(
@@ -365,6 +365,8 @@ export default function App( { boot } ) {
 function Results( { preview, busy, onClose, onConfirm } ) {
 	const { counts } = preview;
 	const adding = counts.ready + counts.review;
+	const extras = preview.extras || [];
+	const [ apply, setApply ] = useState( false );
 	return (
 		<Modal
 			open
@@ -396,10 +398,10 @@ function Results( { preview, busy, onClose, onConfirm } ) {
 					</Button>
 					<Button
 						variant="primary"
-						disabled={ ! adding }
+						disabled={ ! adding && ! apply }
 						loading={ busy }
 						loadingLabel={ __( 'Importing…', 'scriptdock' ) }
-						onClick={ onConfirm }
+						onClick={ () => onConfirm( apply ) }
 					>
 						{ sprintf(
 							/* translators: %d: number of snippets. */
@@ -437,6 +439,25 @@ function Results( { preview, busy, onClose, onConfirm } ) {
 					</li>
 				) ) }
 			</ul>
+			{ extras.length > 0 && (
+				<div className="sd-imports__extras">
+					<Checkbox
+						label={ __(
+							'Also apply settings and Header & Footer code from this file',
+							'scriptdock'
+						) }
+						checked={ apply }
+						onChange={ setApply }
+					/>
+					<span className="sd-imports__replaces">
+						{ sprintf(
+							/* translators: %s: what would be replaced, for example "Settings, Header, Footer". */
+							__( 'Replaces: %s', 'scriptdock' ),
+							extras.join( ', ' )
+						) }
+					</span>
+				</div>
+			) }
 			{ preview.warnings.length > 0 && (
 				<ul className="sd-imports__warnings">
 					{ preview.warnings.map( ( warning, index ) => (

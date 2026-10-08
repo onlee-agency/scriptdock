@@ -154,6 +154,8 @@ final class Import_Export {
 				'items'    => $items,
 				'warnings' => $warnings,
 				'format'   => 'wpcode',
+				'settings' => null,
+				'global'   => null,
 			);
 		}
 		if ( self::is_list( $data ) ) {
@@ -194,20 +196,87 @@ final class Import_Export {
 			'items'    => $items,
 			'warnings' => array(),
 			'format'   => $format,
+			// A ScriptDock export made with "Include settings and Header &
+			// Footer code".
+			'settings' => isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : null,
+			'global'   => isset( $data['global'] ) && is_array( $data['global'] ) ? $data['global'] : null,
 		);
+	}
+
+	/**
+	 * What a file would replace besides snippets: its settings, and each
+	 * Header & Footer area it has code for. Areas it has no code for are
+	 * left alone.
+	 *
+	 * @param array $read From read_file().
+	 * @return array key (settings, head, body, footer) => label.
+	 */
+	public static function extras( array $read ) {
+		$extras = array();
+		if ( ! empty( $read['settings'] ) ) {
+			$extras['settings'] = __( 'Settings', 'scriptdock' );
+		}
+		$labels = array(
+			'head'   => __( 'Header', 'scriptdock' ),
+			'body'   => __( 'Body opening', 'scriptdock' ),
+			'footer' => __( 'Footer', 'scriptdock' ),
+		);
+		foreach ( $labels as $area => $label ) {
+			if ( isset( $read['global'][ $area ] ) && is_string( $read['global'][ $area ] ) && '' !== trim( $read['global'][ $area ] ) ) {
+				$extras[ $area ] = $label;
+			}
+		}
+		return $extras;
+	}
+
+	/**
+	 * Applies a file's settings and Header & Footer code. The safe mode key
+	 * is never taken from a file, and the Header & Footer code it replaces is
+	 * kept as a version that can be restored.
+	 *
+	 * @param array $read From read_file().
+	 * @return string[] Labels of what was replaced.
+	 */
+	public static function apply_extras( array $read ) {
+		$extras = self::extras( $read );
+		if ( isset( $extras['settings'] ) ) {
+			$incoming = $read['settings'];
+			unset( $incoming['safe_mode_key'] );
+			$current = Settings::all();
+			$merged  = array_merge( $current, array_intersect_key( $incoming, Settings::defaults() ) );
+
+			$merged['safe_mode_key'] = $current['safe_mode_key'];
+			update_option( Settings::OPTION, Settings::sanitize( $merged ) );
+			Settings::flush();
+		}
+		$areas = array_intersect_key( $extras, array_flip( Global_Scripts::AREAS ) );
+		if ( $areas ) {
+			Global_Scripts::keep_revision( 'import' );
+			$code = Global_Scripts::get();
+			foreach ( array_keys( $areas ) as $area ) {
+				$code[ $area ] = (string) $read['global'][ $area ];
+			}
+			Global_Scripts::save( $code );
+		}
+		if ( $extras ) {
+			Compiler::mark_dirty();
+		}
+		return array_values( $extras );
 	}
 
 	/**
 	 * What an import would do with each snippet, before anything is saved:
 	 * ready, needs review (it loads code from a domain ScriptDock does not
-	 * know), or skipped (the site already has a snippet by that name, or PHP
-	 * the user may not add).
+	 * know), or skipped (the site already has this snippet, same name and
+	 * same code, or it is PHP the user may not add). A snippet with the name
+	 * of one on the site but different code comes in as "Name (imported)".
 	 *
 	 * @param array $items Snippet data.
-	 * @return array Rows: title, type, status (ready, review, skip), note.
+	 * @return array Rows: title (as it will be saved), type, status (ready,
+	 *               review, skip), note.
 	 */
 	public static function preview( array $items ) {
-		$have = self::existing_titles();
+		$have = self::existing();
 		$rows = array();
 		foreach ( $items as $item ) {
 			$snippet = new Snippet();
@@ -224,41 +293,63 @@ final class Import_Export {
 	}
 
 	/**
-	 * Titles of the snippets the site has (not in the trash), lower case.
+	 * The snippets the site has (not in the trash): the code of each, by
+	 * title as duplicates are compared.
 	 *
-	 * @return array Title => true.
+	 * @return array Title key => list of code keys.
 	 */
-	private static function existing_titles() {
+	private static function existing() {
 		$have = array();
 		foreach ( Snippets::query() as $snippet ) {
-			$have[ self::title_key( $snippet->title ) ] = true;
+			$have[ self::title_key( $snippet->title ) ][] = self::code_key( $snippet->code );
 		}
 		return $have;
 	}
 
 	/**
-	 * A title as duplicates are compared.
+	 * A title as duplicates are compared: case and spacing do not count.
 	 *
 	 * @param string $title Title.
 	 * @return string
 	 */
 	private static function title_key( $title ) {
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( trim( (string) $title ) ) : strtolower( trim( (string) $title ) );
+		$title = trim( (string) preg_replace( '/\s+/u', ' ', (string) $title ) );
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $title ) : strtolower( $title );
 	}
 
 	/**
-	 * Ready, review or skip, with the note the results list shows.
+	 * Code as duplicates are compared: line endings and the space around it
+	 * do not count.
 	 *
-	 * @param Snippet $snippet Snippet, not saved.
-	 * @param array   $have    Existing titles.
+	 * @param string $code Code.
+	 * @return string
+	 */
+	private static function code_key( $code ) {
+		return trim( str_replace( array( "\r\n", "\r" ), "\n", (string) $code ) );
+	}
+
+	/**
+	 * Ready, review or skip, with the note the results list shows. A snippet
+	 * named like one on the site, but with other code, is renamed here
+	 * ("Name (imported)") so the two can be told apart.
+	 *
+	 * @param Snippet $snippet Snippet, not saved; may be renamed.
+	 * @param array   $have    What the site has, from existing().
 	 * @return array status, note.
 	 */
 	private static function verdict( Snippet $snippet, array $have ) {
-		if ( '' !== trim( $snippet->title ) && isset( $have[ self::title_key( $snippet->title ) ] ) ) {
-			return array(
-				'status' => 'skip',
-				'note'   => __( 'Skipped: you already have this snippet', 'scriptdock' ),
-			);
+		$renamed = false;
+		$key     = self::title_key( $snippet->title );
+		if ( '' !== $key && isset( $have[ $key ] ) ) {
+			if ( in_array( self::code_key( $snippet->code ), $have[ $key ], true ) ) {
+				return array(
+					'status' => 'skip',
+					'note'   => __( 'Skipped: you already have this snippet', 'scriptdock' ),
+				);
+			}
+			/* translators: %s: snippet name. */
+			$snippet->title = sprintf( __( '%s (imported)', 'scriptdock' ), trim( $snippet->title ) );
+			$renamed        = true;
 		}
 		if ( ( $snippet->is_php() || Conditions::uses_php( $snippet->conditions ) ) && ! Capabilities::can_manage_php() ) {
 			return array(
@@ -274,7 +365,7 @@ final class Import_Export {
 		}
 		return array(
 			'status' => 'ready',
-			'note'   => __( 'Imported, switched off', 'scriptdock' ),
+			'note'   => $renamed ? __( 'Same name as an existing snippet · renamed', 'scriptdock' ) : __( 'Imported, switched off', 'scriptdock' ),
 		);
 	}
 
@@ -400,7 +491,7 @@ final class Import_Export {
 				'tag'      => '',
 			)
 		);
-		$have    = $args['screen'] ? self::existing_titles() : array();
+		$have    = $args['screen'] ? self::existing() : array();
 		$results = array(
 			'imported'   => 0,
 			'activated'  => 0,

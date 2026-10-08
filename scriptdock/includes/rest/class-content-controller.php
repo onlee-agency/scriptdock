@@ -51,6 +51,29 @@ final class Content_Controller extends \WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/global/revisions/(?P<index>\d+)',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'global_revision' ),
+				'permission_callback' => $manage,
+				'args'                => array(
+					'index'  => array(
+						'description' => __( 'Version, 0 for the newest.', 'scriptdock' ),
+						'type'        => 'integer',
+						'minimum'     => 0,
+					),
+					'action' => array(
+						'description' => __( 'restore puts it back; dismiss hides its notice.', 'scriptdock' ),
+						'type'        => 'string',
+						'enum'        => array( 'restore', 'dismiss' ),
+						'required'    => true,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/files',
 			array(
 				array(
@@ -221,9 +244,49 @@ final class Content_Controller extends \WP_REST_Controller {
 			);
 		}
 
+		// The newest version an import replaced, while its notice shows.
+		$replaced  = null;
+		$revisions = Global_Scripts::revisions();
+		if ( $revisions && 'import' === $revisions[0]['reason'] && empty( $revisions[0]['dismissed'] ) ) {
+			$replaced = array(
+				'index' => 0,
+				/* translators: %s: time since, for example "2 hours ago". */
+				'when'  => sprintf( __( '%s ago', 'scriptdock' ), human_time_diff( (int) $revisions[0]['time'] ) ),
+				'by'    => (string) $revisions[0]['by'],
+			);
+		}
+
 		return array(
-			'areas'   => $areas,
-			'trusted' => Global_Scripts::is_trusted( $data ),
+			'areas'    => $areas,
+			'replaced' => $replaced,
+			'trusted'  => Global_Scripts::is_trusted( $data ),
+		);
+	}
+
+	/**
+	 * Puts back the Header & Footer code an import replaced, or hides the
+	 * notice about it.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function global_revision( $request ) {
+		$index = (int) $request['index'];
+		if ( 'dismiss' === $request['action'] ) {
+			Global_Scripts::dismiss_revision( $index );
+			return rest_ensure_response( array( 'item' => $this->global_data() ) );
+		}
+		if ( ! Global_Scripts::restore_revision( $index ) ) {
+			return new \WP_Error( 'scriptdock_not_found', __( 'That version is no longer kept.', 'scriptdock' ), array( 'status' => 404 ) );
+		}
+		return rest_ensure_response(
+			array(
+				'item'   => $this->global_data(),
+				'notice' => array(
+					'code'    => 'restored',
+					'message' => __( 'Header & Footer code restored', 'scriptdock' ),
+				),
+			)
 		);
 	}
 

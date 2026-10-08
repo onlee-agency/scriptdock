@@ -810,6 +810,20 @@ $had_imported = get_option( ScriptDock\Rest\Tools_Controller::IMPORTED_OPTION );
 $json = ScriptDock\Import_Export::to_json( $payload );
 list( $status, $seen ) = $call( 'POST', '/tools/preview', array( 'json' => $json, 'name' => 'rest-export.json' ) );
 $check( 'a snippet the site already has is skipped', 200 === $status && 'skip' === $seen['rows'][0]['status'] && 'Skipped: you already have this snippet' === $seen['rows'][0]['note'] && 'rest-export.json' === $seen['from'], wp_json_encode( $seen['rows'] ) );
+// Same name with other spacing and case, same code: still the same snippet.
+$same = $payload;
+$same['snippets'][0]['title'] = '  ' . strtoupper( $payload['snippets'][0]['title'] ) . ' ';
+list( , $seen_same ) = $call( 'POST', '/tools/preview', array( 'json' => ScriptDock\Import_Export::to_json( $same ) ) );
+$check( 'case and spaces in the name do not count', 'skip' === $seen_same['rows'][0]['status'] );
+// Same name, other code: it comes in renamed.
+$other = $payload;
+$other['snippets'][0]['code'] = '<!-- REST different code -->';
+list( , $seen_other ) = $call( 'POST', '/tools/preview', array( 'json' => ScriptDock\Import_Export::to_json( $other ) ) );
+$renamed = $payload['snippets'][0]['title'] . ' (imported)';
+$check( 'the same name with other code is renamed, not skipped', 'ready' === $seen_other['rows'][0]['status'] && $renamed === $seen_other['rows'][0]['title'] && 'Same name as an existing snippet · renamed' === $seen_other['rows'][0]['note'], wp_json_encode( $seen_other['rows'][0] ) );
+list( , $got_other ) = $call( 'POST', '/tools/import', array( 'json' => ScriptDock\Import_Export::to_json( $other ) ) );
+$created = array_merge( $created, $got_other['ids'] );
+$check( 'and imported under that name', 1 === $got_other['imported'] && $renamed === ScriptDock\Snippet::get( $got_other['ids'][0] )->title );
 // A copy under a new name, and one that loads a script from an unknown domain.
 $payload['snippets'][0]['title'] = 'REST import copy';
 $payload['snippets'][]           = array_merge( $payload['snippets'][0], array( 'title' => 'REST import unknown', 'code' => '<script src="https://cdn.unknown-rest.example/x.js"></script>' ) );
@@ -844,6 +858,37 @@ $wpcode = ScriptDock\Import_Export::read_file( $wpcode_json );
 $check( 'a WPCode export file is read', 'wpcode' === $wpcode['format'] && 'site_header' === $wpcode['items'][0]['location'] && 5 === $wpcode['items'][0]['priority'] && 'From WPCode' === $wpcode['items'][0]['description'] && 'on_demand' !== $wpcode['items'][1]['location'], wp_json_encode( wp_list_pluck( $wpcode['items'], 'location' ) ) );
 list( $status, $sample ) = $call( 'POST', '/tools/preview', array( 'sample' => true ) );
 $check( 'the sample export previews', 200 === $status && 6 === count( $sample['rows'] ) && 'sample-export.json' === $sample['from'] && 1 <= $sample['counts']['review'], wp_json_encode( $sample['counts'] ) );
+// A file with settings and Header & Footer code applies them only when asked.
+$settings_before = ScriptDock\Settings::all();
+$global_before   = ScriptDock\Global_Scripts::get();
+delete_option( ScriptDock\Global_Scripts::REVISIONS );
+ScriptDock\Global_Scripts::save( array( 'head' => '<meta name="rest-before-import">', 'body' => '', 'footer' => '<!-- rest footer before -->' ) );
+$with_extras             = ScriptDock\Import_Export::export( array( $created_id ), true );
+$with_extras['snippets'][0]['title'] = 'REST import with extras';
+$with_extras['settings']['revisions']     = 7;
+$with_extras['settings']['safe_mode_key'] = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+$with_extras['global'] = array( 'head' => '<meta name="rest-from-file">', 'body' => '', 'footer' => '' );
+$extras_json = ScriptDock\Import_Export::to_json( $with_extras );
+list( , $seen_extras ) = $call( 'POST', '/tools/preview', array( 'json' => $extras_json ) );
+$check( 'the preview says what the file would replace', array( 'Settings', 'Header' ) === $seen_extras['extras'], wp_json_encode( $seen_extras['extras'] ) );
+list( , $plain ) = $call( 'POST', '/tools/import', array( 'json' => $extras_json ) );
+$created = array_merge( $created, $plain['ids'] );
+$check( 'left unticked, nothing but snippets changes', array() === $plain['applied'] && $settings_before['revisions'] === ScriptDock\Settings::get( 'revisions' ) && '<meta name="rest-before-import">' === ScriptDock\Global_Scripts::get()['head'] );
+$with_extras['snippets'][0]['title'] = 'REST import with extras, applied';
+list( , $applied ) = $call( 'POST', '/tools/import', array( 'json' => ScriptDock\Import_Export::to_json( $with_extras ), 'extras' => true ) );
+$created = array_merge( $created, $applied['ids'] );
+$now     = ScriptDock\Global_Scripts::get();
+$check( 'ticked, the settings and the areas with code are replaced', array( 'Settings', 'Header' ) === $applied['applied'] && 7 === ScriptDock\Settings::get( 'revisions' ) && '<meta name="rest-from-file">' === $now['head'] && '<!-- rest footer before -->' === $now['footer'] && ScriptDock\Global_Scripts::is_trusted(), wp_json_encode( $applied['applied'] ) );
+$check( 'never the safe mode key', $settings_before['safe_mode_key'] === ScriptDock\Settings::get( 'safe_mode_key' ) );
+$check( 'the toast says what was replaced', false !== strpos( $applied['notice']['message'], 'Replaced: Settings, Header' ), $applied['notice']['message'] );
+list( , $global_now ) = $call( 'GET', '/global' );
+$check( 'Header & Footer offers the code from before', is_array( $global_now['replaced'] ) && 0 === $global_now['replaced']['index'] );
+list( , $restored ) = $call( 'POST', '/global/revisions/0', array( 'action' => 'restore' ) );
+$check( 'and restoring puts it back, approved', '<meta name="rest-before-import">' === ScriptDock\Global_Scripts::get()['head'] && ScriptDock\Global_Scripts::is_trusted() && null === $restored['item']['replaced'] );
+update_option( ScriptDock\Settings::OPTION, $settings_before );
+ScriptDock\Settings::flush();
+ScriptDock\Global_Scripts::save( $global_before );
+delete_option( ScriptDock\Global_Scripts::REVISIONS );
 list( $status, $broken_json ) = $call( 'POST', '/tools/import', array( 'json' => '{not json' ) );
 $check( 'a file that is not an export is refused', 400 === $status, (string) $status );
 

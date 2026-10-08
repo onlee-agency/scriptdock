@@ -37,6 +37,17 @@ final class Global_Scripts {
 	const ORDER_NOTICE = 'scriptdock_global_order_notice';
 
 	/**
+	 * Option keeping the code from before it was replaced by an import, so
+	 * it can be restored: newest first, at most REVISIONS_KEPT.
+	 */
+	const REVISIONS = 'scriptdock_global_revisions';
+
+	/**
+	 * How many earlier versions are kept.
+	 */
+	const REVISIONS_KEPT = 5;
+
+	/**
 	 * Where each area prints: hook and priority. The footer prints last.
 	 */
 	const HOOKS = array(
@@ -166,6 +177,78 @@ final class Global_Scripts {
 		}
 		$data['sig'] = Signer::sign( self::payload( $data ) );
 		update_option( self::OPTION, $data, true );
+	}
+
+	/**
+	 * Keeps the code as it is now, before something replaces it.
+	 *
+	 * @param string $reason Why it is being replaced: "import".
+	 */
+	public static function keep_revision( $reason ) {
+		$data = self::get();
+		$user      = wp_get_current_user();
+		$revisions = self::revisions();
+		array_unshift(
+			$revisions,
+			array(
+				'time'      => time(),
+				'by'        => $user && $user->exists() ? $user->display_name : '',
+				'reason'    => sanitize_key( $reason ),
+				'head'      => (string) $data['head'],
+				'body'      => (string) $data['body'],
+				'footer'    => (string) $data['footer'],
+				'dismissed' => false,
+			)
+		);
+		update_option( self::REVISIONS, array_slice( $revisions, 0, self::REVISIONS_KEPT ), false );
+	}
+
+	/**
+	 * Earlier versions, newest first.
+	 *
+	 * @return array
+	 */
+	public static function revisions() {
+		$revisions = get_option( self::REVISIONS, array() );
+		return is_array( $revisions ) ? array_values( $revisions ) : array();
+	}
+
+	/**
+	 * Puts an earlier version back and approves it, keeping the code it
+	 * replaces as a version too.
+	 *
+	 * @param int $index Version, 0 for the newest.
+	 * @return bool Whether there was one to restore.
+	 */
+	public static function restore_revision( $index ) {
+		$revisions = self::revisions();
+		if ( ! isset( $revisions[ $index ] ) ) {
+			return false;
+		}
+		$restore = $revisions[ $index ];
+		unset( $revisions[ $index ] );
+		update_option( self::REVISIONS, array_values( $revisions ), false );
+		self::save(
+			array(
+				'head'   => $restore['head'],
+				'body'   => $restore['body'],
+				'footer' => $restore['footer'],
+			)
+		);
+		return true;
+	}
+
+	/**
+	 * Hides the notice about a version; it can still be restored.
+	 *
+	 * @param int $index Version, 0 for the newest.
+	 */
+	public static function dismiss_revision( $index ) {
+		$revisions = self::revisions();
+		if ( isset( $revisions[ $index ] ) ) {
+			$revisions[ $index ]['dismissed'] = true;
+			update_option( self::REVISIONS, $revisions, false );
+		}
 	}
 
 	/**

@@ -49,7 +49,7 @@ function scriptdock_uninstall_site() {
 	delete_post_meta_by_key( '_scriptdock_page_v1' );
 	delete_metadata( 'term', 0, '_scriptdock_page', '', true );
 
-	foreach ( array( 'scriptdock_settings', 'scriptdock_runtime', 'scriptdock_global', 'scriptdock_files', 'scriptdock_error_notices', 'scriptdock_version', 'scriptdock_onboarded', 'scriptdock_imported', 'scriptdock_page_types_chosen', 'scriptdock_page_code_v2', 'scriptdock_global_order_notice' ) as $option ) {
+	foreach ( array( 'scriptdock_settings', 'scriptdock_runtime', 'scriptdock_global', 'scriptdock_files', 'scriptdock_error_notices', 'scriptdock_version', 'scriptdock_onboarded', 'scriptdock_imported', 'scriptdock_page_types_chosen', 'scriptdock_page_code_v2', 'scriptdock_global_order_notice', 'scriptdock_global_revisions' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_site_transient( 'scriptdock_update_info' );

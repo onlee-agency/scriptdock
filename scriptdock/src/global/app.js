@@ -39,6 +39,36 @@ export default function App( { boot } ) {
 
 	const guard = useLeaveGuard( dirty, setLeaving );
 
+	const [ restoring, setRestoring ] = useState( false );
+	const revision = ( action ) => {
+		if ( action === 'restore' && dirty ) {
+			toast.show( {
+				tone: 'error',
+				message: __(
+					'Save or discard your changes first',
+					'scriptdock'
+				),
+			} );
+			return;
+		}
+		setRestoring( action === 'restore' );
+		api.revision( saved.replaced.index, action )
+			.then( ( result ) => {
+				setSaved( result.item );
+				setDraft( toDraft( result.item ) );
+				if ( result.notice ) {
+					toast.show( { message: result.notice.message } );
+				}
+			} )
+			.catch( ( problem ) =>
+				toast.show( {
+					tone: 'error',
+					message: api.errorMessage( problem ),
+				} )
+			)
+			.finally( () => setRestoring( false ) );
+	};
+
 	const save = () => {
 		if ( saving || ! dirty ) {
 			return;
@@ -144,6 +174,59 @@ export default function App( { boot } ) {
 					{ __( 'See it in Pages', 'scriptdock' ) }
 				</Button>
 			</div>
+
+			{ saved.replaced && (
+				<Banner
+					tone="info"
+					icon="history"
+					title={ __( 'An import replaced this code', 'scriptdock' ) }
+					actions={
+						<>
+							<Button
+								variant="primary"
+								size="compact"
+								loading={ restoring }
+								loadingLabel={ __(
+									'Restoring…',
+									'scriptdock'
+								) }
+								onClick={ () => revision( 'restore' ) }
+							>
+								{ __(
+									'Restore the code from before',
+									'scriptdock'
+								) }
+							</Button>
+							<Button
+								variant="tertiary"
+								size="compact"
+								onClick={ () => revision( 'dismiss' ) }
+							>
+								{ __( 'Keep it', 'scriptdock' ) }
+							</Button>
+						</>
+					}
+				>
+					{ saved.replaced.by
+						? sprintf(
+								/* translators: 1: time since, for example "2 minutes ago", 2: person's name. */
+								__(
+									'%1$s, by %2$s. The code from before was kept, so you can put it back.',
+									'scriptdock'
+								),
+								saved.replaced.when,
+								saved.replaced.by
+							)
+						: sprintf(
+								/* translators: %s: time since, for example "2 minutes ago". */
+								__(
+									'%s. The code from before was kept, so you can put it back.',
+									'scriptdock'
+								),
+								saved.replaced.when
+							) }
+				</Banner>
+			) }
 
 			{ ! saved.trusted && (
 				<Banner

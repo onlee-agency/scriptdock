@@ -267,11 +267,23 @@ Placeholders read in capitals (`%%CONTAINER_ID%%`). Snippets added before 2.0 ma
 
 ### 4.7 Site files · Import & Export · Settings · Addon Modules
 - **Site files:** a list on the left (Live/Off status, unsaved dot), and an editor on the right with a "Serve this file" switch, Discard and Save file.
+  - Five files, in this order: robots.txt, ads.txt, app-ads.txt, security.txt (`/.well-known/security.txt`), llms.txt.
+  - **Each file has its own switch,** which applies straight away with a toast: "<name> is now live at <path>" / "<name> turned off. WordPress default is used." An empty file cannot be switched on: "Write the file first, then turn it on." On upgrade, files that already had contents stay live.
+  - Save file saves only the open file (toast "<name> saved"). ⌘S saves it. Leaving with unsaved edits asks first.
+  - The status line reads "Live at <site address><path>" (with a View link), "Off. Turn it on to serve this file." or "Unsaved changes".
+  - **robots.txt** has a mode: "Add to WordPress rules" / "Replace them".
+  - **Server file:** when a real file at that path answers instead, the list status reads "Server file" (warning dot), with a note in the editor.
+  - The text box has line numbers, like the App. Insert example appears while a file is empty.
 - **Import & Export:**
-  - **Import:** a drop zone (reads ScriptDock or WPCode JSON), "Copy them over" from WPCode, and a sample.
-    - The results modal lists rows as ready / needs review / skipped (duplicate).
-    - Imported snippets always arrive **switched off** and tagged `imported`.
-  - **Export:** a checklist, an "Include settings" switch, and Download (JSON).
+  - **Import:** a drop zone (reads ScriptDock, WPCode or Code Snippets JSON), "Copy them over" from another snippet plugin on the site, and a sample.
+    - "Copy them over" rows: "<Plugin> is installed on this site" / "N snippets can be copied over. <Plugin> keeps working until you remove it." When that plugin is switched off but its snippets remain: "Snippets from <Plugin> are still on this site" / "N snippets can be copied over."
+    - The results modal ("Ready to import", "From <file> · N ready · N need review · N skipped") lists each snippet:
+      - **Ready** (green): it comes in switched off. A snippet with the same name as one on the site but different code comes in as "<Name> (imported)", with the note "Same name as an existing snippet · renamed".
+      - **Needs review** (red): it loads a script or frame from a domain that is neither the site nor one the library's templates use. It comes in paused, the way code changed outside ScriptDock does. In the list it reads "Imported · loads code from an unknown domain · paused", and the editor banner names the domain. Approving clears it.
+      - **Skipped** (gray): the site already has it (same name, ignoring case and spacing, and the same code; trashed snippets don't count), or it is PHP the user may not add.
+    - When the file has settings or Header & Footer code: a checkbox, off by default, "Also apply settings and Header & Footer code from this file", and under it a gray line such as "Replaces: Settings, Header, Footer". Only areas with code in the file are replaced. The safe mode key is never imported. The Header & Footer code it replaces is kept, and Header & Footer shows "An import replaced this code" with **Restore the code from before**.
+    - Imported snippets always arrive **switched off** and tagged `imported`. Adding them opens Snippets filtered to that tag, with the toast "N snippets imported, all switched off".
+  - **Export:** a checklist ("N of M selected", All snippets), an "Include settings and Header & Footer code" switch (never the safe mode key), and **Download N snippets** (JSON). The command-line equivalent is shown under it.
 - **Settings:** sections for Safety, Editor, Access and Data, with a sticky Save/Discard bar.
   - Safety holds the safe mode switch, the secret link (Try the link / Copy link), auto-disable on fatal, and email alerts (with Send a test).
   - Editor holds test mode by default, wrap long lines, and code size.

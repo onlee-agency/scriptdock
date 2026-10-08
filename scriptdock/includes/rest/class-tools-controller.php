@@ -91,6 +91,11 @@ final class Tools_Controller extends \WP_REST_Controller {
 				'type'        => 'boolean',
 				'default'     => false,
 			),
+			'extras' => array(
+				'description' => __( 'Also apply the settings and Header & Footer code in the file.', 'scriptdock' ),
+				'type'        => 'boolean',
+				'default'     => false,
+			),
 		);
 
 		register_rest_route(
@@ -215,6 +220,8 @@ final class Tools_Controller extends \WP_REST_Controller {
 				'warnings' => $data['warnings'],
 				'from'     => $sources[ $source ][0],
 				'source'   => 'migrate:' . $source,
+				'settings' => null,
+				'global'   => null,
 			);
 		}
 
@@ -238,6 +245,8 @@ final class Tools_Controller extends \WP_REST_Controller {
 			'warnings' => $read['warnings'],
 			'from'     => $name,
 			'source'   => 'import',
+			'settings' => $read['settings'],
+			'global'   => $read['global'],
 		);
 	}
 
@@ -264,6 +273,8 @@ final class Tools_Controller extends \WP_REST_Controller {
 				'rows'     => $rows,
 				'counts'   => $counts,
 				'warnings' => $read['warnings'],
+				// Settings and Header & Footer areas the file could replace.
+				'extras'   => array_values( Import_Export::extras( $read ) ),
 			)
 		);
 	}
@@ -291,6 +302,7 @@ final class Tools_Controller extends \WP_REST_Controller {
 			)
 		);
 		$results['skipped'] = array_merge( $read['warnings'], $results['skipped'] );
+		$results['applied'] = $request['extras'] ? Import_Export::apply_extras( $read ) : array();
 		Compiler::rebuild();
 		self::remember( $results );
 		return rest_ensure_response( $this->results( $results, $read['from'] ) );
@@ -325,17 +337,24 @@ final class Tools_Controller extends \WP_REST_Controller {
 			'ids'        => array_map( 'intval', $results['ids'] ),
 			'warnings'   => array_values( (array) $results['skipped'] ),
 			'from'       => $from,
+			'applied'    => isset( $results['applied'] ) ? $results['applied'] : array(),
 			// The Snippets list showing what came in.
 			'list'       => $tag ? Snippets::list_url( array( 'tag' => (int) $tag->term_id ) ) : Snippets::list_url(),
 			'notice'     => array(
 				'code'    => $imported ? 'imported' : 'nothing',
-				'message' => $imported
-					? sprintf(
-						/* translators: %d: number of snippets. */
-						_n( '%d snippet imported, switched off', '%d snippets imported, all switched off', $imported, 'scriptdock' ),
-						$imported
-					)
-					: __( 'Nothing was imported.', 'scriptdock' ),
+				'message' => trim(
+					( $imported
+						? sprintf(
+							/* translators: %d: number of snippets. */
+							_n( '%d snippet imported, switched off', '%d snippets imported, all switched off', $imported, 'scriptdock' ),
+							$imported
+						)
+						: __( 'Nothing was imported.', 'scriptdock' ) )
+					. ( ! empty( $results['applied'] )
+						/* translators: %s: what was replaced, for example "Settings, Header, Footer". */
+						? ' · ' . sprintf( __( 'Replaced: %s', 'scriptdock' ), implode( ', ', $results['applied'] ) )
+						: '' )
+				),
 			),
 		);
 	}
