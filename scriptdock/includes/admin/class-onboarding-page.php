@@ -180,6 +180,7 @@ final class Onboarding_Page {
 				'new'      => Snippets::edit_url(),
 				'library'  => admin_url( 'admin.php?page=' . Library_Page::SLUG ),
 				'overview' => admin_url( 'admin.php?page=' . Overview_Page::SLUG ),
+				'tools'    => admin_url( 'admin.php?page=' . Tools_Page::SLUG ),
 				'settings' => Settings::page_url(),
 			),
 		);

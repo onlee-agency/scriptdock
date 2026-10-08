@@ -1,10 +1,8 @@
 /**
- * S20: the command palette.
- *
- * One box for the two things people want from a keyboard: reach a snippet by
- * name, or do a thing without hunting for the screen it lives on. Snippets
- * are searched on the server as you type; the actions are a fixed list,
- * matched here.
+ * S20: the command palette (⌘K). Grouped Go to · Actions · Snippets ·
+ * Pages: every screen, a few actions, snippets by name and pages by title.
+ * Screens and actions are matched here; snippets and pages are searched on
+ * the server as you type. Pages only show once something is typed.
  */
 import {
 	useCallback,
@@ -29,14 +27,22 @@ const TYPING = 200;
 const LIMIT = 6;
 
 /**
- * @param {Object}   props         Props.
- * @param {Object}   props.boot    What the palette can do and where it goes.
- * @param {Function} props.onClose Closes the palette.
+ * How many rows the palette shows at most.
+ */
+const MAX_ROWS = 14;
+
+/**
+ * @param {Object}   props          Props.
+ * @param {Object}   props.boot     What the palette can do and where it goes.
+ * @param {Function} props.onClose  Closes the palette.
+ * @param {Function} props.onAction Runs an action that is not a link
+ *                                  (switching safe mode).
  * @return {Element} The palette.
  */
-export default function App( { boot, onClose } ) {
+export default function App( { boot, onClose, onAction } ) {
 	const [ words, setWords ] = useState( '' );
 	const [ snippets, setSnippets ] = useState( [] );
+	const [ pages, setPages ] = useState( [] );
 	const [ active, setActive ] = useState( 0 );
 	const [ searching, setSearching ] = useState( false );
 	const input = useRef();
@@ -48,18 +54,27 @@ export default function App( { boot, onClose } ) {
 		[ commands, words ]
 	);
 
-	// Snippets first: they are what a name most likely refers to.
+	// Go to, Actions, Snippets, then Pages; at most MAX_ROWS in all.
 	const results = useMemo(
-		() => [
-			...snippets.map( ( snippet ) => ( {
-				id: `snippet-${ snippet.id }`,
-				group: __( 'Snippets', 'scriptdock' ),
-				snippet,
-				href: snippet.edit_url,
-			} ) ),
-			...matched,
-		],
-		[ snippets, matched ]
+		() =>
+			[
+				...matched,
+				...snippets.map( ( snippet ) => ( {
+					id: `snippet-${ snippet.id }`,
+					group: __( 'Snippets', 'scriptdock' ),
+					snippet,
+					href: snippet.edit_url,
+				} ) ),
+				...( words.trim() ? pages : [] ).map( ( item ) => ( {
+					id: `page-${ item.kind }-${ item.id }`,
+					group: __( 'Pages', 'scriptdock' ),
+					icon: 'page',
+					label: item.title,
+					note: item.path || item.tabLabel,
+					href: `${ boot.urls.pages }&item=${ item.kind }-${ item.id }`,
+				} ) ),
+			].slice( 0, MAX_ROWS ),
+		[ matched, snippets, pages, words, boot.urls.pages ]
 	);
 
 	useEffect( () => {
@@ -94,6 +109,25 @@ export default function App( { boot, onClose } ) {
 					)
 					.catch( () => {} )
 					.finally( () => setSearching( false ) );
+				if ( words.trim() ) {
+					apiFetch( {
+						path: addQueryArgs( '/scriptdock/v1/pages', {
+							tab: 'all',
+							search: words.trim(),
+						} ),
+						signal: controller.signal,
+					} )
+						.then( ( found ) =>
+							setPages(
+								found && Array.isArray( found.items )
+									? found.items
+									: []
+							)
+						)
+						.catch( () => {} );
+				} else {
+					setPages( [] );
+				}
 			},
 			words ? TYPING : 0
 		);
@@ -110,6 +144,11 @@ export default function App( { boot, onClose } ) {
 				return;
 			}
 			onClose();
+			// Safe mode switches here, with the same confirm as Settings.
+			if ( item.action ) {
+				onAction( item.action );
+				return;
+			}
 			// A screen with unsaved changes can stop this and ask first (the
 			// editor's leave guard listens for it).
 			const proceed = window.dispatchEvent(
@@ -122,7 +161,7 @@ export default function App( { boot, onClose } ) {
 				window.location.href = item.href;
 			}
 		},
-		[ onClose ]
+		[ onClose, onAction ]
 	);
 
 	const onKeyDown = ( event ) => {
@@ -179,7 +218,7 @@ export default function App( { boot, onClose } ) {
 						'scriptdock'
 					) }
 					placeholder={ __(
-						'Search snippets, or type a command…',
+						'Search screens, snippets and pages…',
 						'scriptdock'
 					) }
 					value={ words }
@@ -208,7 +247,7 @@ export default function App( { boot, onClose } ) {
 						{ searching
 							? __( 'Searching…', 'scriptdock' )
 							: __(
-									'Nothing matches that. Try a snippet name, or “library”, “export”, “safe mode”.',
+									'Nothing matches that. Try a snippet or page name, or “library”, “export”, “safe mode”.',
 									'scriptdock'
 								) }
 					</p>
@@ -345,7 +384,7 @@ function stateLabel( snippet ) {
 }
 
 /**
- * Everything the palette can do, in the order it offers them.
+ * Every screen, then the actions, in the order the palette offers them.
  *
  * @param {Object} boot Bootstrap data.
  * @return {Array} Commands.
@@ -353,117 +392,87 @@ function stateLabel( snippet ) {
 function buildCommands( boot ) {
 	const goTo = __( 'Go to', 'scriptdock' );
 	const actions = __( 'Actions', 'scriptdock' );
-	const settings = __( 'Settings', 'scriptdock' );
-	const urls = boot.urls;
+	const icons = {
+		overview: 'overview',
+		snippets: 'code',
+		pages: 'page-code',
+		global: 'head',
+		library: 'library',
+		files: 'file',
+		tools: 'download',
+		modules: 'plugin',
+		settings: 'settings',
+	};
+	const keywords = {
+		pages: 'page code per page posts products',
+		global: 'head body footer site wide',
+		files: 'ads.txt robots.txt llms.txt security.txt',
+		tools: 'import export backup json',
+		modules: 'audience devices schedule url rules targeting',
+		settings: 'safe mode alerts access editor',
+	};
 
-	const items = [
-		{
-			id: 'pages',
-			group: goTo,
-			icon: 'page-code',
-			label: __( 'Pages', 'scriptdock' ),
-			href: urls.pages,
-			keywords: 'page code per page posts products head footer',
-		},
-		{
-			id: 'modules',
-			group: goTo,
-			icon: 'plugin',
-			label: __( 'Addon Modules', 'scriptdock' ),
-			href: urls.modules,
-			keywords: 'audience devices schedule url rules targeting',
-		},
-		{
-			id: 'new',
-			group: actions,
-			icon: 'plus',
-			label: __( 'New snippet', 'scriptdock' ),
-			href: urls.new,
-			keywords: 'add create',
-		},
-		{
-			id: 'library',
-			group: actions,
-			icon: 'library',
-			label: __( 'Open library', 'scriptdock' ),
-			href: urls.library,
-			keywords: 'templates ready made',
-		},
-		{
-			id: 'global',
-			group: actions,
-			icon: 'head',
-			label: __( 'Header & Footer', 'scriptdock' ),
-			href: urls.global,
-			keywords: 'head body footer site wide',
-		},
-		{
-			id: 'files',
-			group: actions,
-			icon: 'file',
-			label: __( 'Site files', 'scriptdock' ),
-			href: urls.files,
-			keywords: 'ads.txt robots.txt llms.txt security.txt',
-		},
-		{
-			id: 'export',
-			group: actions,
-			icon: 'download',
-			label: __( 'Export all snippets', 'scriptdock' ),
-			href: urls.tools,
-			keywords: 'backup json download import',
-		},
-	];
+	const items = boot.screens.map( ( screen ) => ( {
+		id: `screen-${ screen.key }`,
+		group: goTo,
+		icon: icons[ screen.key ] || 'overview',
+		label: screen.label,
+		note: __( 'Screen', 'scriptdock' ),
+		href: screen.url,
+		keywords: keywords[ screen.key ] || '',
+	} ) );
 
-	if ( boot.safeMode.active ) {
-		if ( ! boot.safeMode.forced ) {
-			items.push( {
-				id: 'safe-off',
-				group: actions,
-				icon: 'shield-check',
-				label: __( 'Exit safe mode', 'scriptdock' ),
-				href: boot.safeMode.exitUrl,
-				keywords: 'turn off resume snippets',
-			} );
-		}
-	} else {
+	items.push( {
+		id: 'new',
+		group: actions,
+		icon: 'plus',
+		label: __( 'New snippet', 'scriptdock' ),
+		href: boot.urls.new,
+		keywords: 'add create',
+	} );
+
+	const safe = boot.safeMode;
+	if ( safe.canSwitch && ! safe.forced ) {
+		items.push(
+			safe.siteWide
+				? {
+						id: 'safe-off',
+						group: actions,
+						icon: 'shield-check',
+						label: __( 'Turn off safe mode', 'scriptdock' ),
+						action: 'safe-off',
+						keywords: 'resume snippets',
+					}
+				: {
+						id: 'safe-on',
+						group: actions,
+						icon: 'shield',
+						label: __( 'Turn on safe mode', 'scriptdock' ),
+						action: 'safe-on',
+						keywords: 'pause stop everything recovery',
+					}
+		);
+	}
+	if ( safe.browser ) {
 		items.push( {
-			id: 'safe-on',
+			id: 'safe-browser-off',
 			group: actions,
-			icon: 'shield',
-			label: __( 'Enter safe mode', 'scriptdock' ),
-			href: boot.safeMode.enterUrl,
+			icon: 'shield-check',
+			label: __( 'Exit safe mode', 'scriptdock' ),
 			note: __( 'this browser', 'scriptdock' ),
-			keywords: 'pause stop everything recovery',
+			href: safe.exitUrl,
+			keywords: 'turn off resume snippets',
 		} );
 	}
 
-	items.push(
-		{
-			id: 'settings',
-			group: settings,
-			icon: 'settings',
-			label: __( 'All settings', 'scriptdock' ),
-			href: urls.settings,
-			keywords: 'options preferences',
-		},
-		{
-			id: 'theme',
-			group: settings,
-			icon: 'moon',
-			label: __( 'Editor theme', 'scriptdock' ),
-			href: urls.editorTheme,
-			keywords: 'dark light code colours',
-		},
-		{
-			id: 'safe-link',
-			group: settings,
-			icon: 'shield-alert',
-			label: __( 'Safe mode link', 'scriptdock' ),
-			href: urls.safeLink,
-			keywords: 'recovery locked out secret',
-		}
-	);
+	items.push( {
+		id: 'export',
+		group: actions,
+		icon: 'download',
+		label: __( 'Export snippets', 'scriptdock' ),
+		href: boot.urls.tools,
+		keywords: 'backup json download',
+	} );
 
 	return items;
 }

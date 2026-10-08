@@ -121,6 +121,10 @@ final class Page_Plan {
 	 */
 	public static function path( \WP_Post $post ) {
 		if ( 'publish' !== $post->post_status ) {
+			// An admin-only helper; REST requests do not load it.
+			if ( ! function_exists( 'get_sample_permalink' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/post.php';
+			}
 			list( $permalink, $name ) = get_sample_permalink( $post->ID );
 			$link                     = str_replace( array( '%pagename%', '%postname%' ), $name, $permalink );
 		} else {

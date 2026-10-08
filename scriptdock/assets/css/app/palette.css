@@ -7,8 +7,9 @@
 
 .sd-app .sd-palette-layer {
 	position: relative;
-	inline-size: 100%;
-	max-inline-size: 620px;
+	inline-size: 640px;
+	max-inline-size: 92vw;
+	max-block-size: 70vh;
 	margin-block-start: min(12vh, 120px);
 	align-self: flex-start;
 	border: 1px solid var(--sd-gray-200);

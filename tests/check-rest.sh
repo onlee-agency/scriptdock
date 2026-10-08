@@ -100,7 +100,19 @@ grep -qi 'x-sd-boot-marker' "$TMP/headers.txt" && fail "held back with ?rest_rou
 api POST "/snippets/$MARK/deactivate" >/dev/null
 [ "$(json item.active)" = "false" ] && pass "and can be switched off" || fail "and can be switched off"
 
+echo "Pages and the palette with a draft page"
+# A draft's address comes from an admin-only helper that REST requests do
+# not load; the lists must not fall over on it.
+DRAFT=$(wp eval "echo wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'REST draft for lists', 'post_status' => 'draft' ) );" | tr -d '[:space:]')
+code=$(api GET "/pages?tab=page&search=REST%20draft")
+[ "$code" = "200" ] && pass "the Pages list answers with a draft in it" || fail "the Pages list answers with a draft in it" "$code"
+code=$(api GET "/pages?tab=all&search=REST%20draft")
+[ "$code" = "200" ] && [ "$(json items | grep -c 'REST draft for lists')" = "1" ] && pass "the palette's search across tabs finds it" || fail "the palette's search across tabs finds it" "$code"
+code=$(api GET "/pages/post/$DRAFT")
+[ "$code" = "200" ] && pass "and the draft's own plan opens" || fail "and the draft's own plan opens" "$code"
+
 echo "Clean up"
+wp eval "wp_delete_post( $DRAFT, true );" >/dev/null
 wp eval "foreach ( array( $FATAL, $OK, $MARK, $SAVED, $BROKEN, $GOOD ) as \$id ) { wp_delete_post( \$id, true ); } ScriptDock\\Compiler::rebuild(); echo 'done';" >/dev/null
 rm -rf "$TMP"
 

@@ -5,9 +5,10 @@
  * nothing at all until one of them fires — so the cost on a page nobody opens
  * it on is a listener.
  */
+import apiFetch from '@wordpress/api-fetch';
 import { createRoot, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Layer, isApple } from '../components';
+import { Button, ConfirmDialog, Layer, isApple } from '../components';
 import App, { shortcutLabel } from './app';
 
 /**
@@ -20,6 +21,26 @@ import App, { shortcutLabel } from './app';
  */
 function Palette( { boot } ) {
 	const [ open, setOpen ] = useState( false );
+	const [ confirming, setConfirming ] = useState( false );
+
+	// Safe mode for every visitor, as the Settings switch does it. The page
+	// reloads after, so its notices and switches say the same.
+	const switchSafeMode = ( on ) =>
+		apiFetch( {
+			path: '/scriptdock/v1/settings/safe-mode',
+			method: 'POST',
+			data: { on },
+		} )
+			.catch( () => {} )
+			.finally( () => window.location.reload() );
+
+	const onAction = ( action ) => {
+		if ( action === 'safe-on' ) {
+			setConfirming( true );
+		} else if ( action === 'safe-off' ) {
+			switchSafeMode( false );
+		}
+	};
 
 	useEffect( () => {
 		const onKeyDown = ( event ) => {
@@ -62,6 +83,37 @@ function Palette( { boot } ) {
 			);
 	}, [] );
 
+	if ( confirming ) {
+		return (
+			<ConfirmDialog
+				open
+				title={ __(
+					'Stop all snippets for every visitor?',
+					'scriptdock'
+				) }
+				onCancel={ () => setConfirming( false ) }
+				actions={
+					<>
+						<Button
+							variant="secondary"
+							onClick={ () => setConfirming( false ) }
+						>
+							{ __( 'Cancel', 'scriptdock' ) }
+						</Button>
+						<Button
+							variant="danger-solid"
+							onClick={ () => switchSafeMode( true ) }
+						>
+							{ __( 'Turn on safe mode', 'scriptdock' ) }
+						</Button>
+					</>
+				}
+			>
+				{ __( 'Analytics and other tracking stop too.', 'scriptdock' ) }
+			</ConfirmDialog>
+		);
+	}
+
 	if ( ! open ) {
 		return null;
 	}
@@ -76,7 +128,11 @@ function Palette( { boot } ) {
 			<h2 id="sd-palette-title" className="sd-visually-hidden">
 				{ __( 'Search snippets and commands', 'scriptdock' ) }
 			</h2>
-			<App boot={ boot } onClose={ () => setOpen( false ) } />
+			<App
+				boot={ boot }
+				onClose={ () => setOpen( false ) }
+				onAction={ onAction }
+			/>
 		</Layer>
 	);
 }

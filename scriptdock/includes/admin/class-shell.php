@@ -110,23 +110,34 @@ final class Shell {
 			'scriptdock-palette',
 			'window.sdPalette = ' . wp_json_encode(
 				array(
+					// "Go to": every screen this person can open, in top bar order.
+					'screens'  => array_values(
+						array_map(
+							static function ( $key, $section ) {
+								return array(
+									'key'   => $key,
+									'label' => $section['label'],
+									'url'   => $section['url'],
+								);
+							},
+							array_keys( self::sections() ),
+							self::sections()
+						)
+					),
 					'urls'     => array(
-						'new'         => Snippets::edit_url(),
-						'pages'       => admin_url( 'admin.php?page=' . Pages_Page::SLUG ),
-						'modules'     => admin_url( 'admin.php?page=' . Modules_Page::SLUG ),
-						'library'     => admin_url( 'admin.php?page=' . Library_Page::SLUG ),
-						'global'      => admin_url( 'admin.php?page=' . Global_Page::SLUG ),
-						'files'       => admin_url( 'admin.php?page=' . Files_Page::SLUG ),
-						'tools'       => admin_url( 'admin.php?page=' . Tools_Page::SLUG ),
-						'settings'    => Settings::page_url(),
-						'editorTheme' => Settings::page_url( 'editor' ),
-						'safeLink'    => Settings::page_url( 'safe-mode' ),
+						'new'      => Snippets::edit_url(),
+						'pages'    => admin_url( 'admin.php?page=' . Pages_Page::SLUG ),
+						'tools'    => admin_url( 'admin.php?page=' . Tools_Page::SLUG ),
+						'settings' => Settings::page_url( 'safety' ),
 					),
 					'safeMode' => array(
-						'active'   => Safe_Mode::is_active(),
-						'forced'   => Safe_Mode::is_forced(),
-						'enterUrl' => Safe_Mode::toggle_url( true ),
-						'exitUrl'  => Safe_Mode::toggle_url( false ),
+						// Safe mode for every visitor (Settings), and for this
+						// browser only (the secret link).
+						'siteWide'  => Safe_Mode::is_site_wide(),
+						'browser'   => Safe_Mode::is_active() && ! Safe_Mode::is_site_wide() && ! Safe_Mode::is_forced(),
+						'forced'    => Safe_Mode::is_forced(),
+						'canSwitch' => Capabilities::can_manage_settings(),
+						'exitUrl'   => Safe_Mode::toggle_url( false ),
 					),
 				),
 				Admin::JSON_IN_SCRIPT

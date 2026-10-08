@@ -52,7 +52,7 @@ final class Pages_Controller extends \WP_REST_Controller {
 				'permission_callback' => $manage,
 				'args'                => array(
 					'tab'    => array(
-						'description' => __( 'Post type, or "terms" for categories and tags.', 'scriptdock' ),
+						'description' => __( 'Post type, "terms" for categories and tags, or "all" to search every tab (the command palette).', 'scriptdock' ),
 						'type'        => 'string',
 						'default'     => 'page',
 					),
@@ -155,9 +155,29 @@ final class Pages_Controller extends \WP_REST_Controller {
 	 */
 	public function get_items( $request ) {
 		$tabs   = $this->tabs();
-		$tab    = isset( $tabs[ $request['tab'] ] ) ? $request['tab'] : 'page';
 		$search = trim( (string) $request['search'] );
 		$picked = $this->picked_counts();
+
+		// The command palette: matches from every tab, each saying which.
+		if ( 'all' === $request['tab'] ) {
+			$items = array();
+			foreach ( $tabs as $key => $label ) {
+				$found = 'terms' === $key ? $this->term_items( $picked ) : $this->post_items( $key, $picked );
+				foreach ( $found as $item ) {
+					if ( '' === $search || false !== stripos( $item['title'] . ' ' . $item['path'], $search ) ) {
+						$items[] = $item + array( 'tabLabel' => $label );
+					}
+				}
+			}
+			return rest_ensure_response(
+				array(
+					'tab'   => 'all',
+					'items' => array_slice( $items, 0, 20 ),
+				)
+			);
+		}
+
+		$tab = isset( $tabs[ $request['tab'] ] ) ? $request['tab'] : 'page';
 
 		$all = 'terms' === $tab ? $this->term_items( $picked ) : $this->post_items( $tab, $picked );
 

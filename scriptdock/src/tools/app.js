@@ -5,7 +5,7 @@
  * in switched off. Export on the right: tick the snippets, optionally add
  * the settings and Header & Footer code, and download one JSON file.
  */
-import { useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
@@ -40,6 +40,17 @@ export default function App( { boot } ) {
 
 	const fail = ( problem ) =>
 		toast.show( { tone: 'error', message: api.errorMessage( problem ) } );
+
+	// Setup's "Review imported snippets" lands here with the plugin to read.
+	useEffect( () => {
+		const source = new URLSearchParams( window.location.search ).get(
+			'preview'
+		);
+		if ( source && sources.some( ( item ) => item.key === source ) ) {
+			look( { source }, source );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
 
 	// Reads what was chosen and shows what importing it would do.
 	const look = ( what, key ) => {
