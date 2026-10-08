@@ -647,16 +647,37 @@ ScriptDock\Global_Scripts::save( $before_global );
 
 WP_CLI::log( 'Site Files' );
 $before_files = ScriptDock\Virtual_Files::get();
+$file_of      = static function ( $item, $key ) {
+	foreach ( $item['files'] as $file ) {
+		if ( $key === $file['key'] ) {
+			return $file;
+		}
+	}
+	return null;
+};
+// Before 2.0 a file was served whenever it had contents.
+update_option( ScriptDock\Virtual_Files::OPTION, array( 'ads_txt' => 'google.com, pub-old, DIRECT', 'llms_txt' => '' ) );
+$check( 'a pre-2.0 file with contents is still served', ScriptDock\Virtual_Files::is_live( 'ads_txt' ) && ! ScriptDock\Virtual_Files::is_live( 'llms_txt' ) );
 list( $status, $files ) = $call( 'GET', '/files' );
 $names = wp_list_pluck( $files['files'], 'name' );
-$check( 'every file is listed with robots on its own', 200 === $status && array( 'ads.txt', 'app-ads.txt', 'llms.txt', 'security.txt' ) === $names && 'robots.txt' === $files['robots']['name'], implode( ',', $names ) );
-$first_file = $files['files'][0];
-$check( 'a file with nothing in it reads as off', ( '' === trim( $first_file['content'] ) ) === ( 'off' === $first_file['state'] ), $first_file['state'] );
-list( , $saved_files ) = $call( 'POST', '/files', array( 'ads_txt' => "google.com, pub-rest-test, DIRECT, f08c47fec0942fa0", 'robots_mode' => 'replace' ) );
-$first = $saved_files['item']['files'][0];
-$check( 'saving a file makes it live', 'live' === $first['state'] && false !== strpos( $first['content'], 'pub-rest-test' ), $first['state'] );
-$check( 'and robots keeps the mode it was given', 'replace' === $saved_files['item']['robots']['mode'] );
-ScriptDock\Virtual_Files::save( $before_files );
+$check( 'the files come in one list, robots.txt first', 200 === $status && array( 'robots.txt', 'ads.txt', 'app-ads.txt', 'security.txt', 'llms.txt' ) === $names, implode( ',', $names ) );
+$check( 'each says where it is served', '/.well-known/security.txt' === $file_of( $files, 'security_txt' )['path'] && false !== strpos( $file_of( $files, 'ads_txt' )['address'], '/ads.txt' ) );
+list( $status, $one ) = $call( 'POST', '/files/ads_txt', array( 'content' => 'google.com, pub-rest-test, DIRECT, f08c47fec0942fa0' ) );
+$check( 'Save file saves just that file', 200 === $status && 'ads.txt saved' === $one['notice']['message'] && false !== strpos( $file_of( $one['item'], 'ads_txt' )['content'], 'pub-rest-test' ) && 'live' === $file_of( $one['item'], 'ads_txt' )['state'], $one['notice']['message'] );
+list( , $off ) = $call( 'POST', '/files/ads_txt', array( 'on' => false ) );
+$check( 'switching a file off stops serving it and keeps its contents', 'off' === $file_of( $off['item'], 'ads_txt' )['state'] && false !== strpos( $file_of( $off['item'], 'ads_txt' )['content'], 'pub-rest-test' ) && ! ScriptDock\Virtual_Files::is_live( 'ads_txt' ) && 'ads.txt turned off. WordPress default is used.' === $off['notice']['message'], $off['notice']['message'] );
+list( , $on ) = $call( 'POST', '/files/ads_txt', array( 'on' => true ) );
+$check( 'and on again', 'live' === $file_of( $on['item'], 'ads_txt' )['state'] && 'ads.txt is now live at /ads.txt' === $on['notice']['message'], $on['notice']['message'] );
+list( $status ) = $call( 'POST', '/files/llms_txt', array( 'on' => true ) );
+$check( 'an empty file cannot be switched on', 400 === $status, (string) $status );
+list( , $robots ) = $call( 'POST', '/files/robots_txt', array( 'content' => 'User-agent: GPTBot' . "\n" . 'Disallow: /', 'mode' => 'replace', 'on' => true ) );
+$check( 'robots.txt keeps its mode', 'replace' === $file_of( $robots['item'], 'robots_txt' )['mode'] && 'live' === $file_of( $robots['item'], 'robots_txt' )['state'] );
+$check( 'and replaces the WordPress rules while it is on', 0 === strpos( apply_filters( 'robots_txt', "User-agent: *\nDisallow: /wp-admin/\n", true ), 'User-agent: GPTBot' ) );
+$call( 'POST', '/files/robots_txt', array( 'on' => false ) );
+$check( 'switched off, WordPress writes robots.txt again', 0 === strpos( apply_filters( 'robots_txt', "User-agent: *\nDisallow: /wp-admin/\n", true ), 'User-agent: *' ) );
+list( $status ) = $call( 'POST', '/files/nonsense', array( 'content' => 'x' ) );
+$check( 'a file ScriptDock does not serve is refused', in_array( $status, array( 400, 404 ), true ), (string) $status );
+update_option( ScriptDock\Virtual_Files::OPTION, $before_files );
 
 WP_CLI::log( 'Library' );
 list( $status, $lib ) = $call( 'GET', '/library' );
@@ -778,17 +799,51 @@ $check( 'the setup modal can sum up the pages', 'pick' === $described['scope']['
 WP_CLI::log( 'Import & Export' );
 list( $status, $tools ) = $call( 'GET', '/tools' );
 $check( 'the import screen answers', 200 === $status && isset( $tools['sources'], $tools['export']['cli'] ) );
+$check( 'the export list names every snippet', count( $tools['snippets'] ) === count( ScriptDock\Snippets::query() ) && isset( $tools['snippets'][0]['title'], $tools['snippets'][0]['type'] ) );
 $payload = ScriptDock\Import_Export::export( array( $created_id ) );
+$check( 'an export leaves settings out unless asked', ! isset( $payload['settings'] ) );
+$with = ScriptDock\Import_Export::export( array( $created_id ), true );
+$check( 'with settings, it has them and the Header & Footer code, never the safe mode key', isset( $with['settings']['revisions'], $with['global']['footer'] ) && ! isset( $with['settings']['safe_mode_key'] ) );
+list( $status, $exported ) = $call( 'GET', '/snippets/export', array( 'ids' => array( $created_id ), 'settings' => true ) );
+$check( 'and the export endpoint offers it', 200 === $status && isset( $exported['data']['settings'] ) );
 $had_imported = get_option( ScriptDock\Rest\Tools_Controller::IMPORTED_OPTION );
-list( $status, $imported ) = $call( 'POST', '/tools/import', array( 'json' => ScriptDock\Import_Export::to_json( $payload ), 'activate' => false ) );
-$check( 'an export file imports again', 200 === $status && 1 === $imported['imported'], (string) $status );
+$json = ScriptDock\Import_Export::to_json( $payload );
+list( $status, $seen ) = $call( 'POST', '/tools/preview', array( 'json' => $json, 'name' => 'rest-export.json' ) );
+$check( 'a snippet the site already has is skipped', 200 === $status && 'skip' === $seen['rows'][0]['status'] && 'Skipped: you already have this snippet' === $seen['rows'][0]['note'] && 'rest-export.json' === $seen['from'], wp_json_encode( $seen['rows'] ) );
+// A copy under a new name, and one that loads a script from an unknown domain.
+$payload['snippets'][0]['title'] = 'REST import copy';
+$payload['snippets'][]           = array_merge( $payload['snippets'][0], array( 'title' => 'REST import unknown', 'code' => '<script src="https://cdn.unknown-rest.example/x.js"></script>' ) );
+$payload['snippets'][]           = array_merge( $payload['snippets'][0], array( 'title' => 'REST import known', 'code' => '<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>' ) );
+$json = ScriptDock\Import_Export::to_json( $payload );
+list( , $seen ) = $call( 'POST', '/tools/preview', array( 'json' => $json ) );
+$check( 'the preview sorts snippets into ready, needs review and skipped', array( 'ready', 'review', 'ready' ) === wp_list_pluck( $seen['rows'], 'status' ) && 'Needs review: loads code from an unknown domain' === $seen['rows'][1]['note'], wp_json_encode( wp_list_pluck( $seen['rows'], 'status' ) ) );
+$check( 'and saves nothing', ! get_posts( array( 'post_type' => 'scriptdock_snippet', 'title' => 'REST import copy', 'post_status' => 'any', 'fields' => 'ids' ) ) );
+list( $status, $imported ) = $call( 'POST', '/tools/import', array( 'json' => $json, 'activate' => true ) );
+$created = array_merge( $created, $imported['ids'] );
+$copies  = array_map( array( ScriptDock\Snippet::class, 'get' ), $imported['ids'] );
+$check( 'importing adds them all switched off, tagged imported', 200 === $status && 3 === $imported['imported'] && ! array_filter( wp_list_pluck( $copies, 'active' ) ) && in_array( 'imported', $copies[0]->tags, true ), wp_json_encode( $imported ) );
+$check( 'code from an unknown domain waits for review', ! $copies[1]->is_trusted() && $copies[0]->is_trusted() && $copies[2]->is_trusted() && 1 === $imported['review'] );
+list( , $paused ) = $call( 'GET', '/snippets/' . $imported['ids'][1] );
+$check( 'and says it was imported, naming the domain', 'import' === $paused['review']['reason'] && false !== strpos( $paused['review']['text'], 'cdn.unknown-rest.example' ), wp_json_encode( $paused['review'] ) );
+$copies[1]->save( true );
+list( , $approved ) = $call( 'GET', '/snippets/' . $imported['ids'][1] );
+$check( 'approving it clears that', $approved['trusted'] && ! get_post_meta( $imported['ids'][1], ScriptDock\Snippet::META_IMPORT_REVIEW, true ) );
+$check( 'the toast says they are off, and the list shows what came in', '3 snippets imported, all switched off' === $imported['notice']['message'] && false !== strpos( $imported['list'], 'tag=' ), $imported['notice']['message'] );
 $check( 'importing ticks the checklist', (bool) get_option( ScriptDock\Rest\Tools_Controller::IMPORTED_OPTION ) );
 if ( ! $had_imported ) {
 	delete_option( ScriptDock\Rest\Tools_Controller::IMPORTED_OPTION );
 }
-foreach ( get_posts( array( 'post_type' => 'scriptdock_snippet', 'title' => $snippet->title, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $copy_id ) {
-	$created[] = (int) $copy_id;
-}
+// WPCode's export file: a plain list, each snippet with its code_type.
+$wpcode_json = wp_json_encode(
+	array(
+		array( 'id' => 9, 'title' => 'REST WPCode header', 'code' => '<meta name="rest-wpcode">', 'code_type' => 'html', 'location' => 'site_wide_header', 'auto_insert' => 1, 'priority' => 5, 'tags' => array( 'seo' ), 'note' => 'From WPCode' ),
+		array( 'id' => 10, 'title' => 'REST WPCode shortcode', 'code' => 'echo 1;', 'code_type' => 'php', 'location' => '', 'auto_insert' => 0 ),
+	)
+);
+$wpcode = ScriptDock\Import_Export::read_file( $wpcode_json );
+$check( 'a WPCode export file is read', 'wpcode' === $wpcode['format'] && 'site_header' === $wpcode['items'][0]['location'] && 5 === $wpcode['items'][0]['priority'] && 'From WPCode' === $wpcode['items'][0]['description'] && 'on_demand' !== $wpcode['items'][1]['location'], wp_json_encode( wp_list_pluck( $wpcode['items'], 'location' ) ) );
+list( $status, $sample ) = $call( 'POST', '/tools/preview', array( 'sample' => true ) );
+$check( 'the sample export previews', 200 === $status && 6 === count( $sample['rows'] ) && 'sample-export.json' === $sample['from'] && 1 <= $sample['counts']['review'], wp_json_encode( $sample['counts'] ) );
 list( $status, $broken_json ) = $call( 'POST', '/tools/import', array( 'json' => '{not json' ) );
 $check( 'a file that is not an export is refused', 400 === $status, (string) $status );
 

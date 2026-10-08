@@ -208,11 +208,55 @@ final class Migrator {
 	}
 
 	/**
-	 * Reads WPCode snippets.
+	 * Reads WPCode snippets from its own tables.
 	 *
 	 * @return array
 	 */
 	private static function read_wpcode() {
+		$items    = array();
+		$warnings = array();
+		foreach ( self::posts( 'wpcode' ) as $post ) {
+			$type_terms = self::raw_terms( $post->ID, 'wpcode_type' );
+			$loc_terms  = self::raw_terms( $post->ID, 'wpcode_location' );
+			$converted  = self::from_wpcode(
+				array(
+					'title'         => $post->post_title,
+					'code'          => $post->post_content,
+					'code_type'     => $type_terms ? $type_terms[0] : 'html',
+					'location'      => $loc_terms ? $loc_terms[0] : '',
+					'auto_insert'   => get_post_meta( $post->ID, '_wpcode_auto_insert', true ),
+					'insert_number' => get_post_meta( $post->ID, '_wpcode_auto_insert_number', true ),
+					'use_rules'     => get_post_meta( $post->ID, '_wpcode_conditional_logic_enabled', true ),
+					'rules'         => get_post_meta( $post->ID, '_wpcode_conditional_logic', true ),
+					'priority'      => get_post_meta( $post->ID, '_wpcode_priority', true ),
+					'note'          => get_post_meta( $post->ID, '_wpcode_note', true ),
+					'tags'          => self::raw_terms( $post->ID, 'wpcode_tags' ),
+					'device_type'   => get_post_meta( $post->ID, '_wpcode_device_type', true ),
+					'schedule'      => get_post_meta( $post->ID, '_wpcode_schedule', true ),
+					'load_as_file'  => get_post_meta( $post->ID, '_wpcode_load_as_file', true ),
+					'active'        => 'publish' === $post->post_status,
+				)
+			);
+			$items[]  = $converted['item'];
+			$warnings = array_merge( $warnings, $converted['warnings'] );
+		}
+
+		return array(
+			'items'    => $items,
+			'warnings' => $warnings,
+		);
+	}
+
+	/**
+	 * One WPCode snippet in ScriptDock's shape. WPCode's export file holds
+	 * the same fields its tables do (code_type, location, auto_insert,
+	 * insert_number, use_rules, rules, priority, note, tags), so the file
+	 * import and "Copy them over" share this.
+	 *
+	 * @param array $raw WPCode snippet data.
+	 * @return array item, warnings.
+	 */
+	public static function from_wpcode( array $raw ) {
 		$types     = array(
 			'html'      => 'html',
 			'text'      => 'html',
@@ -246,64 +290,62 @@ final class Migrator {
 			'admin_head'          => 'admin_header',
 			'admin_footer'        => 'admin_footer',
 		);
-
-		$items    = array();
+		$title    = isset( $raw['title'] ) ? (string) $raw['title'] : '';
+		$raw_type = isset( $raw['code_type'] ) ? (string) $raw['code_type'] : 'html';
+		$type     = isset( $types[ $raw_type ] ) ? $types[ $raw_type ] : 'html';
 		$warnings = array();
-		foreach ( self::posts( 'wpcode' ) as $post ) {
-			$type_terms = self::raw_terms( $post->ID, 'wpcode_type' );
-			$raw_type   = $type_terms ? $type_terms[0] : 'html';
-			$type       = isset( $types[ $raw_type ] ) ? $types[ $raw_type ] : 'html';
 
-			$auto      = get_post_meta( $post->ID, '_wpcode_auto_insert', true );
-			$loc_terms = self::raw_terms( $post->ID, 'wpcode_location' );
-			$location  = ( '0' !== (string) $auto && $loc_terms && isset( $locations[ $loc_terms[0] ] ) ) ? $locations[ $loc_terms[0] ] : 'shortcode';
-			if ( ! Registry::type_allowed_at( $type, $location ) ) {
-				$location = Registry::default_location( $type );
-			}
+		$auto     = isset( $raw['auto_insert'] ) ? (string) $raw['auto_insert'] : '1';
+		$raw_loc  = isset( $raw['location'] ) ? (string) $raw['location'] : '';
+		$location = ( '0' !== $auto && isset( $locations[ $raw_loc ] ) ) ? $locations[ $raw_loc ] : 'shortcode';
+		if ( ! Registry::type_allowed_at( $type, $location ) ) {
+			$location = Registry::default_location( $type );
+		}
 
-			$number = (int) get_post_meta( $post->ID, '_wpcode_auto_insert_number', true );
-			$args   = array();
-			if ( in_array( $location, array( 'before_paragraph', 'after_paragraph' ), true ) ) {
-				$args['paragraph'] = max( 1, $number );
-			} elseif ( 'between_posts' === $location ) {
-				$args['every'] = max( 1, $number );
-			}
+		$number = isset( $raw['insert_number'] ) ? (int) $raw['insert_number'] : 0;
+		$args   = array();
+		if ( in_array( $location, array( 'before_paragraph', 'after_paragraph' ), true ) ) {
+			$args['paragraph'] = max( 1, $number );
+		} elseif ( 'between_posts' === $location ) {
+			$args['every'] = max( 1, $number );
+		}
 
-			$conditions = Conditions::empty_set();
-			if ( get_post_meta( $post->ID, '_wpcode_conditional_logic_enabled', true ) ) {
-				$converted  = self::convert_wpcode_rules( get_post_meta( $post->ID, '_wpcode_conditional_logic', true ) );
-				$conditions = $converted['conditions'];
-				if ( $converted['dropped'] ) {
-					/* translators: %s: snippet title */
-					$warnings[] = sprintf( __( '“%s”: some WPCode conditions have no ScriptDock equivalent and were left out. Check its conditional logic.', 'scriptdock' ), $post->post_title );
-				}
-			}
-
-			$device = (string) get_post_meta( $post->ID, '_wpcode_device_type', true );
-			if ( in_array( $device, array( 'mobile', 'desktop' ), true ) ) {
-				$conditions = self::add_rule(
-					$conditions,
-					array(
-						'rule'     => 'device',
-						'operator' => 'is',
-						'value'    => array( $device ),
-					)
-				);
-			}
-
-			$schedule = get_post_meta( $post->ID, '_wpcode_schedule', true );
-			$schedule = is_array( $schedule ) ? $schedule : array();
-
-			if ( 'scss' === $raw_type ) {
+		$conditions = Conditions::empty_set();
+		if ( ! empty( $raw['use_rules'] ) ) {
+			$converted  = self::convert_wpcode_rules( isset( $raw['rules'] ) ? $raw['rules'] : array() );
+			$conditions = $converted['conditions'];
+			if ( $converted['dropped'] ) {
 				/* translators: %s: snippet title */
-				$warnings[] = sprintf( __( '“%s” was SCSS and was imported as plain CSS. Convert any SCSS syntax before activating it.', 'scriptdock' ), $post->post_title );
+				$warnings[] = sprintf( __( '“%s”: some WPCode conditions have no ScriptDock equivalent and were left out. Check its conditional logic.', 'scriptdock' ), $title );
 			}
+		}
 
-			$priority = get_post_meta( $post->ID, '_wpcode_priority', true );
-			$items[]  = array(
-				'title'         => $post->post_title,
-				'description'   => (string) get_post_meta( $post->ID, '_wpcode_note', true ),
-				'code'          => $post->post_content,
+		$device = isset( $raw['device_type'] ) ? (string) $raw['device_type'] : '';
+		if ( in_array( $device, array( 'mobile', 'desktop' ), true ) ) {
+			$conditions = self::add_rule(
+				$conditions,
+				array(
+					'rule'     => 'device',
+					'operator' => 'is',
+					'value'    => array( $device ),
+				)
+			);
+		}
+
+		$schedule = isset( $raw['schedule'] ) && is_array( $raw['schedule'] ) ? $raw['schedule'] : array();
+
+		if ( 'scss' === $raw_type ) {
+			/* translators: %s: snippet title */
+			$warnings[] = sprintf( __( '“%s” was SCSS and was imported as plain CSS. Convert any SCSS syntax before activating it.', 'scriptdock' ), $title );
+		}
+
+		$priority = isset( $raw['priority'] ) ? $raw['priority'] : '';
+		$tags     = isset( $raw['tags'] ) ? (array) $raw['tags'] : array();
+		return array(
+			'item'     => array(
+				'title'         => $title,
+				'description'   => isset( $raw['note'] ) ? wp_strip_all_tags( (string) $raw['note'] ) : '',
+				'code'          => isset( $raw['code'] ) ? (string) $raw['code'] : '',
 				'type'          => $type,
 				'location'      => $location,
 				'location_args' => $args,
@@ -315,15 +357,11 @@ final class Migrator {
 				),
 				'options'       => array_merge(
 					Snippet::default_options(),
-					array( 'output' => get_post_meta( $post->ID, '_wpcode_load_as_file', true ) ? 'file' : 'inline' )
+					array( 'output' => ! empty( $raw['load_as_file'] ) ? 'file' : 'inline' )
 				),
-				'tags'          => self::raw_terms( $post->ID, 'wpcode_tags' ),
-				'active'        => 'publish' === $post->post_status && 'scss' !== $raw_type,
-			);
-		}
-
-		return array(
-			'items'    => $items,
+				'tags'          => array_values( array_filter( array_map( 'strval', array_filter( $tags, 'is_scalar' ) ) ) ),
+				'active'        => ! empty( $raw['active'] ) && 'scss' !== $raw_type,
+			),
 			'warnings' => $warnings,
 		);
 	}

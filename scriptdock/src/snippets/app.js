@@ -25,6 +25,7 @@ import SnippetTable from './snippet-table';
 import SnippetCards from './snippet-cards';
 import Toolbar, { EmptyTrashButton } from './toolbar';
 import TagsModal from './tags-modal';
+import { FLASH_KEY } from '../editor/draft';
 import {
 	EmptyList,
 	Header,
@@ -54,6 +55,18 @@ export default function App( { boot } ) {
 	const [ busy, setBusy ] = useState( {} );
 	const [ tagsOpen, setTagsOpen ] = useState( !! boot.openTags );
 	const [ confirm, setConfirm ] = useState( null );
+
+	// A message left by the page before, such as after an import.
+	useEffect( () => {
+		try {
+			const message = window.sessionStorage.getItem( FLASH_KEY );
+			if ( message ) {
+				window.sessionStorage.removeItem( FLASH_KEY );
+				toast.show( { message } );
+			}
+		} catch {}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
 
 	// Closing Manage tags leaves focus on the button that opens it, also
 	// when the page opened it straight away and nothing had focus.

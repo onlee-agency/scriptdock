@@ -61,7 +61,13 @@ export function subline( item ) {
 	if ( ! item.trusted ) {
 		return {
 			kind: 'review',
-			text: __( 'Changed outside ScriptDock · paused', 'scriptdock' ),
+			text:
+				item.review && item.review.reason === 'import'
+					? __(
+							'Imported · loads code from an unknown domain · paused',
+							'scriptdock'
+						)
+					: __( 'Changed outside ScriptDock · paused', 'scriptdock' ),
 		};
 	}
 	if ( ! item.can_activate && ! item.active ) {

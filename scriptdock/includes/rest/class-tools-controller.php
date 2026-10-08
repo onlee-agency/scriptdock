@@ -10,6 +10,7 @@ namespace ScriptDock\Rest;
 use ScriptDock\Compiler;
 use ScriptDock\Import_Export;
 use ScriptDock\Migrator;
+use ScriptDock\Post_Type;
 use ScriptDock\Snippets;
 
 defined( 'ABSPATH' ) || exit;
@@ -31,6 +32,11 @@ final class Tools_Controller extends \WP_REST_Controller {
 	 * Option set once snippets have been imported, for the Overview checklist.
 	 */
 	const IMPORTED_OPTION = 'scriptdock_imported';
+
+	/**
+	 * Tag on every snippet imported from this screen.
+	 */
+	const TAG = 'imported';
 
 	/**
 	 * Plugins ScriptDock can read, and the file each one runs from.
@@ -67,25 +73,34 @@ final class Tools_Controller extends \WP_REST_Controller {
 			)
 		);
 
+		$what = array(
+			'json'   => array(
+				'description' => __( 'The contents of an export file.', 'scriptdock' ),
+				'type'        => 'string',
+			),
+			'name'   => array(
+				'description' => __( 'The file name, for the results list.', 'scriptdock' ),
+				'type'        => 'string',
+			),
+			'source' => array(
+				'description' => __( 'A plugin on this site to copy snippets from, instead of a file.', 'scriptdock' ),
+				'type'        => 'string',
+			),
+			'sample' => array(
+				'description' => __( 'Use the sample export that ships with ScriptDock.', 'scriptdock' ),
+				'type'        => 'boolean',
+				'default'     => false,
+			),
+		);
+
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/migrate',
+			'/' . $this->rest_base . '/preview',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'migrate' ),
+				'callback'            => array( $this, 'preview' ),
 				'permission_callback' => $manage,
-				'args'                => array(
-					'source'   => array(
-						'description' => __( 'Which plugin to read.', 'scriptdock' ),
-						'type'        => 'string',
-						'required'    => true,
-					),
-					'activate' => array(
-						'description' => __( 'Whether imported snippets run straight away.', 'scriptdock' ),
-						'type'        => 'boolean',
-						'default'     => false,
-					),
-				),
+				'args'                => $what,
 			)
 		);
 
@@ -96,17 +111,28 @@ final class Tools_Controller extends \WP_REST_Controller {
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'import' ),
 				'permission_callback' => $manage,
-				'args'                => array(
-					'json'     => array(
-						'description' => __( 'The contents of an export file.', 'scriptdock' ),
-						'type'        => 'string',
-						'required'    => true,
-					),
-					'activate' => array(
-						'description' => __( 'Whether imported snippets run straight away.', 'scriptdock' ),
-						'type'        => 'boolean',
-						'default'     => false,
-					),
+				'args'                => $what,
+			)
+		);
+
+		// Copying from another plugin, as before 2.0: the same as import
+		// with a source.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/migrate',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'import' ),
+				'permission_callback' => $manage,
+				'args'                => array_merge(
+					$what,
+					array(
+						'source' => array(
+							'description' => __( 'Which plugin to read.', 'scriptdock' ),
+							'type'        => 'string',
+							'required'    => true,
+						),
+					)
 				),
 			)
 		);
@@ -129,14 +155,24 @@ final class Tools_Controller extends \WP_REST_Controller {
 			);
 		}
 
+		$snippets = array();
+		foreach ( Snippets::query( array( 'orderby' => 'title' ) ) as $snippet ) {
+			$snippets[] = array(
+				'id'    => $snippet->id,
+				'title' => '' !== $snippet->title ? $snippet->title : __( 'Untitled snippet', 'scriptdock' ),
+				'type'  => $snippet->type,
+			);
+		}
+
 		return rest_ensure_response(
 			array(
-				'sources' => $sources,
-				'export'  => array(
+				'snippets' => $snippets,
+				'sources'  => $sources,
+				'export'   => array(
 					'cli'  => 'wp scriptdock export --file=snippets.json',
 					'list' => Snippets::list_url(),
 				),
-				'max'     => self::MAX_BYTES,
+				'max'      => self::MAX_BYTES,
 			)
 		);
 	}
@@ -160,46 +196,104 @@ final class Tools_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Imports from another plugin.
+	 * What the request points at: a file, the sample, or another plugin.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error items, warnings, from (what the results say it
+	 *                         came from), source (for the snippets' record).
+	 */
+	private function read( $request ) {
+		$source = sanitize_key( (string) $request['source'] );
+		if ( '' !== $source ) {
+			$sources = Migrator::sources();
+			if ( ! isset( $sources[ $source ] ) ) {
+				return new \WP_Error( 'scriptdock_not_found', __( 'Nothing to import from that plugin.', 'scriptdock' ), array( 'status' => 404 ) );
+			}
+			$data = Migrator::read( $source );
+			return array(
+				'items'    => $data['items'],
+				'warnings' => $data['warnings'],
+				'from'     => $sources[ $source ][0],
+				'source'   => 'migrate:' . $source,
+			);
+		}
+
+		if ( $request['sample'] ) {
+			$json = (string) file_get_contents( SCRIPTDOCK_DIR . 'library/sample-export.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file bundled with the plugin.
+			$name = 'sample-export.json';
+		} else {
+			$json = (string) $request['json'];
+			$name = '' !== (string) $request['name'] ? sanitize_file_name( (string) $request['name'] ) : __( 'your file', 'scriptdock' );
+		}
+		if ( strlen( $json ) > self::MAX_BYTES ) {
+			return new \WP_Error( 'scriptdock_too_big', __( 'That file is too large (5 MB is the limit).', 'scriptdock' ), array( 'status' => 413 ) );
+		}
+		$read = Import_Export::read_file( $json );
+		if ( is_wp_error( $read ) ) {
+			$read->add_data( array( 'status' => 400 ), $read->get_error_code() );
+			return $read;
+		}
+		return array(
+			'items'    => $read['items'],
+			'warnings' => $read['warnings'],
+			'from'     => $name,
+			'source'   => 'import',
+		);
+	}
+
+	/**
+	 * "Ready to import": what each snippet would do, nothing saved.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
-	public function migrate( $request ) {
-		$source  = sanitize_key( (string) $request['source'] );
-		$sources = Migrator::sources();
-		if ( ! isset( $sources[ $source ] ) ) {
-			return new \WP_Error( 'scriptdock_not_found', __( 'Nothing to import from that plugin.', 'scriptdock' ), array( 'status' => 404 ) );
+	public function preview( $request ) {
+		$read = $this->read( $request );
+		if ( is_wp_error( $read ) ) {
+			return $read;
 		}
-
-		$results = Migrator::run( $source, (bool) $request['activate'] );
-		Compiler::rebuild();
-		self::remember( $results );
-		return rest_ensure_response( $this->results( $results, $sources[ $source ][0] ) );
+		$rows   = Import_Export::preview( $read['items'] );
+		$counts = array_count_values( wp_list_pluck( $rows, 'status' ) ) + array(
+			'ready'  => 0,
+			'review' => 0,
+			'skip'   => 0,
+		);
+		return rest_ensure_response(
+			array(
+				'from'     => $read['from'],
+				'rows'     => $rows,
+				'counts'   => $counts,
+				'warnings' => $read['warnings'],
+			)
+		);
 	}
 
 	/**
-	 * Imports an export file.
+	 * Imports from a file, the sample or another plugin. From this screen
+	 * snippets always arrive switched off and tagged "imported"; ones the
+	 * site already has are left out, and code from an unknown domain waits
+	 * for review.
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function import( $request ) {
-		$json = (string) $request['json'];
-		if ( strlen( $json ) > self::MAX_BYTES ) {
-			return new \WP_Error( 'scriptdock_too_big', __( 'That file is too large (5 MB is the limit).', 'scriptdock' ), array( 'status' => 413 ) );
+		$read = $this->read( $request );
+		if ( is_wp_error( $read ) ) {
+			return $read;
 		}
-
-		$items = Import_Export::parse( $json );
-		if ( is_wp_error( $items ) ) {
-			$items->add_data( array( 'status' => 400 ), $items->get_error_code() );
-			return $items;
-		}
-
-		$results = Import_Export::import( $items, array( 'activate' => (bool) $request['activate'] ) );
+		$results            = Import_Export::import(
+			$read['items'],
+			array(
+				'source' => $read['source'],
+				'screen' => true,
+				'tag'    => self::TAG,
+			)
+		);
+		$results['skipped'] = array_merge( $read['warnings'], $results['skipped'] );
 		Compiler::rebuild();
 		self::remember( $results );
-		return rest_ensure_response( $this->results( $results, '' ) );
+		return rest_ensure_response( $this->results( $results, $read['from'] ) );
 	}
 
 	/**
@@ -222,25 +316,28 @@ final class Tools_Controller extends \WP_REST_Controller {
 	 */
 	private function results( array $results, $from ) {
 		$imported = (int) $results['imported'];
-		$active   = isset( $results['activated'] ) ? (int) $results['activated'] : 0;
+		$tag      = get_term_by( 'name', self::TAG, Post_Type::TAXONOMY );
 
 		return array(
-			'imported' => $imported,
-			'active'   => $active,
-			'warnings' => array_values( (array) $results['skipped'] ),
-			'from'     => $from,
-			'list'     => Snippets::list_url(),
-			'notice'   => array(
+			'imported'   => $imported,
+			'review'     => (int) $results['review'],
+			'duplicates' => (int) $results['duplicates'],
+			'ids'        => array_map( 'intval', $results['ids'] ),
+			'warnings'   => array_values( (array) $results['skipped'] ),
+			'from'       => $from,
+			// The Snippets list showing what came in.
+			'list'       => $tag ? Snippets::list_url( array( 'tag' => (int) $tag->term_id ) ) : Snippets::list_url(),
+			'notice'     => array(
 				'code'    => $imported ? 'imported' : 'nothing',
 				'message' => $imported
 					? sprintf(
-						/* translators: 1: how many snippets, 2: how many of them run. */
-						_n( 'Imported %1$d snippet, %2$d running.', 'Imported %1$d snippets, %2$d running.', $imported, 'scriptdock' ),
-						$imported,
-						$active
+						/* translators: %d: number of snippets. */
+						_n( '%d snippet imported, switched off', '%d snippets imported, all switched off', $imported, 'scriptdock' ),
+						$imported
 					)
 					: __( 'Nothing was imported.', 'scriptdock' ),
 			),
 		);
 	}
+
 }

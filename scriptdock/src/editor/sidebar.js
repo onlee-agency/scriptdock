@@ -192,7 +192,17 @@ function Signature( { item } ) {
 			text: __( 'Tamper protection is off', 'scriptdock' ),
 		},
 	};
-	const state = states[ item.signature ] || states.off;
+	let state = states[ item.signature ] || states.off;
+	if (
+		item.signature === 'changed' &&
+		item.review &&
+		item.review.reason === 'import'
+	) {
+		state = {
+			...state,
+			text: __( 'Needs review · imported', 'scriptdock' ),
+		};
+	}
 	return (
 		<p className={ cx( 'sd-signature', `is-${ state.tone }` ) }>
 			<Icon name={ state.icon } size={ 18 } stroke={ 1.8 } />

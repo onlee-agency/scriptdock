@@ -13,6 +13,10 @@ defined( 'ABSPATH' ) || exit;
  * Serves small text files from the database so they can be edited without
  * FTP. A real file with the same name on the server always wins, because the
  * web server answers before WordPress runs.
+ *
+ * Each file has its own "Serve this file" switch, stored in `on`. Before 2.0
+ * a file was served whenever it had contents; a site without the switch
+ * stored reads it that way.
  */
 final class Virtual_Files {
 
@@ -50,11 +54,59 @@ final class Virtual_Files {
 	 */
 	public static function get() {
 		$stored   = get_option( self::OPTION, array() );
-		$defaults = array_fill_keys( array_keys( self::files() ), '' );
+		$defaults = array_fill_keys( self::keys(), '' );
 
-		$defaults['robots_txt']  = '';
 		$defaults['robots_mode'] = 'append';
-		return wp_parse_args( is_array( $stored ) ? $stored : array(), $defaults );
+		$data                    = wp_parse_args( is_array( $stored ) ? $stored : array(), $defaults );
+
+		$on = isset( $data['on'] ) && is_array( $data['on'] ) ? $data['on'] : array();
+		foreach ( self::keys() as $key ) {
+			$on[ $key ] = isset( $on[ $key ] ) ? (bool) $on[ $key ] : '' !== trim( (string) $data[ $key ] );
+		}
+		$data['on'] = $on;
+		return $data;
+	}
+
+	/**
+	 * Every file key, robots.txt included.
+	 *
+	 * @return string[]
+	 */
+	public static function keys() {
+		return array_merge( array( 'robots_txt' ), array_keys( self::files() ) );
+	}
+
+	/**
+	 * Whether a file is being served: switched on, with something in it.
+	 *
+	 * @param string     $key  File key.
+	 * @param array|null $data Stored data, or null to load it.
+	 * @return bool
+	 */
+	public static function is_live( $key, $data = null ) {
+		$data = null === $data ? self::get() : $data;
+		return ! empty( $data['on'][ $key ] ) && '' !== (string) $data[ $key ];
+	}
+
+	/**
+	 * Saves one file: its contents, its switch or (robots.txt) its mode. What
+	 * is left out keeps its value.
+	 *
+	 * @param string $key     File key.
+	 * @param array  $changes content, on, mode.
+	 */
+	public static function save_file( $key, array $changes ) {
+		$data = self::get();
+		if ( array_key_exists( 'content', $changes ) ) {
+			$data[ $key ] = self::clean( $changes['content'] );
+		}
+		if ( array_key_exists( 'on', $changes ) ) {
+			$data['on'][ $key ] = (bool) $changes['on'];
+		}
+		if ( 'robots_txt' === $key && isset( $changes['mode'] ) ) {
+			$data['robots_mode'] = 'replace' === $changes['mode'] ? 'replace' : 'append';
+		}
+		update_option( self::OPTION, $data, true );
 	}
 
 	/**
@@ -63,9 +115,12 @@ final class Virtual_Files {
 	 * @param array $input Unslashed input.
 	 */
 	public static function save( array $input ) {
-		$data = array();
-		foreach ( array_merge( array_keys( self::files() ), array( 'robots_txt' ) ) as $key ) {
+		$data = array( 'on' => array() );
+		foreach ( self::keys() as $key ) {
 			$data[ $key ] = isset( $input[ $key ] ) ? self::clean( $input[ $key ] ) : '';
+			// Saving every file at once (the old screen, the CLI) serves
+			// each one that has something in it, unless told otherwise.
+			$data['on'][ $key ] = isset( $input['on'][ $key ] ) ? (bool) $input['on'][ $key ] : '' !== $data[ $key ];
 		}
 		$data['robots_mode'] = isset( $input['robots_mode'] ) && 'replace' === $input['robots_mode'] ? 'replace' : 'append';
 		update_option( self::OPTION, $data, true );
@@ -92,7 +147,7 @@ final class Virtual_Files {
 		$path = strtok( Conditions::request_path(), '?' );
 
 		// Core only serves its virtual robots.txt with pretty permalinks.
-		if ( '/robots.txt' === $path && ! get_option( 'permalink_structure' ) && '' !== self::get()['robots_txt'] ) {
+		if ( '/robots.txt' === $path && ! get_option( 'permalink_structure' ) && self::is_live( 'robots_txt' ) ) {
 			do_robots();
 			exit;
 		}
@@ -102,7 +157,7 @@ final class Virtual_Files {
 			return;
 		}
 		$data = self::get();
-		if ( '' === $data[ $key ] ) {
+		if ( ! self::is_live( $key, $data ) ) {
 			return;
 		}
 		status_header( 200 );
@@ -121,7 +176,7 @@ final class Virtual_Files {
 	 */
 	public static function robots_txt( $output, $public ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		$data = self::get();
-		if ( '' === $data['robots_txt'] ) {
+		if ( ! self::is_live( 'robots_txt', $data ) ) {
 			return $output;
 		}
 		return 'replace' === $data['robots_mode'] ? $data['robots_txt'] . "\n" : rtrim( $output ) . "\n\n" . $data['robots_txt'] . "\n";

@@ -66,6 +66,37 @@ final class Content_Controller extends \WP_REST_Controller {
 				),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/files/(?P<key>[a-z_]+)',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'save_file' ),
+				'permission_callback' => $manage,
+				'args'                => array(
+					'key'     => array(
+						'description' => __( 'Which file.', 'scriptdock' ),
+						'type'        => 'string',
+						'enum'        => Virtual_Files::keys(),
+						'required'    => true,
+					),
+					'content' => array(
+						'description' => __( 'File contents.', 'scriptdock' ),
+						'type'        => 'string',
+					),
+					'on'      => array(
+						'description' => __( 'Whether the file is served.', 'scriptdock' ),
+						'type'        => 'boolean',
+					),
+					'mode'    => array(
+						'description' => __( 'robots.txt only: append to the WordPress rules or replace them.', 'scriptdock' ),
+						'type'        => 'string',
+						'enum'        => array( 'append', 'replace' ),
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -218,6 +249,7 @@ final class Content_Controller extends \WP_REST_Controller {
 			$input[ $key ] = null !== $request[ $key ] ? (string) $request[ $key ] : (string) $data[ $key ];
 		}
 		$input['robots_mode'] = null !== $request['robots_mode'] ? (string) $request['robots_mode'] : $data['robots_mode'];
+		$input['on']          = $data['on'];
 		Virtual_Files::save( $input );
 
 		return rest_ensure_response(
@@ -232,83 +264,134 @@ final class Content_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Each file: what it is for, where it is served, and whether a real file
-	 * on the server is answering instead.
+	 * Saves one file from the Site files screen: its contents and mode with
+	 * Save file, or its switch, which applies straight away. A file with
+	 * nothing in it cannot be switched on.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function save_file( $request ) {
+		$key     = (string) $request['key'];
+		$changes = array();
+		if ( null !== $request['content'] ) {
+			$changes['content'] = (string) $request['content'];
+		}
+		if ( null !== $request['mode'] ) {
+			$changes['mode'] = (string) $request['mode'];
+		}
+		if ( null !== $request['on'] ) {
+			$changes['on'] = (bool) $request['on'];
+		}
+		$data    = Virtual_Files::get();
+		$content = isset( $changes['content'] ) ? trim( $changes['content'] ) : trim( (string) $data[ $key ] );
+		if ( ! empty( $changes['on'] ) && '' === $content ) {
+			return new \WP_Error( 'scriptdock_file_empty', __( 'Write the file first, then turn it on.', 'scriptdock' ), array( 'status' => 400 ) );
+		}
+		Virtual_Files::save_file( $key, $changes );
+
+		$item = $this->files_data();
+		$file = null;
+		foreach ( $item['files'] as $entry ) {
+			if ( $key === $entry['key'] ) {
+				$file = $entry;
+			}
+		}
+		if ( ! array_key_exists( 'on', $changes ) ) {
+			/* translators: %s: file name, for example "ads.txt". */
+			$message = sprintf( __( '%s saved', 'scriptdock' ), $file['name'] );
+		} elseif ( $changes['on'] ) {
+			/* translators: 1: file name, 2: where it is served, for example "/ads.txt". */
+			$message = sprintf( __( '%1$s is now live at %2$s', 'scriptdock' ), $file['name'], $file['path'] );
+		} else {
+			/* translators: %s: file name, for example "ads.txt". */
+			$message = sprintf( __( '%s turned off. WordPress default is used.', 'scriptdock' ), $file['name'] );
+		}
+
+		return rest_ensure_response(
+			array(
+				'item'   => $item,
+				'notice' => array(
+					'code'    => 'saved',
+					'message' => $message,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Each file, robots.txt first: what it is for, where it is served, its
+	 * switch, and whether a real file on the server is answering instead.
 	 *
 	 * @return array
 	 */
 	private function files_data() {
 		$data  = Virtual_Files::get();
+		$host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		$about = array(
+			'robots_txt'   => array(
+				'robots.txt',
+				__( 'Tells search engines which parts of the site to crawl.', 'scriptdock' ),
+				"User-agent: GPTBot\nDisallow: /",
+				'/robots.txt',
+			),
 			'ads_txt'      => array(
 				'ads.txt',
-				__( 'Tells ad networks who may sell your inventory.', 'scriptdock' ),
-				"google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0",
+				__( 'Lists who is allowed to sell ads on your site.', 'scriptdock' ),
+				'google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0',
 			),
 			'app_ads_txt'  => array(
 				'app-ads.txt',
 				__( 'The same, for apps that point at this domain.', 'scriptdock' ),
-				"google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0",
-			),
-			'llms_txt'     => array(
-				'llms.txt',
-				__( 'Tells AI crawlers what this site is and what they may use.', 'scriptdock' ),
-				"# " . get_bloginfo( 'name' ) . "\n\n> " . get_bloginfo( 'description' ) . "\n\n## Pages\n- " . home_url( '/' ),
+				'google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0',
 			),
 			'security_txt' => array(
 				'security.txt',
-				__( 'Tells security researchers how to report a problem.', 'scriptdock' ),
-				"Contact: mailto:security@" . wp_parse_url( home_url(), PHP_URL_HOST ) . "\nExpires: " . gmdate( 'Y-m-d\TH:i:s\Z', time() + YEAR_IN_SECONDS ),
+				__( 'How security researchers can reach you.', 'scriptdock' ),
+				'Contact: mailto:security@' . $host . "\nExpires: " . gmdate( 'Y-m-d\TH:i:s\Z', time() + YEAR_IN_SECONDS ),
+			),
+			'llms_txt'     => array(
+				'llms.txt',
+				__( 'A plain summary of your site for AI assistants.', 'scriptdock' ),
+				'# ' . get_bloginfo( 'name' ) . "\n\n> " . get_bloginfo( 'description' ) . "\n\n## Pages\n- " . home_url( '/' ),
 			),
 		);
+		$paths = array_merge( array( 'robots_txt' => '/robots.txt' ), Virtual_Files::files() );
 
 		$files = array();
-		foreach ( Virtual_Files::files() as $key => $path ) {
-			$content  = (string) $data[ $key ];
-			$physical = Virtual_Files::physical_exists( $path );
-			$files[]  = array(
+		foreach ( $about as $key => $info ) {
+			$path    = $paths[ $key ];
+			$content = (string) $data[ $key ];
+			$state   = 'off';
+			if ( Virtual_Files::physical_exists( $path ) ) {
+				$state = 'overridden';
+			} elseif ( Virtual_Files::is_live( $key, $data ) ) {
+				$state = 'live';
+			}
+			$file = array(
 				'key'         => $key,
-				'name'        => $about[ $key ][0],
-				'description' => $about[ $key ][1],
+				'name'        => $info[0],
+				'description' => $info[1],
 				'path'        => $path,
 				'url'         => Virtual_Files::url( $path ),
+				// "lumen.coffee/ads.txt", for "Live at …".
+				'address'     => $host . untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) ) . $path,
 				'content'     => $content,
-				'example'     => $about[ $key ][2],
-				'state'       => $this->file_state( $content, $physical ),
+				'example'     => $info[2],
+				'on'          => ! empty( $data['on'][ $key ] ),
+				'state'       => $state,
 			);
+			if ( 'robots_txt' === $key ) {
+				$file['mode'] = $data['robots_mode'];
+			}
+			$files[] = $file;
 		}
 
-		$robots_physical = Virtual_Files::physical_exists( '/robots.txt' );
 		return array(
-			'files'     => $files,
-			'robots'    => array(
-				'key'         => 'robots_txt',
-				'name'        => 'robots.txt',
-				'description' => __( 'Extra rules for crawlers, on top of the ones WordPress writes.', 'scriptdock' ),
-				'path'        => '/robots.txt',
-				'url'         => Virtual_Files::url( '/robots.txt' ),
-				'content'     => (string) $data['robots_txt'],
-				'mode'        => $data['robots_mode'],
-				'example'     => "User-agent: GPTBot\nDisallow: /",
-				'state'       => $this->file_state( (string) $data['robots_txt'], $robots_physical ),
-			),
+			'files'       => $files,
 			// A site at the root of its domain has no path at all.
-			'subfolder' => untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) ),
+			'subfolder'   => untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) ),
 			'blog_public' => (bool) get_option( 'blog_public' ),
 		);
-	}
-
-	/**
-	 * live, off, or overridden by a file on the server.
-	 *
-	 * @param string $content  What ScriptDock would serve.
-	 * @param bool   $physical Whether a real file is there.
-	 * @return string
-	 */
-	private function file_state( $content, $physical ) {
-		if ( $physical ) {
-			return 'overridden';
-		}
-		return '' === trim( $content ) ? 'off' : 'live';
 	}
 }

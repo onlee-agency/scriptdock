@@ -296,7 +296,7 @@ final class Snippets_Controller extends \WP_REST_Controller {
 					'callback'            => array( $this, 'export' ),
 					'permission_callback' => $manage,
 					'args'                => array(
-						'ids' => array(
+						'ids'      => array(
 							'description' => __( 'Snippet IDs; all snippets when empty.', 'scriptdock' ),
 							'type'        => 'array',
 							'items'       => array(
@@ -304,6 +304,11 @@ final class Snippets_Controller extends \WP_REST_Controller {
 								'minimum' => 1,
 							),
 							'default'     => array(),
+						),
+						'settings' => array(
+							'description' => __( 'Also include the settings and the Header & Footer code.', 'scriptdock' ),
+							'type'        => 'boolean',
+							'default'     => false,
 						),
 					),
 				),
@@ -1139,7 +1144,7 @@ final class Snippets_Controller extends \WP_REST_Controller {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function export( $request ) {
-		$payload = Import_Export::export( array_map( 'absint', (array) $request['ids'] ) );
+		$payload = Import_Export::export( array_map( 'absint', (array) $request['ids'] ), (bool) $request['settings'] );
 		if ( ! $payload['snippets'] ) {
 			return $this->not_found();
 		}
@@ -1889,7 +1894,15 @@ final class Snippets_Controller extends \WP_REST_Controller {
 			$badges[] = $this->badge( 'error', __( 'Error', 'scriptdock' ), 'danger', $snippet->last_error['message'] );
 		}
 		if ( ! $state['trusted'] ) {
-			$badges[] = $this->badge( 'review', __( 'Needs review', 'scriptdock' ), 'danger', __( 'Changed outside ScriptDock. Review the code before approving it.', 'scriptdock' ) );
+			$imported = is_array( get_post_meta( $snippet->id, Snippet::META_IMPORT_REVIEW, true ) );
+			$badges[] = $this->badge(
+				'review',
+				__( 'Needs review', 'scriptdock' ),
+				'danger',
+				$imported
+					? __( 'Imported, and it loads code from a domain ScriptDock does not know. Review the code before approving it.', 'scriptdock' )
+					: __( 'Changed outside ScriptDock. Review the code before approving it.', 'scriptdock' )
+			);
 		}
 		if ( ! empty( $snippet->options['test_mode'] ) ) {
 			$badges[] = $this->badge( 'test_mode', __( 'Test mode', 'scriptdock' ), 'info', __( 'Only administrators see it.', 'scriptdock' ) );

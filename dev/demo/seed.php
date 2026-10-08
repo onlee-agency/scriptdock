@@ -330,13 +330,12 @@ update_option(
 
 WP_CLI::log( 'Header & Footer and site files' );
 ScriptDock\Global_Scripts::save( $data['globals'] );
-$files = array();
+$files = array( 'on' => array() );
 foreach ( $data['files'] as $file ) {
-	// Only live files have contents until each file gets its own on/off
-	// switch (build step 6).
-	if ( $file['on'] ) {
-		$files[ 'robots' === $file['id'] ? 'robots_txt' : $file['id'] . '_txt' ] = $file['code'];
-	}
+	// Every file has its contents; security.txt and llms.txt are switched off.
+	$key                 = 'robots' === $file['id'] ? 'robots_txt' : $file['id'] . '_txt';
+	$files[ $key ]       = $file['code'];
+	$files['on'][ $key ] = (bool) $file['on'];
 }
 ScriptDock\Virtual_Files::save( $files );
 

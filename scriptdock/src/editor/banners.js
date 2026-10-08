@@ -29,19 +29,24 @@ export function ReviewBanner( {
 	onKeep,
 } ) {
 	const review = item.review || {};
-	const parts = [
-		item.modified && item.modified.human
-			? sprintf(
-					/* translators: %s: time since, for example "2 hours ago". */
-					__(
-						'This code changed outside ScriptDock %s.',
-						'scriptdock'
-					),
-					item.modified.human
-				)
-			: __( 'This code changed outside ScriptDock.', 'scriptdock' ),
-	];
-	if ( review.line && review.domains && review.domains.length ) {
+	const imported = review.reason === 'import';
+	let first = __( 'This code changed outside ScriptDock.', 'scriptdock' );
+	if ( imported ) {
+		first = `${ review.text }.`;
+	} else if ( item.modified && item.modified.human ) {
+		first = sprintf(
+			/* translators: %s: time since, for example "2 hours ago". */
+			__( 'This code changed outside ScriptDock %s.', 'scriptdock' ),
+			item.modified.human
+		);
+	}
+	const parts = [ first ];
+	if (
+		! imported &&
+		review.line &&
+		review.domains &&
+		review.domains.length
+	) {
 		parts.push(
 			sprintf(
 				/* translators: 1: line number, 2: web address. */
@@ -53,7 +58,7 @@ export function ReviewBanner( {
 				review.domains[ 0 ]
 			)
 		);
-	} else if ( review.text ) {
+	} else if ( review.text && ! imported ) {
 		parts.push( `${ review.text }.` );
 	}
 	parts.push(

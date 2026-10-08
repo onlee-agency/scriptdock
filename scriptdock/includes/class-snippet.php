@@ -42,6 +42,12 @@ final class Snippet {
 	const META_GROUP = '_scriptdock_group';
 
 	/**
+	 * Set on a snippet imported paused for review because it loads code from
+	 * a domain ScriptDock does not know: { domains }. Approving clears it.
+	 */
+	const META_IMPORT_REVIEW = '_scriptdock_import_review';
+
+	/**
 	 * Consent categories from the WP Consent API.
 	 */
 	const CONSENT_CATEGORIES = array( 'functional', 'preferences', 'statistics', 'statistics-anonymous', 'marketing' );
@@ -488,6 +494,7 @@ final class Snippet {
 		if ( $sign ) {
 			$this->signature = Signer::sign_snippet( $this );
 			update_post_meta( $this->id, self::META_SIGNATURE, $this->signature );
+			delete_post_meta( $this->id, self::META_IMPORT_REVIEW );
 		}
 		self::touch_editor( $this->id );
 

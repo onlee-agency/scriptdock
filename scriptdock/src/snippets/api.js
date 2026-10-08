@@ -79,10 +79,18 @@ export const bulk = ( action, ids, extra = {} ) =>
 		data: { action, ids, ...extra },
 	} );
 
-export const exportSnippets = ( ids ) =>
+/**
+ * An export file's contents.
+ *
+ * @param {number[]} ids      Snippets; all of them when empty.
+ * @param {boolean}  settings Also the settings and Header & Footer code.
+ * @return {Promise} { filename, data }.
+ */
+export const exportSnippets = ( ids, settings = false ) =>
 	apiFetch( {
 		path: addQueryArgs( `${ BASE }/snippets/export`, {
 			ids: ids.join( ',' ),
+			...( settings ? { settings: 1 } : {} ),
 		} ),
 	} );
 

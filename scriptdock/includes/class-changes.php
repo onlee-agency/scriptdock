@@ -183,6 +183,33 @@ final class Changes {
 	 *               line, or null), base, and lines when asked.
 	 */
 	public static function describe( Snippet $snippet, $lines = false ) {
+		// Imported paused: nothing changed; it loads code from a domain
+		// ScriptDock does not know.
+		$imported = $snippet->id ? get_post_meta( $snippet->id, Snippet::META_IMPORT_REVIEW, true ) : '';
+		if ( is_array( $imported ) ) {
+			$domains = isset( $imported['domains'] ) ? array_values( (array) $imported['domains'] ) : array();
+			$line    = null;
+			foreach ( explode( "\n", $snippet->code ) as $index => $text ) {
+				if ( $domains && false !== stripos( $text, $domains[0] ) ) {
+					$line = $index + 1;
+					break;
+				}
+			}
+			return array(
+				'reason'  => 'import',
+				'text'    => $domains
+					/* translators: %s: web address, for example "cdn.example.com". */
+					? sprintf( __( 'It was imported, and it loads code from %s, a domain ScriptDock does not know', 'scriptdock' ), $domains[0] )
+					: __( 'It was imported, and it loads code from a domain ScriptDock does not know', 'scriptdock' ),
+				'added'   => 0,
+				'removed' => 0,
+				'domains' => $domains,
+				'line'    => $line,
+				'base'    => null,
+				'lines'   => array(),
+			);
+		}
+
 		$base = self::trusted_base( $snippet );
 		if ( ! $base['revision'] ) {
 			return array(

@@ -1,69 +1,115 @@
 /**
- * S12: Import & Export. Bringing snippets in from another plugin or a file,
- * and taking them out again.
+ * S12: Import & Export. Import on the left: a file from ScriptDock, WPCode
+ * or Code Snippets, another snippet plugin on this site, or a sample. Each
+ * shows what it would do first ("Ready to import"), and everything comes
+ * in switched off. Export on the right: tick the snippets, optionally add
+ * the settings and Header & Footer code, and download one JSON file.
  */
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
-	Badge,
-	Banner,
 	Button,
-	Card,
-	FileDropzone,
+	Checkbox,
 	Icon,
 	Modal,
 	SwitchField,
+	TypeChip,
+	cx,
 	useToast,
 } from '../components';
+import { FLASH_KEY } from '../editor/draft';
 import * as api from './api';
 
 /**
  * @param {Object} props      Props.
- * @param {Object} props.boot What can be imported, and where exports go.
+ * @param {Object} props.boot What can be imported, and every snippet.
  * @return {Element} The screen.
  */
 export default function App( { boot } ) {
 	const toast = useToast();
-	const [ data ] = useState( boot.item );
-	const [ activate, setActivate ] = useState( {} );
+	const data = boot.item;
 	const [ busy, setBusy ] = useState( '' );
-	const [ file, setFile ] = useState( null );
-	const [ fileActive, setFileActive ] = useState( false );
-	const [ results, setResults ] = useState( null );
-	const stillOn = data.sources.filter( ( source ) => source.active );
+	const [ preview, setPreview ] = useState( null );
+	const [ over, setOver ] = useState( false );
+	const [ picked, setPicked ] = useState( () =>
+		data.snippets.map( ( item ) => item.id )
+	);
+	const [ withSettings, setWithSettings ] = useState( false );
+	const input = useRef();
+	const sources = data.sources.filter( ( source ) => source.count > 0 );
 
-	const fail = ( error ) =>
-		toast.show( { tone: 'error', message: api.errorMessage( error ) } );
+	const fail = ( problem ) =>
+		toast.show( { tone: 'error', message: api.errorMessage( problem ) } );
 
-	const runMigrate = ( source ) => {
-		setBusy( source.key );
-		api.migrate( source.key, !! activate[ source.key ] )
-			.then( setResults )
+	// Reads what was chosen and shows what importing it would do.
+	const look = ( what, key ) => {
+		setBusy( key );
+		api.preview( what )
+			.then( ( result ) => setPreview( { ...result, what } ) )
 			.catch( fail )
 			.finally( () => setBusy( '' ) );
 	};
 
-	const runImport = () => {
+	const openFile = ( file ) => {
 		if ( ! file ) {
 			return;
 		}
-		setBusy( 'file' );
+		if ( file.size > data.max ) {
+			toast.show( {
+				tone: 'error',
+				message: __(
+					'That file is too large (5 MB is the limit).',
+					'scriptdock'
+				),
+			} );
+			return;
+		}
 		file.text()
-			.then( ( json ) => api.importFile( json, fileActive ) )
-			.then( ( result ) => {
-				setResults( result );
-				setFile( null );
-			} )
-			.catch( fail )
-			.finally( () => setBusy( '' ) );
+			.then( ( json ) => look( { json, name: file.name }, 'file' ) )
+			.catch( fail );
 	};
 
-	const exportAll = () => {
+	const confirm = () => {
+		setBusy( 'import' );
+		api.importSnippets( preview.what )
+			.then( ( result ) => {
+				try {
+					window.sessionStorage.setItem(
+						FLASH_KEY,
+						result.notice.message
+					);
+				} catch {}
+				window.location.assign( result.list );
+			} )
+			.catch( ( problem ) => {
+				setBusy( '' );
+				fail( problem );
+			} );
+	};
+
+	const all = picked.length === data.snippets.length;
+	const download = () => {
+		if ( ! picked.length ) {
+			return;
+		}
 		setBusy( 'export' );
-		api.exportSnippets( [] )
-			.then( ( payload ) =>
-				api.download( payload.filename, payload.data )
-			)
+		api.exportSnippets( all ? [] : picked, withSettings )
+			.then( ( payload ) => {
+				api.download( payload.filename, payload.data );
+				toast.show( {
+					message: sprintf(
+						/* translators: 1: number of snippets, 2: file name. */
+						_n(
+							'Exported %1$d snippet to %2$s',
+							'Exported %1$d snippets to %2$s',
+							picked.length,
+							'scriptdock'
+						),
+						picked.length,
+						payload.filename
+					),
+				} );
+			} )
 			.catch( fail )
 			.finally( () => setBusy( '' ) );
 	};
@@ -71,195 +117,235 @@ export default function App( { boot } ) {
 	return (
 		<div className="sd-tools">
 			<div className="sd-tools__head">
-				<h1 className="sd-screen__title">
+				<h1 className="sd-tools__title">
 					{ __( 'Import & Export', 'scriptdock' ) }
 				</h1>
 				<p className="sd-tools__intro">
 					{ __(
-						'Move snippets in from another plugin or a file, and take a copy out whenever you like.',
+						'Move snippets between sites, or bring them in from another plugin. Imported snippets always arrive switched off.',
 						'scriptdock'
 					) }
 				</p>
 			</div>
 
-			<Card
-				title={ __( 'Move from another plugin', 'scriptdock' ) }
-				subtitle={ __(
-					'ScriptDock reads what these plugins saved. Nothing is changed in them.',
-					'scriptdock'
-				) }
-			>
-				{ stillOn.length > 0 && (
-					<Banner tone="warning" inline>
-						{ sprintf(
-							/* translators: %s: plugin name, for example "WPCode". */
-							__(
-								'%s is still active. Switch it off after importing, or the same code runs twice.',
+			<div className="sd-tools__grid">
+				<section
+					className="sd-tools__card"
+					aria-labelledby="sd-tools-import"
+				>
+					<h2 id="sd-tools-import" className="sd-tools__card-title">
+						{ __( 'Import', 'scriptdock' ) }
+					</h2>
+					<button
+						type="button"
+						className={ cx( 'sd-tools__drop', over && 'is-over' ) }
+						aria-busy={ busy === 'file' || undefined }
+						onClick={ () => input.current?.click() }
+						onDragOver={ ( event ) => {
+							event.preventDefault();
+							setOver( true );
+						} }
+						onDragLeave={ () => setOver( false ) }
+						onDrop={ ( event ) => {
+							event.preventDefault();
+							setOver( false );
+							openFile( event.dataTransfer.files[ 0 ] );
+						} }
+					>
+						<Icon name="upload" size={ 28 } stroke={ 1.6 } />
+						<span className="sd-tools__drop-title">
+							{ __( 'Choose an export file', 'scriptdock' ) }
+						</span>
+						<span className="sd-tools__drop-text">
+							{ __(
+								'JSON from ScriptDock, WPCode or Code Snippets',
 								'scriptdock'
-							),
-							stillOn[ 0 ].label
-						) }
-					</Banner>
-				) }
+							) }
+						</span>
+					</button>
+					<input
+						ref={ input }
+						type="file"
+						accept=".json,application/json"
+						className="sd-visually-hidden"
+						tabIndex={ -1 }
+						aria-hidden="true"
+						onChange={ ( event ) => {
+							openFile( event.target.files[ 0 ] );
+							event.target.value = '';
+						} }
+					/>
 
-				{ data.sources.length === 0 ? (
-					<p className="sd-tools__empty">
+					{ sources.map( ( source ) => (
+						<div key={ source.key } className="sd-tools__source">
+							<span className="sd-tools__source-text">
+								<span className="sd-tools__source-name">
+									{ source.active
+										? sprintf(
+												/* translators: %s: plugin name, for example "WPCode". */
+												__(
+													'%s is installed on this site',
+													'scriptdock'
+												),
+												source.label
+											)
+										: sprintf(
+												/* translators: %s: plugin name, for example "WPCode". */
+												__(
+													'Snippets from %s are still on this site',
+													'scriptdock'
+												),
+												source.label
+											) }
+								</span>
+								<span className="sd-tools__source-sub">
+									{ sprintf(
+										/* translators: %d: number of snippets. */
+										_n(
+											'%d snippet can be copied over.',
+											'%d snippets can be copied over.',
+											source.count,
+											'scriptdock'
+										),
+										source.count
+									) }
+									{ source.active &&
+										' ' +
+											sprintf(
+												/* translators: %s: plugin name, for example "WPCode". */
+												__(
+													'%s keeps working until you remove it.',
+													'scriptdock'
+												),
+												source.label
+											) }
+								</span>
+							</span>
+							<Button
+								size="sm"
+								loading={ busy === source.key }
+								loadingLabel={ __( 'Reading…', 'scriptdock' ) }
+								onClick={ () =>
+									look( { source: source.key }, source.key )
+								}
+							>
+								{ __( 'Copy them over', 'scriptdock' ) }
+							</Button>
+						</div>
+					) ) }
+
+					<button
+						type="button"
+						className="sd-tools__sample"
+						onClick={ () => look( { sample: true }, 'sample' ) }
+					>
 						{ __(
-							'No other snippet plugins were found on this site.',
+							'No file to hand? Try a sample export',
 							'scriptdock'
 						) }
-					</p>
-				) : (
-					<ul className="sd-sources">
-						{ data.sources.map( ( source ) => (
-							<li key={ source.key } className="sd-sources__row">
-								<span
-									className="sd-sources__mark"
-									aria-hidden="true"
-								>
-									<Icon
-										name="plugin"
-										size={ 16 }
-										stroke={ 1.8 }
-									/>
-								</span>
-								<span className="sd-sources__text">
-									<span className="sd-sources__name">
-										{ source.label }
-										{ source.active && (
-											<Badge tone="warning" size="sm">
-												{ __(
-													'Still active',
-													'scriptdock'
-												) }
-											</Badge>
-										) }
-									</span>
-									<span className="sd-sources__count">
-										{ sprintf(
-											/* translators: %d: number of snippets found. */
-											_n(
-												'%d snippet found',
-												'%d snippets found',
-												source.count,
-												'scriptdock'
-											),
-											source.count
-										) }
-									</span>
-								</span>
-								<SwitchField
-									label={
-										<>
-											{ __(
-												'Keep them running',
-												'scriptdock'
-											) }
-											<span className="sd-visually-hidden">
-												{ ` (${ source.label })` }
-											</span>
-										</>
-									}
-									labelSize="sm"
-									checked={ !! activate[ source.key ] }
-									onChange={ ( on ) =>
-										setActivate( ( old ) => ( {
-											...old,
-											[ source.key ]: on,
-										} ) )
-									}
-								/>
-								<Button
-									size="compact"
-									loading={ busy === source.key }
-									loadingLabel={ __(
-										'Importing…',
-										'scriptdock'
-									) }
-									onClick={ () => runMigrate( source ) }
-									aria-label={ sprintf(
-										/* translators: %s: the plugin snippets come from, for example "WPCode". */
-										__( 'Import from %s', 'scriptdock' ),
-										source.label
-									) }
-								>
-									{ __( 'Import', 'scriptdock' ) }
-								</Button>
-							</li>
-						) ) }
-					</ul>
-				) }
-			</Card>
+					</button>
+				</section>
 
-			<Card
-				title={ __( 'Import a file', 'scriptdock' ) }
-				subtitle={ __(
-					'A ScriptDock export, or a Code Snippets JSON file.',
-					'scriptdock'
-				) }
-			>
-				<FileDropzone
-					label={ __( 'Import file', 'scriptdock' ) }
-					accept="application/json,.json"
-					title={ __(
-						'Drop a .json export here, or browse',
-						'scriptdock'
-					) }
-					file={ file }
-					meta={ file ? size( file.size ) : '' }
-					onFile={ setFile }
-					onRemove={ () => setFile( null ) }
-				/>
-				<div className="sd-tools__row">
+				<section
+					className="sd-tools__card"
+					aria-labelledby="sd-tools-export"
+				>
+					<div className="sd-tools__card-head">
+						<h2
+							id="sd-tools-export"
+							className="sd-tools__card-title"
+						>
+							{ __( 'Export', 'scriptdock' ) }
+						</h2>
+						<span className="sd-tools__count" aria-live="polite">
+							{ sprintf(
+								/* translators: 1: snippets ticked, 2: all snippets. */
+								__( '%1$d of %2$d selected', 'scriptdock' ),
+								picked.length,
+								data.snippets.length
+							) }
+						</span>
+					</div>
+					<div className="sd-tools__checklist">
+						<Checkbox
+							className="sd-tools__all"
+							label={ __( 'All snippets', 'scriptdock' ) }
+							checked={ all && picked.length > 0 }
+							indeterminate={ picked.length > 0 && ! all }
+							onChange={ () =>
+								setPicked(
+									all
+										? []
+										: data.snippets.map(
+												( item ) => item.id
+											)
+								)
+							}
+						/>
+						<div className="sd-tools__rows">
+							{ data.snippets.map( ( item ) => (
+								<div key={ item.id } className="sd-tools__row">
+									<Checkbox
+										label={ item.title }
+										checked={ picked.includes( item.id ) }
+										onChange={ ( on ) =>
+											setPicked( ( old ) =>
+												on
+													? [ ...old, item.id ]
+													: old.filter(
+															( id ) =>
+																id !== item.id
+														)
+											)
+										}
+									/>
+									<TypeChip type={ item.type } size="sm" />
+								</div>
+							) ) }
+						</div>
+					</div>
 					<SwitchField
-						label={ __( 'Keep snippets running', 'scriptdock' ) }
-						checked={ fileActive }
-						onChange={ setFileActive }
+						label={ __(
+							'Include settings and Header & Footer code',
+							'scriptdock'
+						) }
+						labelSize="md"
+						checked={ withSettings }
+						onChange={ setWithSettings }
 					/>
 					<Button
 						variant="primary"
-						disabled={ ! file }
-						loading={ busy === 'file' }
-						loadingLabel={ __( 'Importing…', 'scriptdock' ) }
-						onClick={ runImport }
-					>
-						{ __( 'Import', 'scriptdock' ) }
-					</Button>
-				</div>
-			</Card>
-
-			<Card
-				title={ __( 'Export', 'scriptdock' ) }
-				subtitle={ __(
-					'A JSON file with every snippet, its settings and its rules.',
-					'scriptdock'
-				) }
-			>
-				<div className="sd-tools__row">
-					<Button
-						variant="primary"
+						dot="download"
+						className="sd-tools__download"
+						disabled={ ! picked.length }
 						loading={ busy === 'export' }
 						loadingLabel={ __( 'Preparing…', 'scriptdock' ) }
-						onClick={ exportAll }
+						onClick={ download }
 					>
-						{ __( 'Export all snippets', 'scriptdock' ) }
-					</Button>
-					<p className="sd-tools__hint">
-						{ __(
-							'To export only some, pick them on the Snippets list and use Export there.',
-							'scriptdock'
+						{ sprintf(
+							/* translators: %d: number of snippets. */
+							_n(
+								'Download %d snippet',
+								'Download %d snippets',
+								picked.length,
+								'scriptdock'
+							),
+							picked.length
 						) }
+					</Button>
+					<p className="sd-tools__cli">
+						{ __( 'From the command line:', 'scriptdock' ) }{ ' ' }
+						<code>{ data.export.cli }</code>
 					</p>
-				</div>
-				<p className="sd-tools__cli">
-					<code>{ data.export.cli }</code>
-				</p>
-			</Card>
+				</section>
+			</div>
 
-			{ results && (
+			{ preview && (
 				<Results
-					results={ results }
-					onClose={ () => setResults( null ) }
+					preview={ preview }
+					busy={ busy === 'import' }
+					onClose={ () => setPreview( null ) }
+					onConfirm={ confirm }
 				/>
 			) }
 		</div>
@@ -267,38 +353,93 @@ export default function App( { boot } ) {
 }
 
 /**
- * S12b: what an import did, and what it could not do.
+ * "Ready to import": a row per snippet, ready, needing review or skipped.
  *
- * @param {Object}   props         Props.
- * @param {Object}   props.results Import results.
- * @param {Function} props.onClose Closes the modal.
+ * @param {Object}   props           Props.
+ * @param {Object}   props.preview   from, rows, counts, warnings.
+ * @param {boolean}  props.busy      Importing.
+ * @param {Function} props.onClose   Closes it.
+ * @param {Function} props.onConfirm Imports.
  * @return {Element} The modal.
  */
-function Results( { results, onClose } ) {
+function Results( { preview, busy, onClose, onConfirm } ) {
+	const { counts } = preview;
+	const adding = counts.ready + counts.review;
 	return (
 		<Modal
 			open
-			title={ __( 'Import finished', 'scriptdock' ) }
-			subtitle={ results.notice.message }
+			size="lg"
+			className="sd-imports"
+			title={ __( 'Ready to import', 'scriptdock' ) }
+			subtitle={ sprintf(
+				/* translators: 1: file or plugin name, 2: ready, 3: needing review, 4: skipped. */
+				__(
+					'From %1$s · %2$d ready · %3$d need review · %4$d skipped',
+					'scriptdock'
+				),
+				preview.from,
+				counts.ready,
+				counts.review,
+				counts.skip
+			) }
 			onClose={ onClose }
 			footer={
 				<>
-					<Button variant="primary" href={ results.list }>
-						{ __( 'View imported snippets', 'scriptdock' ) }
+					<span className="sd-imports__note">
+						{ __(
+							'Everything comes in switched off.',
+							'scriptdock'
+						) }
+					</span>
+					<Button onClick={ onClose }>
+						{ __( 'Cancel', 'scriptdock' ) }
 					</Button>
-					<Button variant="tertiary" onClick={ onClose }>
-						{ __( 'Stay here', 'scriptdock' ) }
+					<Button
+						variant="primary"
+						disabled={ ! adding }
+						loading={ busy }
+						loadingLabel={ __( 'Importing…', 'scriptdock' ) }
+						onClick={ onConfirm }
+					>
+						{ sprintf(
+							/* translators: %d: number of snippets. */
+							_n(
+								'Add %d snippet',
+								'Add %d snippets',
+								adding,
+								'scriptdock'
+							),
+							adding
+						) }
 					</Button>
 				</>
 			}
 		>
-			{ results.warnings.length === 0 ? (
-				<p className="sd-tools__clean">
-					{ __( 'Everything came across.', 'scriptdock' ) }
-				</p>
-			) : (
-				<ul className="sd-tools__warnings">
-					{ results.warnings.map( ( warning, index ) => (
+			<ul className="sd-imports__rows">
+				{ preview.rows.map( ( row, index ) => (
+					<li
+						key={ index }
+						className={ cx(
+							'sd-imports__row',
+							`is-${ row.status }`
+						) }
+					>
+						<span className="sd-imports__dot" aria-hidden="true" />
+						<span className="sd-imports__text">
+							<span className="sd-imports__name">
+								{ row.title }
+							</span>
+							<span className="sd-imports__row-note">
+								{ row.note }
+							</span>
+						</span>
+						<TypeChip type={ row.type } size="sm" />
+					</li>
+				) ) }
+			</ul>
+			{ preview.warnings.length > 0 && (
+				<ul className="sd-imports__warnings">
+					{ preview.warnings.map( ( warning, index ) => (
 						<li key={ index }>
 							<Icon name="alert" size={ 14 } stroke={ 2 } />
 							{ warning }
@@ -307,26 +448,5 @@ function Results( { results, onClose } ) {
 				</ul>
 			) }
 		</Modal>
-	);
-}
-
-/**
- * A file size a person can read.
- *
- * @param {number} bytes Size in bytes.
- * @return {string} For example "12 KB".
- */
-function size( bytes ) {
-	if ( bytes < 1024 ) {
-		return sprintf(
-			/* translators: %d: number of bytes. */
-			__( '%d bytes', 'scriptdock' ),
-			bytes
-		);
-	}
-	return sprintf(
-		/* translators: %d: size in kilobytes. */
-		__( '%d KB', 'scriptdock' ),
-		Math.round( bytes / 1024 )
 	);
 }
