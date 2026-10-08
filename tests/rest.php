@@ -757,6 +757,21 @@ $org_code  = ScriptDock\Snippet::get( $org['created'][0]['id'] )->code;
 $escaped   = '"name": "Lumen \\"Coffee\\" ' . chr( 92 ) . 'u003C/script' . chr( 92 ) . 'u003E"';
 $check( 'a company name cannot break out of the schema', 201 === $status && false !== strpos( $org_code, $escaped ) && false === strpos( $org_code, 'Coffee" </script>' ), $org_code );
 $check( 'and the logo sits on the site address', false !== strpos( $org_code, '"logo": "https://lumen.coffee/logo.png"' ) );
+// "Open in the editor instead": the first save records the template.
+list( $status, $from_lib ) = $call( 'POST', '/snippets', array( 'type' => 'css', 'title' => 'REST smooth scrolling', 'code' => 'html { scroll-behavior: smooth; }', 'location' => 'site_header', 'library' => 'smooth-scrolling' ) );
+$created[] = $from_lib['item']['id'];
+list( $status_bogus, $not_lib ) = $call( 'POST', '/snippets', array( 'type' => 'css', 'title' => 'REST not from the library', 'code' => 'a { color: red; }', 'library' => 'no-such-template' ) );
+$created[] = $not_lib['item']['id'];
+list( , $lib_after ) = $call( 'GET', '/library' );
+$smooth = null;
+foreach ( $lib_after['templates'] as $template ) {
+	if ( 'smooth-scrolling' === $template['id'] ) {
+		$smooth = $template;
+	}
+}
+$check( 'a snippet saved from the editor records its template', 201 === $status && 'library:smooth-scrolling' === ScriptDock\Snippet::get( $from_lib['item']['id'] )->source, (string) $status );
+$check( 'and the card shows Added', $smooth && $smooth['added'] && false !== strpos( $smooth['edit_url'], 'snippet=' . $from_lib['item']['id'] ) );
+$check( 'a template that does not exist is not recorded', 201 === $status_bogus && '' === ScriptDock\Snippet::get( $not_lib['item']['id'] )->source );
 list( , $described ) = $call( 'POST', '/snippets/describe', array( 'type' => 'html', 'location' => 'site_header', 'conditions' => $gtm_rules ) );
 $check( 'the setup modal can sum up the pages', 'pick' === $described['scope']['mode'] && 1 === count( $described['scope']['items'] ), wp_json_encode( $described['scope'] ) );
 

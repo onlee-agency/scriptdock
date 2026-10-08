@@ -812,8 +812,8 @@ export function CodePreview( {
 } ) {
 	const lines = code.replace( /\n$/, '' ).split( '\n' );
 	const highlight = ( line ) =>
-		line.split( /(%%[A-Z0-9_]+%%)/ ).map( ( part, index ) =>
-			/^%%[A-Z0-9_]+%%$/.test( part ) ? (
+		line.split( /(%%[A-Za-z0-9_]+%%)/ ).map( ( part, index ) =>
+			/^%%[A-Za-z0-9_]+%%$/.test( part ) ? (
 				<mark key={ index } className="sd-placeholder">
 					{ part }
 				</mark>

@@ -207,9 +207,13 @@ Three code cards: Header (`wp_head · 1`), Body opening (`wp_body_open · 1`), F
 - "See it in Pages" goes to Pages → Home.
 
 ### 4.6 Library: final setup modal (replaces "preview, then editor")
+**Library contents:** 49 templates in 8 categories: Analytics & pixels · SEO · Performance · Security · Admin · Content & design · Login page · WooCommerce, behind an **All** pill. SEO holds Organization schema and Search Console verification. (The App's five categories only fitted its 11 sample templates.) "Noindex search results" is left out because WordPress already noindexes search results.
+
 **Cards**
 - Type chip and category, name, description, then a footer with placement and **Use**.
 - Clicking the card or Use opens the same modal.
+- **Added:** when the site already has a snippet from this template, the top row ends with "Added" (12px 600 `#007017`). Use still works, to add it again. A snippet set up through "Open in the editor instead" counts once it is saved.
+- **Can't be used here** (WooCommerce isn't active, or PHP isn't allowed for this user): the card gets a dashed `#D9D8D4` edge and the reason replaces Use in the footer. It is never faded.
 
 **Empty search:** "Nothing matches "<q>"" with **New snippet** and **Clear search**.
 
@@ -236,6 +240,8 @@ Three code cards: Header (`wp_head · 1`), Body opening (`wp_body_open · 1`), F
     - A mono input whose border is gray, then `#00A32A` once valid, or `#D63638` on error.
     - An error line and a hint.
   - **Wait for cookie consent** select: Not required / Statistics / Marketing, with a hint sentence.
+    - Analytics templates (Google Analytics 4, Google Tag Manager, Microsoft Clarity, Hotjar, Matomo) start on **Statistics**. Ad pixels (Meta, LinkedIn, Google Ads, TikTok, Pinterest, Microsoft UET, and the WooCommerce Meta purchase event) start on **Marketing**. Templates that set no cookies have no select.
+    - Hints: "Runs for every visitor, without waiting for consent." / "Waits until the visitor accepts statistics cookies in your consent plugin." (or "marketing cookies"). With no consent plugin using the WP Consent API: "No consent plugin with the WP Consent API was found, so code runs straight away."
   - **Activate now** switch, with a sub-line.
 - **Footer (76px, `#F9F8F6`):**
   - "This adds N snippet(s)."
@@ -244,6 +250,10 @@ Three code cards: Header (`wp_head · 1`), Body opening (`wp_body_open · 1`), F
   - **Add snippet / Add 2 snippets**, disabled (gray) until every field is valid.
 - **Adding** creates the snippet(s) with the chosen placement, scope, consent and active state, then shows a toast with Undo.
 - **Field validation:**
+
+Placements follow the plugin's templates where they differ from the App. Meta Pixel goes in **Site header**, as Meta recommends.
+
+Placeholders read in capitals (`%%CONTAINER_ID%%`). Snippets added before 2.0 may still have lower-case ones (`%%words%%`). The editor's "Fill in the highlighted values" warning recognises both, and saved code is never rewritten.
 
 | Template | Field | Rule |
 |---|---|---|

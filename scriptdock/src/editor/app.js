@@ -143,13 +143,14 @@ export default function App() {
 }
 
 /**
- * Placeholder values in the code, such as %%CONTAINER_ID%%.
+ * Placeholder values in the code, such as %%CONTAINER_ID%%. Snippets added
+ * from the library before 2.0 may have them in lower case (%%words%%).
  *
  * @param {string} code Code.
  * @return {string[]} The placeholders, each once.
  */
 function placeholderTokens( code ) {
-	return [ ...new Set( ( code || '' ).match( /%%[A-Z0-9_]+%%/g ) || [] ) ];
+	return [ ...new Set( ( code || '' ).match( /%%[A-Za-z0-9_]+%%/g ) || [] ) ];
 }
 
 /**
@@ -1203,6 +1204,8 @@ function fromLibrary( base ) {
 			options: { ...base.options, ...( handed.options || {} ) },
 			tags: handed.tags || [],
 			active: false,
+			// Sent with the first save, so the Library knows the site has it.
+			library: handed.library || '',
 		};
 	} catch {
 		return base;

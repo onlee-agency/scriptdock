@@ -226,6 +226,7 @@ export default function SetupModal( { template, boot, onClose, onAdded } ) {
 						conditions,
 						options: parts[ 0 ].type === 'php' ? {} : { consent },
 						tags: template.tags,
+						library: template.id,
 					} )
 				);
 			} catch {}

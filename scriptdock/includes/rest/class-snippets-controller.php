@@ -13,6 +13,7 @@ use ScriptDock\Compiler;
 use ScriptDock\Conditions;
 use ScriptDock\Error_Handler;
 use ScriptDock\Import_Export;
+use ScriptDock\Library;
 use ScriptDock\Module_Rules;
 use ScriptDock\Post_Type;
 use ScriptDock\Registry;
@@ -101,7 +102,15 @@ final class Snippets_Controller extends \WP_REST_Controller {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_item' ),
 					'permission_callback' => $manage,
-					'args'                => $this->save_params(),
+					'args'                => array_merge(
+						$this->save_params(),
+						array(
+							'library' => array(
+								'description' => __( 'The library template this new snippet was set up from, so the Library knows the site has it.', 'scriptdock' ),
+								'type'        => 'string',
+							),
+						)
+					),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -503,6 +512,12 @@ final class Snippets_Controller extends \WP_REST_Controller {
 		$snippet           = new Snippet();
 		$snippet->type     = Registry::sanitize_type( $request['type'] ? $request['type'] : 'html' );
 		$snippet->location = Registry::default_location( $snippet->type );
+		// Opened from the Library's setup modal: record the template, as
+		// adding it there does. Only a template that exists counts.
+		$template = (string) $request['library'];
+		if ( '' !== $template && Library::get( $template ) ) {
+			$snippet->source = 'library:' . $template;
+		}
 		return $this->save( $snippet, $request, true );
 	}
 
