@@ -30,6 +30,22 @@ foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->optio
 }
 foreach ( array( 'postmeta', 'termmeta', 'usermeta' ) as $table ) {
 	$keys = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM {$wpdb->$table} WHERE meta_key LIKE %s", $like ) );
+	if ( 'usermeta' === $table && is_multisite() ) {
+		// One table for the whole network: this site's keys carry its
+		// prefix. Keys without one are shared and reported by the main site.
+		$prefix = $wpdb->get_blog_prefix();
+		$keys   = array_values(
+			array_filter(
+				$keys,
+				static function ( $key ) use ( $prefix ) {
+					if ( 0 === strpos( $key, $prefix ) ) {
+						return 0 === strpos( substr( $key, strlen( $prefix ) ), 'scriptdock' );
+					}
+					return is_main_site() && 0 === strpos( $key, 'scriptdock' );
+				}
+			)
+		);
+	}
 	if ( $keys ) {
 		$found[ $table ] = $keys;
 	}

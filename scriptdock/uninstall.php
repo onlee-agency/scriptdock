@@ -12,13 +12,15 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 /**
  * Removes ScriptDock data from the current site.
+ *
+ * @return bool Whether it did: false when the site keeps its snippets.
  */
 function scriptdock_uninstall_site() {
 	global $wpdb;
 
 	$settings = get_option( 'scriptdock_settings' );
 	if ( ! is_array( $settings ) || empty( $settings['delete_on_uninstall'] ) ) {
-		return;
+		return false;
 	}
 
 	// Snippets, their revisions and meta.
@@ -59,13 +61,10 @@ function scriptdock_uninstall_site() {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup of transients with unknown names.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scriptdock_preview_' ) . '%', $wpdb->esc_like( '_transient_timeout_scriptdock_preview_' ) . '%' ) );
 
-	// Everyone's preferences for ScriptDock's screens. Most are stored per
-	// site; rows per page is stored without the site prefix, the way the
-	// Screen Options form keeps it.
+	// Everyone's preferences for ScriptDock's screens, stored per site.
 	foreach ( array( 'scriptdock_list_density', 'scriptdock_editor_theme', 'scriptdock_safe_link_saved' ) as $key ) {
 		delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . $key, '', true );
 	}
-	delete_metadata( 'user', 0, 'scriptdock_snippets_per_page', '', true );
 
 	// Cached CSS and JS files.
 	$uploads = wp_get_upload_dir();
@@ -77,14 +76,23 @@ function scriptdock_uninstall_site() {
 			$wp_filesystem->delete( $dir, true );
 		}
 	}
+	return true;
 }
 
+$scriptdock_all_deleted = true;
 if ( is_multisite() ) {
 	foreach ( get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) as $scriptdock_site_id ) {
 		switch_to_blog( $scriptdock_site_id );
-		scriptdock_uninstall_site();
+		$scriptdock_all_deleted = scriptdock_uninstall_site() && $scriptdock_all_deleted;
 		restore_current_blog();
 	}
 } else {
-	scriptdock_uninstall_site();
+	$scriptdock_all_deleted = scriptdock_uninstall_site();
+}
+
+// Rows per page is stored without the site prefix, the way the Screen
+// Options form keeps it, so on a network every site shares it. It goes
+// only when no site keeps its snippets.
+if ( $scriptdock_all_deleted ) {
+	delete_metadata( 'user', 0, 'scriptdock_snippets_per_page', '', true );
 }

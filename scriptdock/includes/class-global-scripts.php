@@ -48,6 +48,15 @@ final class Global_Scripts {
 	const REVISIONS_KEPT = 1;
 
 	/**
+	 * The pre-2.0 priorities dropped during this request, by area, so the
+	 * page code migration that runs later in the same request can tell
+	 * whose order changed. Null when nothing was dropped.
+	 *
+	 * @var array|null
+	 */
+	public static $dropped = null;
+
+	/**
 	 * Where each area prints: hook and priority. The footer prints last.
 	 */
 	const HOOKS = array(
@@ -91,9 +100,11 @@ final class Global_Scripts {
 		if ( ! is_array( $stored ) || ! array_key_exists( 'head_priority', $stored ) ) {
 			return;
 		}
-		$custom = array();
+		$custom        = array();
+		self::$dropped = array();
 		foreach ( self::AREAS as $area ) {
-			$key = $area . '_priority';
+			$key                    = $area . '_priority';
+			self::$dropped[ $area ] = isset( $stored[ $key ] ) ? (int) $stored[ $key ] : 10;
 			if ( isset( $stored[ $key ] ) && 10 !== (int) $stored[ $key ] && isset( $stored[ $area ] ) && '' !== trim( (string) $stored[ $area ] ) ) {
 				$custom[] = $area;
 			}

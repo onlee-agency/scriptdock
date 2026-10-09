@@ -4,7 +4,7 @@
  * same paths the screens use, then sets "Keep snippets if ScriptDock is
  * deleted" as asked.
  *
- * Run with: wp eval-file /tests/uninstall/seed.php keep|delete --user=admin
+ * Run with: wp eval-file /tests/uninstall/seed.php keep|delete [round name] --user=admin
  *
  * Prints the IDs of the site's own post and category, which uninstall must
  * leave alone.
@@ -81,7 +81,7 @@ $post_id = wp_insert_post(
 );
 Page_Scripts::save( $post_id, array( 'head' => '<!-- page head -->', 'content' => '<!-- page content -->' ) );
 update_post_meta( $post_id, Page_Code_Migration::BACKUP, array( 'css' => '/* old */' ) );
-$term = wp_insert_term( 'Uninstall category ' . ( $keep ? 'kept' : 'deleted' ), 'category' );
+$term = wp_insert_term( trim( 'Uninstall category ' . ( $keep ? 'kept' : 'deleted' ) . ' ' . ( $args[1] ?? '' ) ), 'category' );
 Page_Scripts::save_for( 'term', $term['term_id'], array( 'head' => '<!-- term head -->' ) );
 Page_Scripts::store_preview( 'post', $post_id, array( 'head' => '<!-- preview -->' ) );
 

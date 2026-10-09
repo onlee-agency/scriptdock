@@ -74,5 +74,18 @@ curl -sL -b "$JAR" "$BASE/?p=$POST" > "$TMP/admin.html"
 expect "test mode visible to admins" "$TMP/admin.html" "sd-test-mode" 1
 expect "admin bar inspector" "$TMP/admin.html" "wp-admin-bar-scriptdock" 1
 
+echo "Pages lists code in the order the page prints it"
+TIE="$( (cd "$DEV" && docker compose run --rm -T cli eval-file /tests/tie-order.php --user=admin 2>/dev/null) | grep -v '^ Container' )"
+TIE_URL="$(echo "$TIE" | sed -n 1p)"
+PLANNED="$(echo "$TIE" | sed -n 2p)"
+PRINTED="$(curl -sL "$TIE_URL" | grep -oE 'M:tie-[a-z0-9-]+' | grep -v 'M:tie-content' | tr '\n' ' ' | sed 's/ $//')"
+echo "    printed: $PRINTED"
+if [ -n "$PLANNED" ] && [ "$PLANNED" = "$PRINTED" ]; then
+	echo "  PASS same order, including page code first at equal priority"
+else
+	echo "  FAIL Pages says: $PLANNED"
+	fails=$((fails + 1))
+fi
+
 rm -rf "$TMP"
 [ "$fails" = "0" ] && echo "ALL PASSED" || { echo "FAILED: $fails"; exit 1; }

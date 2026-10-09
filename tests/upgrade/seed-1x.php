@@ -20,7 +20,7 @@ use ScriptDock\Settings;
 use ScriptDock\Snippet;
 use ScriptDock\Virtual_Files;
 
-$snippet = static function ( $title, $type, $location, $code, $priority = 10 ) {
+$snippet = static function ( $title, $type, $location, $code, $priority = 10, $options = array() ) {
 	$s = new Snippet();
 	$s->fill(
 		array(
@@ -30,6 +30,7 @@ $snippet = static function ( $title, $type, $location, $code, $priority = 10 ) {
 			'code'     => $code,
 			'priority' => $priority,
 			'active'   => true,
+			'options'  => $options,
 		)
 	);
 	$s->save();
@@ -38,6 +39,8 @@ $snippet = static function ( $title, $type, $location, $code, $priority = 10 ) {
 
 $ids = array(
 	'head-5'   => $snippet( 'Upgrade head 5', 'html', 'site_header', '<!-- M:snip-head-5 -->', 5 ),
+	// Same priority as the old page code, which was hooked first.
+	'head-12'  => $snippet( 'Upgrade head 12', 'html', 'site_header', '<!-- M:snip-head-12 -->', 12 ),
 	'head-20'  => $snippet( 'Upgrade head 20', 'html', 'site_header', '<!-- M:snip-head-20 -->', 20 ),
 	'head-60'  => $snippet( 'Upgrade head 60', 'html', 'site_header', '<!-- M:snip-head-60 -->', 60 ),
 	'body-10'  => $snippet( 'Upgrade body 10', 'html', 'site_body_open', '<!-- M:snip-body-10 -->', 10 ),
@@ -47,6 +50,9 @@ $ids = array(
 	'foot-10'  => $snippet( 'Upgrade footer 10', 'html', 'site_footer', '<!-- M:snip-foot-10 -->', 10 ),
 	'foot-15'  => $snippet( 'Upgrade footer 15', 'html', 'site_footer', '<!-- M:snip-foot-15 -->', 15 ),
 	'foot-30'  => $snippet( 'Upgrade footer 30', 'html', 'site_footer', '<!-- M:snip-foot-30 -->', 30 ),
+	// Served as a file, so it prints with WordPress's footer scripts (20)
+	// whatever its priority. markers.py reports it as M:file-js.
+	'foot-js'  => $snippet( 'Upgrade footer file', 'js', 'site_footer', 'window.sdUpgradeFile = 1;', 30, array( 'output' => 'file' ) ),
 );
 
 // Header & Footer: the head and footer were moved off the defaults.
@@ -102,6 +108,12 @@ Page_Scripts::save(
 $c = $page( 'Upgrade C', 'upgrade-c' );
 Page_Scripts::save( $c, array( 'disable_all' => true ) );
 
+// Body code only: no snippet or Header & Footer code sits between its old
+// and new priority (body snippets at 10 and 30, global body at 10), so its
+// order does not change and the order notice leaves it out.
+$d = $page( 'Upgrade D', 'upgrade-d' );
+Page_Scripts::save( $d, array( 'body' => '<!-- M:paged-body -->' ) );
+
 Virtual_Files::save(
 	array(
 		'ads_txt'     => 'google.com, pub-upgrade, DIRECT, f08c47fec0942fa0',
@@ -125,7 +137,7 @@ flush_rewrite_rules();
 
 echo wp_json_encode(
 	array(
-		'pages'    => array( 'a' => $a, 'b' => $b, 'c' => $c ),
+		'pages'    => array( 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d ),
 		'snippets' => $ids,
 		'version'  => SCRIPTDOCK_VERSION,
 	)

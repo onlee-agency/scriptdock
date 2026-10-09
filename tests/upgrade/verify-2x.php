@@ -55,6 +55,13 @@ $check( 'it runs on that page only', $before && array( (string) $pages['a'] ) ==
 $log = get_option( Page_Code_Migration::OPTION );
 $check( 'the migration is logged, with the notice still to show', is_array( $log ) && in_array( $pages['a'], $log['converted'], true ) && ! empty( $log['split'] ) && ! empty( $log['notice'] ) );
 
+WP_CLI::log( 'Page code order' );
+$order = isset( $log['order'] ) ? $log['order'] : array();
+$check( 'pages whose code now prints in another order are logged, and only those', array( $pages['a'], $pages['b'] ) === array_map( 'intval', array_keys( $order ) ), wp_json_encode( array_keys( $order ) ) );
+$check( 'Upgrade A now runs after some code (head, footer) and before some (content, global footer)', isset( $order[ $pages['a'] ] ) && array( 'after', 'before' ) === $order[ $pages['a'] ]['moves'] && $order[ $pages['a'] ]['snippets'] && $order[ $pages['a'] ]['global'], wp_json_encode( $order[ $pages['a'] ] ?? null ) );
+$check( 'Upgrade B (head only) now runs after some code', isset( $order[ $pages['b'] ] ) && array( 'after' ) === $order[ $pages['b'] ]['moves'], wp_json_encode( $order[ $pages['b'] ] ?? null ) );
+$check( 'the order notice is still to show', ! empty( $log['order_notice'] ) );
+
 WP_CLI::log( 'Per-page turn-offs' );
 $b = Page_Scripts::get( $pages['b'] );
 $check( 'a snippet turned off on a page stays off there', in_array( (int) $snips['foot-10'], array_map( 'intval', $b['disable'] ), true ) && false !== strpos( $b['head'], 'M:pageb-head' ) );
@@ -80,6 +87,9 @@ $check( 'every snippet is still switched on and approved', $all_ok );
 WP_CLI::log( 'Site files' );
 $check( 'files with contents are still served', Virtual_Files::is_live( 'ads_txt' ) && Virtual_Files::is_live( 'robots_txt' ) );
 $check( 'an empty file is still off', ! Virtual_Files::is_live( 'llms_txt' ) );
+$files = Virtual_Files::get();
+$check( 'file contents are unchanged', 'google.com, pub-upgrade, DIRECT, f08c47fec0942fa0' === $files['ads_txt'] && "User-agent: GPTBot\nDisallow: /" === $files['robots_txt'], wp_json_encode( array( $files['ads_txt'], $files['robots_txt'] ) ) );
+$check( 'robots.txt still adds to WordPress\'s rules', 'append' === $files['robots_mode'] );
 
 WP_CLI::log( 'Settings' );
 $check( 'changed settings are kept', 7 === (int) Settings::get( 'revisions' ) && ! Settings::get( 'minify_css' ) && ! Settings::get( 'admin_bar' ) && array( 'post', 'page' ) === Settings::get( 'page_post_types' ) );

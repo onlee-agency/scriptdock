@@ -47,12 +47,14 @@ final class Page_Plan {
 	const PAGE_RULES = array( 'page_type', 'post_type', 'post', 'post_parent', 'taxonomy_term', 'page_template', 'post_author', 'post_meta' );
 
 	/**
-	 * Run order of blocks that share a hook and priority.
+	 * Run order of blocks that share a hook and priority: the order their
+	 * callbacks are added. Page code and Header & Footer are hooked as the
+	 * plugin loads, in that order; snippets only on plugins_loaded.
 	 */
 	const KIND_ORDER = array(
-		'global'  => 0,
-		'snippet' => 1,
-		'page'    => 2,
+		'page'    => 0,
+		'global'  => 1,
+		'snippet' => 2,
 	);
 
 	/**
@@ -461,7 +463,7 @@ final class Page_Plan {
 
 	/**
 	 * Run order: section, then side of the content, then hook priority,
-	 * then Header & Footer before snippets before page code.
+	 * then page code before Header & Footer before snippets.
 	 *
 	 * In the content, ScriptDock's snippets wrap the page's own code: the
 	 * page code filter runs first (priority 10), the snippets' after it

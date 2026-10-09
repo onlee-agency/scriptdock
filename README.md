@@ -128,7 +128,9 @@ tests/check-frontend.sh      # output, schedules, test mode, page code, virtual 
 # Throwaway sites on port 8091, removed afterwards (KEEP=1 keeps them)
 tests/check-upgrade.sh       # a 1.0.0 site upgraded to this version: data, notices, print order
 tests/check-uninstall.sh     # deleting the plugin with "Keep snippets" on, then off
+tests/check-uninstall-network.sh  # the same on a two-site multisite network (port 8092)
 tests/check-versions.sh minimum 8092 wordpress:6.1.1-php7.4-apache wordpress:cli-php7.4 6.3
+tests/check-versions.sh latest84 8094 wordpress:php8.4-apache wordpress:cli-php8.4 latest
                              # all four suites on another WordPress/PHP pair
 
 # JavaScript unit tests, lint and build
