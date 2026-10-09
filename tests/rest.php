@@ -210,10 +210,17 @@ WP_CLI::log( 'List, filters and counts' );
 list( $status, $all ) = $call( 'GET', '/snippets', array( 'per_page' => 100 ) );
 $check( 'list answers 200', 200 === $status );
 $counts = $all['counts'];
+// Every row, not just the first page: the site may have more than 100.
+$rows = $all['items'];
+for ( $list_page = 2; $list_page <= (int) $all['total_pages']; $list_page++ ) {
+	list( , $more ) = $call( 'GET', '/snippets', array( 'per_page' => 100, 'page' => $list_page ) );
+	$rows = array_merge( $rows, $more['items'] );
+}
+$check( 'paging through the list returns every snippet once', count( $rows ) === (int) $all['total'] && count( $rows ) === count( array_unique( wp_list_pluck( $rows, 'id' ) ) ), count( $rows ) . ' of ' . $all['total'] );
 // Snippets with an error or a change to review count there, not as active or inactive.
 $flagged = count(
 	array_filter(
-		$all['items'],
+		$rows,
 		static function ( $item ) {
 			return $item['error'] || ! $item['trusted'];
 		}

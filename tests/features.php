@@ -31,6 +31,9 @@ $check    = static function ( $label, $ok, $detail = '' ) use ( &$failures ) {
 // The imported copy of the GA4 snippet keeps the same title as the original.
 $fixture_titles = array(
 	'Google Analytics 4',
+	'Tag Manager (head)',
+	'Tag Manager (body)',
+	// The parts' names before 2.0's Library setup, left by older runs.
 	'Google Tag Manager (head)',
 	'Google Tag Manager (body)',
 	'Change the excerpt length',
