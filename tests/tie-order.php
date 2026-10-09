@@ -2,8 +2,11 @@
 /**
  * Fixtures for "Pages shows the order the page prints in": a page with
  * code in every slot and snippets on the same hooks, some at exactly the
- * page code's priority. Prints the page URL and the M:tie-* markers in the
- * order Pages lists them, for check-frontend.sh to compare with the page.
+ * page code's priority, plus footer CSS and JavaScript served as files,
+ * which WordPress prints at wp_footer 20 whatever their own priority.
+ * Prints the page URL and the M:tie-* markers in the order Pages lists
+ * them, for check-frontend.sh to compare with the page. A file is
+ * M:tie-file-<snippet ID>; the last line lists this fixture's file IDs.
  *
  * Run with: wp eval-file /tests/tie-order.php --user=admin
  *
@@ -54,16 +57,20 @@ $fixtures = array(
 	array( 'after 10', 'after_content', 10 ),
 	array( 'foot 20', 'site_footer', 20 ),
 	array( 'foot 21', 'site_footer', 21 ),
+	array( 'foot js file', 'site_footer', 25, 'js', 'window.sdTieFile = 1;' ),
+	array( 'foot css file', 'site_footer', 30, 'css', '.sd-tie-file { color: red; }' ),
 );
+$files = array();
 foreach ( $fixtures as $fixture ) {
 	$snippet = new Snippet();
 	$snippet->fill(
 		array(
 			'title'      => 'Tie order ' . $fixture[0],
-			'type'       => 'html',
+			'type'       => $fixture[3] ?? 'html',
 			'location'   => $fixture[1],
 			'priority'   => $fixture[2],
-			'code'       => '<!-- M:tie-' . str_replace( ' ', '-', $fixture[0] ) . ' -->',
+			'code'       => $fixture[4] ?? '<!-- M:tie-' . str_replace( ' ', '-', $fixture[0] ) . ' -->',
+			'options'    => isset( $fixture[3] ) ? array( 'output' => 'file' ) : array(),
 			'active'     => true,
 			'conditions' => array(
 				'enabled' => true,
@@ -73,15 +80,25 @@ foreach ( $fixtures as $fixture ) {
 		)
 	);
 	$snippet->save();
+	if ( isset( $fixture[3] ) ) {
+		$files[] = (int) $snippet->id;
+	}
 }
 Compiler::rebuild();
 
 $markers = array();
 $plan    = Page_Plan::build( 'post', $post_id );
 foreach ( $plan['blocks'] as $block ) {
-	if ( 'skipped' !== $block['status'] && preg_match( '/M:tie-[a-z0-9-]+/', (string) $block['code'], $m ) ) {
+	if ( 'skipped' === $block['status'] ) {
+		continue;
+	}
+	if ( isset( $block['snippet']['id'] ) && in_array( (int) $block['snippet']['id'], $files, true ) ) {
+		$markers[] = 'M:tie-file-' . $block['snippet']['id'];
+	} elseif ( preg_match( '/M:tie-[a-z0-9-]+/', (string) $block['code'], $m ) ) {
 		$markers[] = $m[0];
 	}
 }
 WP_CLI::log( get_permalink( $post_id ) );
 WP_CLI::log( implode( ' ', $markers ) );
+// This fixture's files, so the page's other snippet files can be left out.
+WP_CLI::log( implode( '|', $files ) );

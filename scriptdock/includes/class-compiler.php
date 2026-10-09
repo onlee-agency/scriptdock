@@ -230,7 +230,7 @@ final class Compiler {
 	 * @param Snippet $snippet Snippet.
 	 * @return bool
 	 */
-	private static function wants_file( Snippet $snippet ) {
+	public static function wants_file( Snippet $snippet ) {
 		if ( ! in_array( $snippet->type, array( 'css', 'js' ), true ) ) {
 			return false;
 		}

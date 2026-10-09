@@ -496,6 +496,18 @@ final class Runtime {
 	}
 
 	/**
+	 * Whether a snippet prints as a file through WordPress's script and
+	 * style queues, and so where WordPress prints those rather than at its
+	 * own priority. Pages uses it to show the real order.
+	 *
+	 * @param array $snippet Compiled snippet, or type, options and file.
+	 * @return bool
+	 */
+	public static function prints_as_file( array $snippet ) {
+		return self::uses_enqueue( $snippet );
+	}
+
+	/**
 	 * Whether a snippet is loaded through the core enqueue APIs.
 	 *
 	 * @param array $snippet Compiled snippet.

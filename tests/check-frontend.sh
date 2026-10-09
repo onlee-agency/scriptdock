@@ -78,10 +78,12 @@ echo "Pages lists code in the order the page prints it"
 TIE="$( (cd "$DEV" && docker compose run --rm -T cli eval-file /tests/tie-order.php --user=admin 2>/dev/null) | grep -v '^ Container' )"
 TIE_URL="$(echo "$TIE" | sed -n 1p)"
 PLANNED="$(echo "$TIE" | sed -n 2p)"
-PRINTED="$(curl -sL "$TIE_URL" | grep -oE 'M:tie-[a-z0-9-]+' | grep -v 'M:tie-content' | tr '\n' ' ' | sed 's/ $//')"
+TIE_FILES="$(echo "$TIE" | sed -n 3p)"
+# Snippet files show up as their <script> or <link> tag: snippet-<ID>-<hash>.
+PRINTED="$(curl -sL "$TIE_URL" | grep -oE 'M:tie-[a-z0-9-]+|uploads/scriptdock/snippet-[0-9]+-' | grep -v 'M:tie-content' | sed -E 's#uploads/scriptdock/snippet-([0-9]+)-#M:tie-file-\1#' | grep -E "^M:tie-file-($TIE_FILES)$|^M:tie-[a-eg-z]|^M:tie-foot-" | tr '\n' ' ' | sed 's/ $//')"
 echo "    printed: $PRINTED"
 if [ -n "$PLANNED" ] && [ "$PLANNED" = "$PRINTED" ]; then
-	echo "  PASS same order, including page code first at equal priority"
+	echo "  PASS same order, including page code first at equal priority and footer files at 20"
 else
 	echo "  FAIL Pages says: $PLANNED"
 	fails=$((fails + 1))

@@ -42,6 +42,11 @@ final class Page_Plan {
 	);
 
 	/**
+	 * Where WordPress prints footer scripts and late styles: wp_footer 20.
+	 */
+	const FOOTER_FILES = 20;
+
+	/**
 	 * Rules about the page itself, which can be checked ahead of a visit.
 	 */
 	const PAGE_RULES = array( 'page_type', 'post_type', 'post', 'post_parent', 'taxonomy_term', 'page_template', 'post_author', 'post_meta' );
@@ -389,16 +394,27 @@ final class Page_Plan {
 			$hook = sprintf( 'before_paragraph' === $snippet->location ? __( 'the_content · before paragraph %d', 'scriptdock' ) : __( 'the_content · after paragraph %d', 'scriptdock' ), $number );
 		}
 
+		// CSS and JavaScript served as files in the footer print with
+		// WordPress's footer scripts, at wp_footer 20, whatever their own
+		// priority says.
+		$priority = (int) $snippet->priority;
+		$file     = 'footer' === $section && self::prints_as_file( $snippet );
+		if ( $file ) {
+			$priority = self::FOOTER_FILES;
+		}
+
 		$block = self::block(
 			array(
 				'key'       => 'snippet-' . $snippet->id,
 				'kind'      => 'snippet',
 				'section'   => $section,
 				'side'      => $side,
-				'priority'  => (int) $snippet->priority,
+				'priority'  => $priority,
+				'file'      => $file,
+				'own'       => (int) $snippet->priority,
 				'name'      => $snippet->title,
 				'type'      => $snippet->type,
-				'hook'      => $hook . ' · ' . (int) $snippet->priority,
+				'hook'      => $hook . ' · ' . $priority,
 				'scope'     => $scope_text,
 				'others'    => $others,
 				'code'      => $snippet->code,
@@ -498,7 +514,41 @@ final class Page_Plan {
 			// The global footer runs at PHP_INT_MAX, so no subtraction.
 			return $a['priority'] <=> $b['priority'];
 		}
+		if ( 'snippet' === $a['kind'] && 'snippet' === $b['kind'] && ( ! empty( $a['file'] ) || ! empty( $b['file'] ) ) ) {
+			// WordPress hooks its footer printer before any plugin, so files
+			// come before inline snippets at 20. It prints late styles, then
+			// scripts, each in the order they were queued: by own priority.
+			if ( empty( $a['file'] ) !== empty( $b['file'] ) ) {
+				return empty( $a['file'] ) ? 1 : -1;
+			}
+			if ( $a['type'] !== $b['type'] && in_array( 'css', array( $a['type'], $b['type'] ), true ) ) {
+				return 'css' === $a['type'] ? -1 : 1;
+			}
+			return $a['own'] <=> $b['own'];
+		}
 		return self::KIND_ORDER[ $a['kind'] ] - self::KIND_ORDER[ $b['kind'] ];
+	}
+
+	/**
+	 * Whether a snippet prints as a file through WordPress's queues. Active
+	 * snippets are read from the compiled runtime, which knows whether the
+	 * file was written; others as they would be compiled.
+	 *
+	 * @param Snippet $snippet Snippet.
+	 * @return bool
+	 */
+	private static function prints_as_file( Snippet $snippet ) {
+		$compiled = Compiler::get();
+		if ( isset( $compiled['snippets'][ $snippet->id ] ) ) {
+			return Runtime::prints_as_file( $compiled['snippets'][ $snippet->id ] );
+		}
+		return Runtime::prints_as_file(
+			array(
+				'type'    => $snippet->type,
+				'options' => $snippet->options,
+				'file'    => Compiler::wants_file( $snippet ) ? 'pending' : '',
+			)
+		);
 	}
 
 	/**

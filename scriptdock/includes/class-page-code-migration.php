@@ -45,11 +45,6 @@ final class Page_Code_Migration {
 	 */
 	const OLD_PRIORITY = 12;
 
-	/**
-	 * Where CSS and JavaScript snippets served as files print in the
-	 * footer: WordPress prints footer scripts at wp_footer 20.
-	 */
-	const FOOTER_FILES = 20;
 
 	/**
 	 * Hooks the migration and its notice.
@@ -240,20 +235,21 @@ final class Page_Code_Migration {
 				if ( $id === (int) $snippet_id ) {
 					continue;
 				}
+				// Where it really prints: Page_Plan puts footer files at 20.
 				$priority = (int) $block['priority'];
-				$snippet  = Snippet::get( $id );
-				$file     = $snippet && isset( $snippet->options['output'] ) && 'file' === $snippet->options['output'] && in_array( $snippet->type, array( 'css', 'js' ), true );
+				$file     = ! empty( $block['file'] );
 				switch ( $block['section'] ) {
 					case 'head':
 						// Files print at wp_head 8 and 9, before both.
-						$move = ! $file && $has( 'head', 'css' ) && $priority >= self::OLD_PRIORITY && $priority < $new['head'][1] ? 'after' : '';
+						$snippet = Snippet::get( $id );
+						$file    = $snippet && 'file' === $snippet->options['output'] && in_array( $snippet->type, array( 'css', 'js' ), true );
+						$move    = ! $file && $has( 'head', 'css' ) && $priority >= self::OLD_PRIORITY && $priority < $new['head'][1] ? 'after' : '';
 						break;
 					case 'body':
 						$move = $has( 'body' ) && $priority >= self::OLD_PRIORITY && $priority < $new['body'][1] ? 'after' : '';
 						break;
 					case 'footer':
-						$printed = $file ? self::FOOTER_FILES : $priority;
-						$move    = $has( 'footer' ) && $printed >= self::OLD_PRIORITY && $printed < $new['footer'][1] ? 'after' : '';
+						$move = $has( 'footer' ) && $priority >= self::OLD_PRIORITY && $priority < $new['footer'][1] ? 'after' : '';
 						break;
 					case 'content':
 						// The page's code used to wrap the snippets' and is now
