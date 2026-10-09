@@ -93,7 +93,7 @@ export function orderSection( blocks, section, position ) {
  * @param {Object}   props            Props.
  * @param {Array}    props.blocks     The plan's blocks.
  * @param {Object}   props.state      Screen state: edits, position,
- *                                    added, open, showCode, showSkipped,
+ *                                    added, open, showCode, showSkipped, kept,
  *                                    errors, shared.
  * @param {Object}   props.actions    setEdit, setPosition, add, toggle,
  *                                    toggleShared, turnOff, turnOn, go.
@@ -125,7 +125,8 @@ export default function CodeMap( {
 						( block ) =>
 							block.marker ||
 							state.showSkipped ||
-							block.status !== 'skipped'
+							block.status !== 'skipped' ||
+							state.kept.includes( block.key )
 					)
 					.map( ( block ) => {
 						if ( block.marker ) {

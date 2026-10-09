@@ -140,7 +140,7 @@ Contents, top to bottom:
 - Crumb · title (28/34, 800) · type chip · mono path.
 - Buttons: **Edit in WordPress**, **View page ↗**.
 - Jump pills: Head · Body open · Content · Footer, each with its count. The active pill is ink, and a dot shows unsaved changes.
-- Switches: **Show skipped** (on by default) · **Show code** (off = compact rows).
+- Switches: **Show skipped** (off by default, the user's call in the 2.0.0 review; a row turned off on the page stays in view until the page changes, and the block editor's "Change in Pages" link opens with it on) · **Show code** (off = compact rows).
 
 **Sections.** No gray panels and no black labels.
 - **Section header:** mono index `01` (11px `#8F8E8A`) · LABEL (13px 800, +0.06em, uppercase) · mono tag (12px `#6B6C69`) · "N blocks" on the right.

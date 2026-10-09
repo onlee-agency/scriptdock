@@ -15,7 +15,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { addQueryArgs } from '@wordpress/url';
+import { addQueryArgs, getQueryArg } from '@wordpress/url';
 import {
 	Button,
 	ConfirmDialog,
@@ -55,7 +55,15 @@ export default function App( { boot } ) {
 	const [ focus, setFocus ] = useState( null );
 	const [ shared, setShared ] = useState( [] );
 	const [ showCode, setShowCode ] = useState( false );
-	const [ showSkipped, setShowSkipped ] = useState( true );
+	// Off by default; a link can ask for skipped code (&show=skipped), as
+	// the block editor's "Change in Pages" does for code turned off there.
+	// Not "skipped=1": WordPress strips that from admin addresses.
+	const [ showSkipped, setShowSkipped ] = useState(
+		() => 'skipped' === getQueryArg( window.location.href, 'show' )
+	);
+	// Rows turned off here stay in view while skipped code is hidden, so
+	// "Turn back on" is still at hand.
+	const [ kept, setKept ] = useState( [] );
 	const [ phpErrors, setPhpErrors ] = useState( {} );
 	const [ saving, setSaving ] = useState( false );
 	const [ confirm, setConfirm ] = useState( null );
@@ -167,6 +175,7 @@ export default function App( { boot } ) {
 		setAdded( [] );
 		setOpen( null );
 		setShared( [] );
+		setKept( [] );
 		setPhpErrors( {} );
 		setPosition( next ? next.page.position : 'after' );
 	};
@@ -348,6 +357,9 @@ export default function App( { boot } ) {
 			.then( ( response ) => {
 				// Edits stay: only the snippet's status changed.
 				setPlan( response.plan );
+				if ( off ) {
+					setKept( ( current ) => [ ...current, block.key ] );
+				}
 				toast.show( {
 					message: off
 						? sprintf(
@@ -435,6 +447,7 @@ export default function App( { boot } ) {
 		focus,
 		showCode,
 		showSkipped,
+		kept,
 		errors,
 		shared,
 	};
@@ -473,7 +486,9 @@ export default function App( { boot } ) {
 			( block ) =>
 				block.section === section.key &&
 				! block.empty &&
-				( showSkipped || block.status !== 'skipped' )
+				( showSkipped ||
+					block.status !== 'skipped' ||
+					kept.includes( block.key ) )
 		).length;
 	} );
 

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
 import { __ } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
 import { Button, Skeleton, cx } from '../components';
 import { OPEN_SLOT } from './box';
 
@@ -165,7 +166,9 @@ export default function Sidebar( { boot } ) {
 								{ block.name }
 								<a
 									className="sd-runorder__change"
-									href={ boot.urls.pages }
+									href={ addQueryArgs( boot.urls.pages, {
+										show: 'skipped',
+									} ) }
 								>
 									{ __( 'Change in Pages', 'scriptdock' ) }
 								</a>
