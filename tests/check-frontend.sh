@@ -83,11 +83,12 @@ TIE_FILES="$(echo "$TIE" | sed -n 3p)"
 PRINTED="$(curl -sL "$TIE_URL" | grep -oE 'M:tie-[a-z0-9-]+|uploads/scriptdock/snippet-[0-9]+-' | grep -v 'M:tie-content' | sed -E 's#uploads/scriptdock/snippet-([0-9]+)-#M:tie-file-\1#' | grep -E "^M:tie-file-($TIE_FILES)$|^M:tie-[a-eg-z]|^M:tie-foot-" | tr '\n' ' ' | sed 's/ $//')"
 echo "    printed: $PRINTED"
 if [ -n "$PLANNED" ] && [ "$PLANNED" = "$PRINTED" ]; then
-	echo "  PASS same order, including page code first at equal priority and footer files at 20"
+	echo "  PASS same order, including page code first at equal priority and files where WordPress prints them"
 else
 	echo "  FAIL Pages says: $PLANNED"
 	fails=$((fails + 1))
 fi
+(cd "$DEV" && docker compose run --rm -T cli eval-file /tests/tie-order.php clean --user=admin >/dev/null 2>&1)
 
 rm -rf "$TMP"
 [ "$fails" = "0" ] && echo "ALL PASSED" || { echo "FAILED: $fails"; exit 1; }

@@ -42,9 +42,21 @@ final class Page_Plan {
 	);
 
 	/**
-	 * Where WordPress prints footer scripts and late styles: wp_footer 20.
+	 * Where WordPress prints CSS and JavaScript snippets served as files,
+	 * by section and type: its wp_print_styles (wp_head 8) and
+	 * wp_print_head_scripts (wp_head 9), and in the footer late styles,
+	 * then scripts (wp_footer 20).
 	 */
-	const FOOTER_FILES = 20;
+	const FILE_PRIORITIES = array(
+		'head'   => array(
+			'css' => 8,
+			'js'  => 9,
+		),
+		'footer' => array(
+			'css' => 20,
+			'js'  => 20,
+		),
+	);
 
 	/**
 	 * Rules about the page itself, which can be checked ahead of a visit.
@@ -394,13 +406,12 @@ final class Page_Plan {
 			$hook = sprintf( 'before_paragraph' === $snippet->location ? __( 'the_content · before paragraph %d', 'scriptdock' ) : __( 'the_content · after paragraph %d', 'scriptdock' ), $number );
 		}
 
-		// CSS and JavaScript served as files in the footer print with
-		// WordPress's footer scripts, at wp_footer 20, whatever their own
-		// priority says.
+		// CSS and JavaScript served as files print where WordPress prints
+		// its queued styles and scripts, whatever their own priority says.
 		$priority = (int) $snippet->priority;
-		$file     = 'footer' === $section && self::prints_as_file( $snippet );
+		$file     = isset( self::FILE_PRIORITIES[ $section ][ $snippet->type ] ) && self::prints_as_file( $snippet );
 		if ( $file ) {
-			$priority = self::FOOTER_FILES;
+			$priority = self::FILE_PRIORITIES[ $section ][ $snippet->type ];
 		}
 
 		$block = self::block(
@@ -515,9 +526,10 @@ final class Page_Plan {
 			return $a['priority'] <=> $b['priority'];
 		}
 		if ( 'snippet' === $a['kind'] && 'snippet' === $b['kind'] && ( ! empty( $a['file'] ) || ! empty( $b['file'] ) ) ) {
-			// WordPress hooks its footer printer before any plugin, so files
-			// come before inline snippets at 20. It prints late styles, then
-			// scripts, each in the order they were queued: by own priority.
+			// WordPress hooks its printers before any plugin, so files come
+			// before inline snippets at the same priority. In the footer it
+			// prints late styles, then scripts; each in the order they were
+			// queued, which is by their own priority.
 			if ( empty( $a['file'] ) !== empty( $b['file'] ) ) {
 				return empty( $a['file'] ) ? 1 : -1;
 			}

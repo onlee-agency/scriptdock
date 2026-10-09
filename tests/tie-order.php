@@ -2,13 +2,15 @@
 /**
  * Fixtures for "Pages shows the order the page prints in": a page with
  * code in every slot and snippets on the same hooks, some at exactly the
- * page code's priority, plus footer CSS and JavaScript served as files,
- * which WordPress prints at wp_footer 20 whatever their own priority.
+ * page code's priority, plus CSS and JavaScript served as files, which
+ * WordPress prints whatever their own priority says: styles at wp_head 8,
+ * scripts at 9, and both at wp_footer 20.
  * Prints the page URL and the M:tie-* markers in the order Pages lists
  * them, for check-frontend.sh to compare with the page. A file is
  * M:tie-file-<snippet ID>; the last line lists this fixture's file IDs.
  *
- * Run with: wp eval-file /tests/tie-order.php --user=admin
+ * Run with: wp eval-file /tests/tie-order.php [clean] --user=admin
+ * ("clean" only removes the fixtures).
  *
  * @package ScriptDock
  */
@@ -28,6 +30,10 @@ foreach ( Snippets::query() as $old ) {
 $previous = get_page_by_path( 'tie-order' );
 if ( $previous ) {
 	wp_delete_post( $previous->ID, true );
+}
+if ( 'clean' === ( $args[0] ?? '' ) ) {
+	Compiler::rebuild();
+	return;
 }
 
 $post_id = wp_insert_post(
@@ -50,6 +56,10 @@ Page_Scripts::save(
 	)
 );
 $fixtures = array(
+	array( 'head 5', 'site_header', 5 ),
+	array( 'head 10', 'site_header', 10 ),
+	array( 'head css file', 'site_header', 30, 'css', '.sd-tie-head-file { color: red; }' ),
+	array( 'head js file', 'site_header', 40, 'js', 'window.sdTieHeadFile = 1;' ),
 	array( 'head 49', 'site_header', 49 ),
 	array( 'head 50', 'site_header', 50 ),
 	array( 'head 51', 'site_header', 51 ),
