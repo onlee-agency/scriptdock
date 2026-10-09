@@ -89,7 +89,7 @@ final class Page_Meta_Box {
 		wp_enqueue_style( 'scriptdock-admin' );
 		wp_enqueue_script( 'scriptdock-admin' );
 		wp_enqueue_script( 'scriptdock-page-scripts', SCRIPTDOCK_URL . 'assets/js/page-scripts.js', array( 'scriptdock-admin', 'wp-i18n' ), Admin::asset_version( 'js/page-scripts.js' ), true );
-		wp_set_script_translations( 'scriptdock-page-scripts', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-page-scripts', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_localize_script( 'scriptdock-page-scripts', 'scriptdockPageScripts', array( 'codeEditors' => $editors ) );
 	}
 

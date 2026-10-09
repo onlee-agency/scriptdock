@@ -43,6 +43,7 @@ final class Plugin {
 		Safe_Mode::init();
 		Snippets::init();
 
+		add_action( 'init', array( __CLASS__, 'load_textdomain' ), 1 );
 		add_action( 'init', array( Post_Type::class, 'register' ), 5 );
 		add_action( 'init', array( $this, 'maybe_upgrade' ), 20 );
 
@@ -90,6 +91,15 @@ final class Plugin {
 		}
 
 		update_option( 'scriptdock_version', SCRIPTDOCK_VERSION, true );
+	}
+
+	/**
+	 * Loads translations shipped in the plugin's languages folder. WordPress
+	 * finds the ones in wp-content/languages/plugins by itself.
+	 */
+	public static function load_textdomain() {
+		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- WordPress does not look in the plugin's own languages folder by itself.
+		load_plugin_textdomain( 'scriptdock', false, dirname( plugin_basename( SCRIPTDOCK_FILE ) ) . '/languages' );
 	}
 
 	/**

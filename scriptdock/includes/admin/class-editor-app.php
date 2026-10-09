@@ -89,7 +89,7 @@ final class Editor_App {
 		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/editor.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/editor.css' ) );
 		wp_enqueue_style( self::HANDLE . '-targeting', SCRIPTDOCK_URL . 'assets/css/app/targeting.css', array( self::HANDLE ), Admin::asset_version( 'css/app/targeting.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/editor.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( self::HANDLE, 'scriptdock' );
+		wp_set_script_translations( self::HANDLE, 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( self::HANDLE, 'window.sdEditor = ' . wp_json_encode( self::bootstrap( $editors ), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

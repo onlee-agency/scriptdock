@@ -68,7 +68,7 @@ final class Overview_Page {
 
 		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/overview.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/overview.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/overview.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( self::HANDLE, 'scriptdock' );
+		wp_set_script_translations( self::HANDLE, 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( self::HANDLE, 'window.sdOverview = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

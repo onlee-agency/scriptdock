@@ -70,7 +70,7 @@ final class Global_Page {
 
 		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/global.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/global.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/global.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( self::HANDLE, 'scriptdock' );
+		wp_set_script_translations( self::HANDLE, 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( self::HANDLE, 'window.sdGlobal = ' . wp_json_encode( self::bootstrap( $editors ), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

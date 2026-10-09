@@ -198,7 +198,7 @@
 }
 
 .sd-app .sd-codemap__index {
-	color: var(--sd-gray-400);
+	color: var(--sd-gray-600);
 	font: 500 11px/1 var(--sd-font-mono);
 }
 
@@ -288,7 +288,7 @@
 }
 
 .sd-app .sd-codemap__number {
-	color: var(--sd-gray-400);
+	color: var(--sd-gray-600);
 	font: 400 11px/1 var(--sd-font-mono);
 }
 

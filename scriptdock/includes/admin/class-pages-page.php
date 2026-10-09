@@ -112,7 +112,7 @@ final class Pages_Page {
 		Shell::register();
 		wp_enqueue_style( 'scriptdock-pages', SCRIPTDOCK_URL . 'assets/css/app/pages.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/pages.css' ) );
 		wp_enqueue_script( 'scriptdock-pages', SCRIPTDOCK_URL . 'build/pages.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-pages', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-pages', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( 'scriptdock-pages', 'window.sdPages = ' . wp_json_encode( self::bootstrap( $editors ), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

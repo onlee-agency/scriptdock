@@ -9,7 +9,7 @@
  *
  * Every step can be left: setup is a help, not a gate.
  */
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
@@ -27,11 +27,23 @@ export default function App( { boot } ) {
 	const toast = useToast();
 	const [ step, setStep ] = useState( 1 );
 	const [ busy, setBusy ] = useState( '' );
+	const card = useRef();
+	const firstStep = useRef( true );
 	const sources = boot.sources.filter( ( source ) => source.count > 0 );
 	const [ choice, setChoice ] = useState(
 		sources.length ? sources[ 0 ].key : 'fresh'
 	);
 	const picked = sources.find( ( source ) => source.key === choice );
+
+	// The button that moved them on is gone, so take focus to the new step's
+	// heading rather than letting it drop to the page.
+	useEffect( () => {
+		if ( firstStep.current ) {
+			firstStep.current = false;
+			return;
+		}
+		card.current?.querySelector( '#sd-onboarding-title' )?.focus();
+	}, [ step ] );
 
 	// Setup is over as soon as they leave it, whichever way they go, so it
 	// never greets them a second time.
@@ -150,10 +162,9 @@ export default function App( { boot } ) {
 
 	return (
 		<div className="sd-onboarding">
-			<div
+			<section
+				ref={ card }
 				className="sd-onboarding__card"
-				role="dialog"
-				aria-modal="true"
 				aria-labelledby="sd-onboarding-title"
 			>
 				<div className="sd-onboarding__band" aria-hidden="true" />
@@ -171,6 +182,7 @@ export default function App( { boot } ) {
 						<>
 							<h1
 								id="sd-onboarding-title"
+								tabIndex={ -1 }
 								className="sd-onboarding__title"
 							>
 								{ __( 'Welcome to ScriptDock', 'scriptdock' ) }
@@ -221,6 +233,7 @@ export default function App( { boot } ) {
 						<>
 							<h1
 								id="sd-onboarding-title"
+								tabIndex={ -1 }
 								className="sd-onboarding__title"
 							>
 								{ __(
@@ -264,6 +277,7 @@ export default function App( { boot } ) {
 						<>
 							<h1
 								id="sd-onboarding-title"
+								tabIndex={ -1 }
 								className="sd-onboarding__title"
 							>
 								{ __( 'Bring your snippets', 'scriptdock' ) }
@@ -316,6 +330,7 @@ export default function App( { boot } ) {
 						<>
 							<h1
 								id="sd-onboarding-title"
+								tabIndex={ -1 }
 								className="sd-onboarding__title"
 							>
 								{ __( 'You’re ready', 'scriptdock' ) }
@@ -394,7 +409,7 @@ export default function App( { boot } ) {
 						</>
 					) }
 				</div>
-			</div>
+			</section>
 		</div>
 	);
 }

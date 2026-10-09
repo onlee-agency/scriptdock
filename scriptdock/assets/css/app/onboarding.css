@@ -65,6 +65,11 @@
 	letter-spacing: -0.02em;
 }
 
+/* Focus lands here when a step changes; the heading is not a control. */
+.sd-app .sd-onboarding__title:focus {
+	outline: none;
+}
+
 .sd-app .sd-onboarding__text {
 	margin: 0;
 	max-inline-size: 60ch;

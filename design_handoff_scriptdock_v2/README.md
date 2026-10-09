@@ -1,5 +1,7 @@
 # Handoff v2: ScriptDock WordPress plugin admin UI
 
+> **Status: matches ScriptDock 2.0.0.** Every screen, overlay and WordPress-side surface below is built. Where the build had to differ from the prototype, this file was updated to say what was built: see the "as built" notes in §4 and the decisions in §10 (items 6–9).
+
 This replaces the earlier handoff. Read this file first. `reference/ORIGINAL HANDOFF README.md` still holds the full token tables, the accessibility rules and the original screen specs. **Where the two disagree, this file wins.**
 
 ---
@@ -474,26 +476,26 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
 
 ## 9. Implementation checklist for Claude Code
 
-- [ ] Tokens as CSS custom properties under `.sd-app`. Fonts bundled locally.
-- [ ] Top bar, More menu, WordPress submenu order (§3).
-- [ ] Shared `Switch`, `TypeChip`, `PrimaryButton`, `CodeEditor` (with lint gutter), `Toast` (with Undo), `ConfirmDialog`.
-- [ ] Snippets list with filters, bulk actions, row menu and trash.
-- [ ] Snippet editor (S04b) with Where it runs, module tabs, history, review flow, library-group bar and placeholder warning.
-- [ ] **Pages screen with 3a rows** (§4.4), including truncation tooltip, auto-open plus focus on Add code, and one save for all changes.
-- [ ] Library setup modal (§4.6), with validation, Customize, multi-part linked snippets and consent.
-- [ ] Header & Footer, Site files, Import & Export, Settings, Addon Modules.
-- [ ] WordPress surfaces: list column plus row action, Page code modal, block editor sidebar plus bottom meta box, Plugins row, admin bar menu.
-- [ ] Safe mode (link landing, banner, admin bar pill), alert email.
-- [ ] ⌘K palette, ⌘S save, Esc closes overlays, unsaved-changes guard on every editor screen.
-- [ ] A11y pass: focus ring, roles (`switch`, `tablist`, `dialog`, `tooltip`, `alert`, `status`), and `aria-label` on icon buttons.
+- [x] Tokens as CSS custom properties under `.sd-app`. Fonts bundled locally.
+- [x] Top bar, More menu, WordPress submenu order (§3).
+- [x] Shared `Switch`, `TypeChip`, `PrimaryButton`, `CodeEditor` (with lint gutter), `Toast` (with Undo), `ConfirmDialog`.
+- [x] Snippets list with filters, bulk actions, row menu and trash.
+- [x] Snippet editor (S04b) with Where it runs, module tabs, history, review flow, library-group bar and placeholder warning.
+- [x] **Pages screen with 3a rows** (§4.4), including truncation tooltip, auto-open plus focus on Add code, and one save for all changes.
+- [x] Library setup modal (§4.6), with validation, Customize, multi-part linked snippets and consent.
+- [x] Header & Footer, Site files, Import & Export, Settings, Addon Modules.
+- [x] WordPress surfaces: list column plus row action, Page code modal, block editor sidebar plus bottom meta box, Plugins row, admin bar menu.
+- [x] Safe mode (link landing, banner, admin bar pill), alert email.
+- [x] ⌘K palette, ⌘S save, Esc closes overlays, unsaved-changes guard on every editor screen.
+- [x] A11y pass: focus ring, roles (`switch`, `tablist`, `dialog`, `tooltip`, `alert`, `status`), and `aria-label` on icon buttons.
 
 ## 10. Open questions (carried over)
 
 1. ~~Slot list~~ **Decided:** 4 slots (Head, Body open, Content with Before/After, Footer). See §5.6.
-2. Per-page on/off switch for site-wide snippets inside Pages?
-3. Visitor-dependent conditions in the admin: always show "Conditional", or add "Preview as…"?
-4. Storage for term-archive page code (term meta)?
-5. Load-order resolution: simulate from our data, or render and record?
+2. ~~Per-page on/off switch for site-wide snippets inside Pages?~~ **Built:** a "Turn off on this page" link on site-wide rows (confirm, then Undo); skipped rows read "Not running here: turned off on this page" with "Turn back on".
+3. ~~Visitor-dependent conditions in the admin~~ **Built:** they always show "Conditional", and Running includes them ("Includes N conditional"). "Test as me" opens the page with unsaved page code, for the current user only.
+4. ~~Storage for term-archive page code~~ **Built:** term meta, for categories, tags and product categories, without a Content slot.
+5. ~~Load-order resolution~~ **Built:** simulated from ScriptDock's own data, evaluating page rules against a simulated query for that page.
 6. **Update the design files to match the build** (decided in build step 1):
    - **Off switch edge:** the off switch keeps a 1px `#8F8E8A` (gray-400) edge, which is 3.3:1 on white. The prototype's `#D9D8D4` edge is 1.4:1 and fails the §2 rule that controls must be ≥ 3:1.
    - **Locked switch:** the knob stays on its own side (on or off) with a padlock inside, over a `#F3F2EF` track with a dashed gray-400 edge. The prototype centres the knob, which hides whether the snippet is on.
@@ -509,3 +511,6 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
    - **PHP hook line:** PHP placements read `plugins_loaded · PHP`, which is when PHP snippets really run (not `init`, `wp` or `admin_init`).
    - **Editor bar:** it stays pinned under the top bar while the page scrolls, so Save snippet is always in reach. The rail sticks below it.
    - **Bulk bar:** Turn on · Turn off · Export · Move to trash (Restore in Trash), then Clear. Export downloads the same JSON as Import & Export, for the selected rows only.
+9. **Update the design files to match the build** (decided in build step 12, the 2.0.0 release pass):
+   - **Small gray text:** text the prototype draws in `#8F8E8A` (gray-400, 3.3:1) is built in `#6B6C69` (gray-600, about 5:1 on the warm canvas) so it meets the §2 text rule: the Pages section index `01`, the row `#` number, the empty-slot hook line, and the "AND" label in Advanced rules. Skipped row names use `#4F504D`. `#8F8E8A` stays for icons, chevrons and the off-switch edge, which only need 3:1.
+   - **Setup window:** it sits in the normal admin page, with the WordPress menu still usable, so it is a labelled section rather than a modal dialog. Moving to the next step puts keyboard focus on the new step's heading.

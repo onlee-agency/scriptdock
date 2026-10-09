@@ -59,7 +59,7 @@ final class Tools_Page {
 
 		wp_enqueue_style( 'scriptdock-tools', SCRIPTDOCK_URL . 'assets/css/app/tools.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/tools.css' ) );
 		wp_enqueue_script( 'scriptdock-tools', SCRIPTDOCK_URL . 'build/tools.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-tools', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-tools', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( 'scriptdock-tools', 'window.sdTools = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

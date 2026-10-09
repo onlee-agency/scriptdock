@@ -105,7 +105,7 @@ final class Shell {
 
 		wp_enqueue_style( 'scriptdock-palette', SCRIPTDOCK_URL . 'assets/css/app/palette.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/palette.css' ) );
 		wp_enqueue_script( 'scriptdock-palette', SCRIPTDOCK_URL . 'build/palette.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-palette', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-palette', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script(
 			'scriptdock-palette',
 			'window.sdPalette = ' . wp_json_encode(

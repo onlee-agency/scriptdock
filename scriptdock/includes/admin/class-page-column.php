@@ -230,7 +230,7 @@ final class Page_Column {
 		Shell::register();
 		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/page-code.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/page-code.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/wp-list.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( self::HANDLE, 'scriptdock' );
+		wp_set_script_translations( self::HANDLE, 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script(
 			self::HANDLE,
 			'window.sdWpList = ' . wp_json_encode(

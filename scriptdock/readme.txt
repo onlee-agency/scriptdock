@@ -22,27 +22,30 @@ ScriptDock is a complete, free code manager for WordPress. Everything that other
 
 = Per-page code =
 
-Every post and page gets a ScriptDock panel with header, body, footer, before-content, after-content, CSS and JavaScript fields, plus switches to turn off site-wide snippets on that page. In the block editor it is a sidebar panel with a full-screen code window; the classic editor keeps a meta box. Either way the code is saved when you update the page.
+Every page, post, product and category can have its own code in four places: Head, Body open, Content (before or after the content) and Footer. Edit it from the Pages screen, from a Page code link in WordPress's Pages, Posts and Products lists, or in a box under the content in the block editor, where the ScriptDock sidebar shows everything that runs on the page, in order. The classic editor keeps a meta box. Code edited in the editor is saved when you update the page.
+
+The Pages screen shows everything that runs on a page, in the order it prints: snippets, Header & Footer code and the page's own code, with what is skipped there and why. A site-wide snippet can be turned off for one page from there.
 
 = Conditional logic =
 
 Show or hide snippets with AND/OR rule groups: page type, post type, specific posts, child pages, categories/tags/terms, page template, author, custom fields, URL (contains, wildcard, regex), URL parameters, referrer, cookies, login status, user role, user meta, device, browser, operating system, day of week, time of day, date, language (Polylang and WPML aware), your own PHP function, and WooCommerce cart total or contents.
 
-A five-step wizard walks through placement, pages and content, audience and schedule, and writes the rules in plain language as you go — "Runs in the site header on Pricing and Contact, for logged-out visitors, on mobile" — with a live count of how many pages match and a URL tester. The raw rule builder is still there behind an "Advanced rules" switch.
+In the snippet editor, "Where it runs" picks the placement and the pages (everywhere, only these, or all except these) and says the result in plain language — "Runs in the site header on Pricing and Contact, for logged-out visitors, on mobile" — with a count of how many pages match. Addon Modules add tabs for Audience, Devices, Schedule and URL rules when you want them. The full rule builder and the step-by-step wizard are still there under Advanced rules.
 
 = Made to be lived in =
 
 * **Overview:** what is running, what needs attention, what you edited last, and the one thing worth doing next.
-* **Command palette:** press Cmd K or Ctrl K anywhere in ScriptDock to jump to a snippet or run an action.
+* **Pages:** the load order of any page, with its own code edited in place.
+* **Command palette:** press Cmd K or Ctrl K anywhere in ScriptDock to jump to a screen, a snippet or a page, or run an action.
 * **Guided setup** on the first visit, which saves your safe mode link and offers to bring snippets over from another plugin.
 * **History:** every save is a version you can compare side by side and restore.
 
 = Safety first =
 
 * **Crash protection:** PHP is syntax-checked while you type and before saving, and snippets that run everywhere are test-run before they are switched on. A snippet that causes a fatal error, even inside a hook it registered earlier, is identified precisely and switched off automatically, with an optional email to the site admin.
-* **Safe mode:** a secret recovery link, an admin bar switch and a `wp-config.php` constant stop all snippets while you fix things.
+* **Safe mode:** a secret recovery link (for your browser only), a switch that stops snippets for every visitor, and a `wp-config.php` constant stop all snippets while you fix things.
 * **Tamper protection:** snippets are signed with a secret key from `wp-config.php`. Code injected straight into the database (a common way malware hides in snippet plugins) does not run until an administrator reviews it.
-* **Permissions:** managing snippets requires `manage_options` and `unfiltered_html`; PHP additionally requires `edit_plugins`, so `DISALLOW_FILE_EDIT` also locks PHP snippets. On multisite only super admins can manage code.
+* **Permissions:** managing snippets requires `manage_options` and `unfiltered_html`; PHP additionally requires `edit_plugins`, so `DISALLOW_FILE_EDIT` also locks PHP snippets. Settings can let Editors and Shop managers manage HTML, CSS and JavaScript, never PHP. On multisite only super admins can manage code.
 
 = Fast and privacy-friendly loading =
 
@@ -54,15 +57,15 @@ A five-step wizard walks through placement, pages and content, audience and sche
 = Everything else =
 
 * Smart tags such as `{{post_title}}`, `{{page_url}}`, `{{user_role}}` and WooCommerce order data (`{{wc_order_total}}`, `{{wc_order_items|json}}`) for conversion tracking. The order-received page verifies the order key, so order data never leaks.
-* 47 ready-made snippets: Google Analytics 4, Google Tag Manager, Meta Pixel, TikTok, LinkedIn, Pinterest, Microsoft Clarity and UET, Hotjar, Plausible, Fathom, Matomo, GA4 and Meta purchase events, performance and security tweaks, and more. Tracking IDs are validated before they are inserted.
+* 49 ready-made snippets, set up in one step: Google Analytics 4, Google Tag Manager, Meta Pixel, TikTok, LinkedIn, Pinterest, Microsoft Clarity and UET, Hotjar, Plausible, Fathom, Matomo, GA4 and Meta purchase events, performance and security tweaks, and more. Tracking IDs are validated before they are inserted.
 * Scheduling (start and end dates), test mode (only administrators see a snippet), priorities, tags, notes, duplicate, bulk actions.
-* Header & Footer screen for quick site-wide code.
-* Site Files: edit ads.txt, app-ads.txt, llms.txt, security.txt and robots.txt from the dashboard.
+* Header & Footer screen for quick site-wide code, printed first in the head and body and last in the footer.
+* Site Files: edit ads.txt, app-ads.txt, llms.txt, security.txt and robots.txt from the dashboard, each with its own on/off switch.
 * Admin bar inspector that shows which snippets run on the current page.
-* Import and export JSON; migrate from WPCode, Insert Headers and Footers, Code Snippets, Header Footer Code Manager and Simple Custom CSS and JS.
+* Import and export JSON, with a preview of what an import will do; migrate from WPCode, Insert Headers and Footers, Code Snippets, Header Footer Code Manager and Simple Custom CSS and JS.
 * WP-CLI: `wp scriptdock list|activate|deactivate|approve|export|import|run|rebuild|safe-mode-url`.
 * Site Health test and debug information.
-* Translation ready.
+* Translation ready, with a template in `languages/scriptdock.pot`.
 
 == Installation ==
 
@@ -84,7 +87,7 @@ Its code changed without going through ScriptDock, for example directly in the d
 
 = Can editors use it? =
 
-No. Snippets can contain unfiltered code, so only administrators with the `unfiltered_html` capability can manage them. Editors can still place snippets that use the "Shortcode or block only" location.
+Only if you allow it. Under Settings > Access you can let Editors, and Shop managers on WooCommerce sites, manage HTML, CSS and JavaScript snippets. Their role must have the `unfiltered_html` capability, and they never get PHP, Settings or Addon Modules. Both are off by default. Anyone who can edit a post can still place snippets that use the "Shortcode or block only" location.
 
 = Does it work with page caching? =
 
@@ -107,25 +110,30 @@ ScriptDock's screens use two fonts that ship with the plugin, so the admin never
 == Changelog ==
 
 = 2.0.0 =
-* New: a Pages screen that shows everything running on a page, post, product or category, in the order it prints, with the page's own code edited in place.
+A redesigned admin, a Pages screen that shows the load order of any page, Addon Modules, and a Library that sets templates up in one step. Before upgrading, read the three "Changed" notes on page code and Header & Footer: code that prints in the same place as your snippets may now print in a different order.
+
+* New: Pages shows everything that runs on a page, post, product or category, in the order it prints, with the page's own code edited in place. A site-wide snippet can be turned off for one page from there.
+* New: WordPress's Pages, Posts and Products lists have a Code column ("1 page code · 2 snippets") and a Page code link under each title that edits that page's code in a window, without leaving the list.
 * New: Addon Modules. Audience, Devices, Schedule and URL rules can each add a tab under Where it runs in the snippet editor. They start off; switching one off hides its tab, and rules already set keep running.
 * New: the Library sets a template up in one step. Fill in the IDs, choose where it runs and on which pages, and add it. Templates with two parts, such as Google Tag Manager, add two linked snippets. New templates: Organization schema and Smooth scrolling.
-* Changed: the Library checks IDs more strictly for Google Analytics 4, Google Tag Manager, Microsoft Clarity, Meta Pixel and LinkedIn, and Google Analytics 4 and Google Tag Manager now wait for statistics consent by default. You can change that before adding.
-* New: Site files lists every file with whether it is live, and each has its own "Serve this file" switch and Save file. Files that already had contents stay live.
+* New: Site files lists every file with whether it is live, and each has its own "Serve this file" switch. Files that already had contents stay live.
 * New: Import & Export shows what a file would do before importing it: ready, needs review or skipped. It reads WPCode export files and offers a sample. Export lets you pick snippets and add the settings and Header & Footer code (never the safe mode link).
-* Changed: snippets imported from the Import & Export screen always arrive switched off and tagged "imported". Ones the site already has are skipped, and code that loads scripts from a domain ScriptDock does not know waits for review.
-* New: Settings is organised as Safety, Editor, Access and Data, with the older settings under Advanced. New: a Safe mode switch that stops snippets for every visitor and applies straight away (turning it on asks first), an alert address with Send a test, starting new snippets in test mode, line wrapping and code size.
-* Changed: the "Approve all" button for snippets waiting for review is gone. Review them from the Snippets list instead.
-* New: Settings can let Editors and Shop managers use ScriptDock, for HTML, CSS and JavaScript only. They never get PHP, Settings or Addon Modules, and their role needs the unfiltered_html capability (otherwise the switch is locked and says why). Both are off by default.
-* New: Import & Export can also apply the settings and Header & Footer code in an export file. The code it replaces is kept and can be restored from Header & Footer. A snippet with the same name as one on the site but different code comes in as "Name (imported)".
-* New: WordPress's Pages, Posts and Products lists have a Code column ("1 page code · 2 snippets") and a Page code link under each title that edits that page's code in a window, without leaving the list.
-* Changed: in the block editor, the ScriptDock sidebar now shows what runs on the page, in order, and the page's own code moved to a "ScriptDock: page code" box under the content, with a larger editor. It still saves when you update the page. Switching a site-wide snippet off for one page is done in Pages.
-* Changed: the ⌘K command palette is grouped Go to, Actions, Snippets and Pages. It reaches every screen, switches safe mode for every visitor (asking first), and finds pages, posts, products and categories by title.
-* Changed: first-run setup is one window in four steps: welcome, save your safe mode link, choose where your snippets come from, and what to do next. Imports from setup now go through the Import & Export preview and arrive switched off.
-* Fixed: the Pages list and search could fail when a draft page was in the results.
-* Changed: page code now has four places: Head, Body open, Content (before or after the content) and Footer. Existing page code moves over by itself: CSS goes into Head and JavaScript into Footer, each in its own tag. A page that used both "before content" and "after content" keeps the after part; the before part becomes a snippet that runs only on that page, and ScriptDock lists those pages once.
+* New: Import & Export can also apply the settings and Header & Footer code in an export file. The Header & Footer code it replaces is kept and can be restored from Header & Footer.
+* New: Settings is organised as Safety, Editor, Access and Data, with the older settings under Advanced. It adds a safe mode switch that stops snippets for every visitor (turning it on asks first), an alert address with Send a test, starting new snippets in test mode, line wrapping and code size.
+* New: Settings can let Editors and Shop managers use ScriptDock for HTML, CSS and JavaScript only. They never get PHP, Settings or Addon Modules, and their role needs the unfiltered_html capability (otherwise the switch is locked and says why). Both are off by default.
+* New: a translation template, languages/scriptdock.pot. Translations in the plugin's languages folder are loaded too.
+* Changed: page code now has four places: Head, Body open, Content (before or after the content) and Footer. Existing page code moves over by itself, and a copy of the old code is kept. CSS goes into Head and JavaScript into Footer, each in its own tag. A page that used both "before content" and "after content" keeps the after part; the before part becomes a snippet that runs only on that page, and ScriptDock lists those pages once.
 * Changed: page code prints at new priorities: Head at 50 (was 12), Body open at 20 (was 12), Content at 10 (was 21) and Footer at 21 (was 12; page JavaScript was already at 21). So page code can now print after snippets in the same place whose priority sits between the old and new numbers: head snippets at 13 to 49, body snippets at 13 to 19, footer snippets at 13 to 20. Before- and after-content code now sits next to content snippets at priority 10 instead of outside them. Pages shows the exact order for any page.
 * Changed: Header & Footer code now always prints first in the head and after the opening body tag, and last in the footer, after every snippet and page code. Its priority setting is gone. If you had changed it, that code may now print in a different place relative to your snippets, and ScriptDock tells you once which areas this affects.
+* Changed: in the block editor, the ScriptDock sidebar now shows what runs on the page, in order, and the page's own code moved to a "ScriptDock: page code" box under the content, with a larger editor. It still saves when you update the page. Switching a site-wide snippet off for one page is done in Pages.
+* Changed: the snippet editor's targeting is a "Where it runs" card: a placement, then everywhere, only these pages or all except these. The step-by-step wizard and the rule builder are under Advanced rules.
+* Changed: the Library checks IDs more strictly for Google Analytics 4, Google Tag Manager, Microsoft Clarity, Meta Pixel and LinkedIn, and Google Analytics 4 and Google Tag Manager now wait for statistics consent by default. You can change that before adding.
+* Changed: snippets imported from the Import & Export screen always arrive switched off and tagged "imported". Ones the site already has (same name and code) are skipped; one with the same name but different code comes in as "Name (imported)"; code that loads scripts from a domain ScriptDock does not know waits for review.
+* Changed: first-run setup is one window in four steps: welcome, save your safe mode link, choose where your snippets come from, and what to do next. Imports from setup now go through the Import & Export preview and arrive switched off.
+* Changed: the Cmd K / Ctrl K command palette is grouped Go to, Actions, Snippets and Pages. It reaches every screen, switches safe mode for every visitor (asking first), and finds pages, posts, products and categories by title.
+* Changed: the "Approve all" button for snippets waiting for review is gone. Review them from the Snippets list instead.
+* Changed: the Snippets list drops the density toggle, quick view and old filters, in favour of status pills, type and tag filters, sorting and a bulk bar with Export.
+* Fixed: the Pages list and search could fail when a draft page was in the results.
 
 = 1.0.0 =
 * First release.

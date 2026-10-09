@@ -191,7 +191,7 @@ final class Admin {
 
 		wp_register_style( 'scriptdock-admin', $url . 'css/admin.css', array(), self::asset_version( 'css/admin.css' ) );
 		wp_register_script( 'scriptdock-admin', $url . 'js/admin.js', array( 'jquery', 'wp-i18n', 'wp-a11y' ), self::asset_version( 'js/admin.js' ), true );
-		wp_set_script_translations( 'scriptdock-admin', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-admin', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_localize_script(
 			'scriptdock-admin',
 			'scriptdockAdmin',

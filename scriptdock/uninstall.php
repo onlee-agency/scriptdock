@@ -54,6 +54,11 @@ function scriptdock_uninstall_site() {
 	}
 	delete_site_transient( 'scriptdock_update_info' );
 
+	// Unsaved page code kept for "Test as me". It expires on its own, but
+	// only when something asks for it.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup of transients with unknown names.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scriptdock_preview_' ) . '%', $wpdb->esc_like( '_transient_timeout_scriptdock_preview_' ) . '%' ) );
+
 	// Everyone's preferences for ScriptDock's screens. Most are stored per
 	// site; rows per page is stored without the site prefix, the way the
 	// Screen Options form keeps it.

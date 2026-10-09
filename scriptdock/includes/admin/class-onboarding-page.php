@@ -150,7 +150,7 @@ final class Onboarding_Page {
 
 		wp_enqueue_style( 'scriptdock-onboarding', SCRIPTDOCK_URL . 'assets/css/app/onboarding.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/onboarding.css' ) );
 		wp_enqueue_script( 'scriptdock-onboarding', SCRIPTDOCK_URL . 'build/onboarding.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-onboarding', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-onboarding', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( 'scriptdock-onboarding', 'window.sdOnboarding = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

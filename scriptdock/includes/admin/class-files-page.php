@@ -65,7 +65,7 @@ final class Files_Page {
 
 		wp_enqueue_style( self::HANDLE, SCRIPTDOCK_URL . 'assets/css/app/files.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/files.css' ) );
 		wp_enqueue_script( self::HANDLE, SCRIPTDOCK_URL . 'build/files.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( self::HANDLE, 'scriptdock' );
+		wp_set_script_translations( self::HANDLE, 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( self::HANDLE, 'window.sdFiles = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

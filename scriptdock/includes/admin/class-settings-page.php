@@ -95,7 +95,7 @@ final class Settings_Page {
 
 		wp_enqueue_style( 'scriptdock-settings', SCRIPTDOCK_URL . 'assets/css/app/settings.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/settings.css' ) );
 		wp_enqueue_script( 'scriptdock-settings', SCRIPTDOCK_URL . 'build/settings.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-settings', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-settings', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( 'scriptdock-settings', 'window.sdSettings = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

@@ -191,7 +191,7 @@ final class Snippets_Page {
 
 		wp_enqueue_style( 'scriptdock-snippets', SCRIPTDOCK_URL . 'assets/css/app/snippets.css', array( 'scriptdock-ui' ), Admin::asset_version( 'css/app/snippets.css' ) );
 		wp_enqueue_script( 'scriptdock-snippets', SCRIPTDOCK_URL . 'build/snippets.js', $asset['dependencies'], $asset['version'], true );
-		wp_set_script_translations( 'scriptdock-snippets', 'scriptdock' );
+		wp_set_script_translations( 'scriptdock-snippets', 'scriptdock', SCRIPTDOCK_DIR . 'languages' );
 		wp_add_inline_script( 'scriptdock-snippets', 'window.sdSnippets = ' . wp_json_encode( self::bootstrap(), Admin::JSON_IN_SCRIPT ) . ';', 'before' );
 	}
 

@@ -866,7 +866,7 @@ final class Targeting_Summary {
 				$mobile = 'mobile' === reset( $values );
 				return self::desc(
 					/* translators: %s: "mobile and tablet" or "desktop". */
-					__( 'on %s', 'scriptdock' ),
+					_x( 'on %s', 'device', 'scriptdock' ),
 					$mobile ? __( 'mobile and tablet', 'scriptdock' ) : __( 'desktop', 'scriptdock' ),
 					$mobile ? __( 'Mobile', 'scriptdock' ) : __( 'Desktop', 'scriptdock' )
 				);
@@ -883,10 +883,10 @@ final class Targeting_Summary {
 						: sprintf( _n( '%d operating system', '%d operating systems', $count, 'scriptdock' ), $count ) );
 				if ( 'browser' === $rule['rule'] ) {
 					/* translators: %s: browser name. */
-					$template = $not ? __( 'not in %s', 'scriptdock' ) : __( 'in %s', 'scriptdock' );
+					$template = $not ? _x( 'not in %s', 'browser', 'scriptdock' ) : _x( 'in %s', 'browser', 'scriptdock' );
 				} else {
 					/* translators: %s: operating system name. */
-					$template = $not ? __( 'not on %s', 'scriptdock' ) : __( 'on %s', 'scriptdock' );
+					$template = $not ? _x( 'not on %s', 'operating system', 'scriptdock' ) : _x( 'on %s', 'operating system', 'scriptdock' );
 				}
 				/* translators: %s: browser or operating system name. */
 				return self::desc( $template, $chip, $not ? sprintf( __( 'Not %s', 'scriptdock' ), $chip ) : $chip );
@@ -898,7 +898,7 @@ final class Targeting_Summary {
 					: sprintf( _n( '%d language', '%d languages', $count, 'scriptdock' ), $count );
 				return self::desc(
 					/* translators: %s: language name. */
-					$not ? __( 'not in %s', 'scriptdock' ) : __( 'in %s', 'scriptdock' ),
+					$not ? _x( 'not in %s', 'language', 'scriptdock' ) : _x( 'in %s', 'language', 'scriptdock' ),
 					$chip,
 					/* translators: %s: language name. */
 					$not ? sprintf( __( 'Not %s', 'scriptdock' ), $chip ) : $chip
@@ -921,7 +921,7 @@ final class Targeting_Summary {
 					$not ? __( 'for visitors not from %s', 'scriptdock' ) : __( 'for visitors from %s', 'scriptdock' ),
 					$chip,
 					/* translators: %s: referring site or pattern. */
-					$not ? sprintf( __( 'Not from %s', 'scriptdock' ), $chip ) : sprintf( __( 'From %s', 'scriptdock' ), $chip )
+					$not ? sprintf( _x( 'Not from %s', 'referring site', 'scriptdock' ), $chip ) : sprintf( _x( 'From %s', 'referring site', 'scriptdock' ), $chip )
 				);
 
 			case 'query_param':
@@ -1006,7 +1006,7 @@ final class Targeting_Summary {
 				$chip = self::days_phrase( array_map( 'intval', (array) $rule['value'] ) );
 				return self::desc(
 					/* translators: %s: days, for example "Mon–Fri". */
-					'is_not' === $operator ? __( 'except on %s', 'scriptdock' ) : __( 'on %s', 'scriptdock' ),
+					'is_not' === $operator ? _x( 'except on %s', 'days of the week', 'scriptdock' ) : _x( 'on %s', 'days of the week', 'scriptdock' ),
 					$chip,
 					/* translators: %s: days, for example "Mon–Fri". */
 					'is_not' === $operator ? sprintf( __( 'Not %s', 'scriptdock' ), $chip ) : $chip
