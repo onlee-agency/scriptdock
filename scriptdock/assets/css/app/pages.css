@@ -187,7 +187,10 @@
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	scroll-margin-block-start: calc(var(--sd-sticky-top) + 56px);
+
+	/* The page's scroll padding already clears the top bar; this clears
+	   the pill bar, for focus and links. The pills scroll by hand. */
+	scroll-margin-block-start: 64px;
 }
 
 .sd-app .sd-codemap__head {

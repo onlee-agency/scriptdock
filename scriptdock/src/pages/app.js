@@ -69,6 +69,7 @@ export default function App( { boot } ) {
 	const [ confirm, setConfirm ] = useState( null );
 	const [ active, setActive ] = useState( 'head' );
 	const sections = useRef( {} );
+	const pillBar = useRef();
 
 	const item = plan ? plan.item : null;
 	const blocks = useMemo( () => ( plan ? plan.blocks : [] ), [ plan ] );
@@ -409,26 +410,47 @@ export default function App( { boot } ) {
 			} );
 	};
 
-	// Jump pills: scroll to a section; the one in view is marked.
+	// Where the sticky top bar and pill bar end, which is how far down a
+	// section heading must land to be seen. The bar wraps on narrow screens.
+	const stuckBottom = () =>
+		pillBar.current ? pillBar.current.getBoundingClientRect().bottom : 180;
+
+	// Jump pills: scroll the section's heading to just under the pill bar;
+	// the one in view is marked. Scrolled by hand rather than with
+	// scrollIntoView, which would add the page's scroll padding (kept for
+	// focus) to the section's own margin and stop short.
 	const jump = ( key ) => {
 		const node = sections.current[ key ];
 		if ( node ) {
-			node.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+			// While the bar is not stuck yet it moves up with the page, so
+			// measure where it will sit: its sticky offset plus its height.
+			const box = pillBar.current
+				? pillBar.current.getBoundingClientRect()
+				: null;
+			const offset = box
+				? ( parseFloat(
+						window.getComputedStyle( pillBar.current )
+							.insetBlockStart
+					) || 0 ) + box.height
+				: stuckBottom();
+			window.scrollTo( {
+				top:
+					node.getBoundingClientRect().top +
+					window.scrollY -
+					offset -
+					8,
+				behavior: 'smooth',
+			} );
 			setActive( key );
 		}
 	};
 	useEffect( () => {
 		const onScroll = () => {
-			const top =
-				parseFloat(
-					window
-						.getComputedStyle( document.body )
-						.getPropertyValue( '--sd-sticky-top' )
-				) || 140;
+			const top = stuckBottom();
 			let current = 'head';
 			sectionList().forEach( ( section ) => {
 				const node = sections.current[ section.key ];
-				if ( node && node.getBoundingClientRect().top <= top + 60 ) {
+				if ( node && node.getBoundingClientRect().top <= top + 24 ) {
 					current = section.key;
 				}
 			} );
@@ -601,7 +623,7 @@ export default function App( { boot } ) {
 					</div>
 				</div>
 
-				<div className="sd-pages__bar">
+				<div className="sd-pages__bar" ref={ pillBar }>
 					<div
 						className="sd-pages__jumps"
 						role="group"
