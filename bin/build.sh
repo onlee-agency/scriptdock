@@ -48,7 +48,8 @@ done
 mkdir -p dist
 rm -f "dist/$SLUG.zip" "dist/$SLUG-$VERSION.zip"
 zip -rq "dist/$SLUG.zip" "$SLUG" \
-	-x "*.DS_Store" -x "*/.git/*" -x "*/node_modules/*" -x "*/.gitignore" -x "*/.distignore"
+	-x "*.DS_Store" -x "*/.git/*" -x "*/node_modules/*" -x "*/.gitignore" -x "*/.distignore" \
+	-x "*/.claude/*" -x "*/.claude/"
 cp "dist/$SLUG.zip" "dist/$SLUG-$VERSION.zip"
 
 echo "Built dist/$SLUG.zip (version $VERSION, $(du -h "dist/$SLUG.zip" | cut -f1))"
