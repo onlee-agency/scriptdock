@@ -1010,6 +1010,7 @@ function Editor() {
 						modulesUrl={ boot.urls.modules }
 						readOnly={ ! canEdit }
 						onAdvanced={ () => setWizard( true ) }
+						shortcode={ shortcode }
 					/>
 					<DetailsCard
 						draft={ draft }
@@ -1158,6 +1159,7 @@ function Editor() {
 					type={ draft.type }
 					canPhp={ boot.canPhp }
 					phpReason={ boot.phpReason }
+					shortcode={ shortcode }
 					onSave={ ( next ) => {
 						update( next );
 						setWizard( false );

@@ -26,7 +26,6 @@
 	text-decoration: none;
 	cursor: pointer;
 	transition:
-		transform var(--sd-duration-base) var(--sd-ease),
 		box-shadow var(--sd-duration-base) var(--sd-ease),
 		background-color var(--sd-duration-base) var(--sd-ease),
 		border-color var(--sd-duration-base) var(--sd-ease),
@@ -42,8 +41,8 @@
 	cursor: not-allowed;
 }
 
-/* Primary: ink pill. Hover lifts 2px; pressed drops 1px and the dot goes
-   ember-600. */
+/* Primary: ink pill. Hover draws a soft border round it; pressed goes
+   ink-950 and the dot ember-600. The button never moves or grows. */
 
 .sd-app .sd-button--primary,
 .sd-app .sd-button--primary:focus,
@@ -62,20 +61,14 @@
 }
 
 .sd-app .sd-button--primary:hover {
-	transform: translateY(-2px);
-	box-shadow: var(--sd-shadow-lift);
+	box-shadow: var(--sd-hover-ring);
 }
 
 .sd-app .sd-button--primary:focus-visible {
 	box-shadow: var(--sd-focus-ring);
 }
 
-.sd-app .sd-button--primary:hover:focus-visible {
-	box-shadow: var(--sd-focus-ring), var(--sd-shadow-lift);
-}
-
 .sd-app .sd-button--primary:active {
-	transform: translateY(1px);
 	background: var(--sd-ink-950);
 	box-shadow: none;
 }
@@ -153,7 +146,7 @@
 }
 
 .sd-app .sd-button--accent:hover {
-	transform: translateY(-2px);
+	box-shadow: var(--sd-hover-ring), var(--sd-shadow-glow);
 }
 
 .sd-app .sd-button--accent:focus-visible {
@@ -161,7 +154,6 @@
 }
 
 .sd-app .sd-button--accent:active {
-	transform: translateY(1px);
 	background: var(--sd-ember-600);
 }
 
@@ -192,7 +184,7 @@
 }
 
 .sd-app .sd-button--danger-solid:hover {
-	box-shadow: var(--sd-shadow-lift);
+	box-shadow: var(--sd-hover-ring);
 }
 
 /* Inverse: the white primary on ink surfaces (save bar). */
@@ -207,11 +199,10 @@
 }
 
 .sd-app .sd-button--inverse:hover {
-	transform: translateY(-2px);
+	box-shadow: var(--sd-hover-ring-on-ink);
 }
 
 .sd-app .sd-button--inverse:active {
-	transform: translateY(1px);
 	background: var(--sd-gray-100);
 }
 
@@ -256,7 +247,6 @@
 
 .sd-app .sd-button:is(:disabled, [aria-disabled="true"]):is(.sd-button--primary, .sd-button--accent, .sd-button--danger-solid, .sd-button--inverse) {
 	padding-inline: 18px;
-	transform: none;
 	border-color: transparent;
 	background: var(--sd-gray-200);
 	box-shadow: none;
@@ -294,7 +284,6 @@
 
 .sd-app .sd-button--primary.is-loading,
 .sd-app .sd-button--primary.is-loading:hover {
-	transform: none;
 	box-shadow: none;
 }
 
@@ -625,6 +614,7 @@
 /* Copy chip: a value you can copy, such as a shortcode. ------------------ */
 
 .sd-app .sd-copy-chip {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
@@ -652,7 +642,14 @@
 	white-space: nowrap;
 }
 
+.sd-app .sd-copy-chip__action {
+	color: var(--sd-gray-700);
+	font: 600 12px/1 var(--sd-font-sans);
+	white-space: nowrap;
+}
+
 .sd-app .sd-copy-chip svg {
+	flex-shrink: 0;
 	inline-size: 14px;
 	block-size: 14px;
 }
@@ -661,7 +658,22 @@
 	border-color: var(--sd-success);
 	background: var(--sd-success-bg);
 	color: var(--sd-success-text);
-	font-weight: 500;
+}
+
+/* "Copied ✓" sits over the value, which stays in place unseen, so the chip
+   keeps its width. */
+.sd-app .sd-copy-chip.is-copied > :not(.sd-copy-chip__done) {
+	visibility: hidden;
+}
+
+.sd-app .sd-copy-chip__done {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font: 600 12px/1 var(--sd-font-sans);
+	white-space: nowrap;
 }
 
 /* Link with a trailing icon ("View file ↗"). ---------------------------- */

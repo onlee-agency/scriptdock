@@ -217,16 +217,12 @@
 	border: 1px solid var(--sd-gray-200);
 	border-radius: var(--sd-radius-card);
 	background: var(--sd-white);
-	transition:
-		border-color var(--sd-duration-base) var(--sd-ease),
-		transform var(--sd-duration-base) var(--sd-ease),
-		box-shadow var(--sd-duration-base) var(--sd-ease);
+	transition: border-color var(--sd-duration-base) var(--sd-ease);
 }
 
+/* Hover darkens the border. The card never moves. */
 .sd-app .sd-template:not(.is-added, .is-blocked):hover {
-	transform: translateY(-2px);
 	border-color: var(--sd-ink-900);
-	box-shadow: var(--sd-shadow-md);
 }
 
 .sd-app .sd-template__art {

@@ -193,6 +193,12 @@
 	scroll-margin-block-start: 64px;
 }
 
+/* A line between Head, Body open, Content and Footer. */
+.sd-app .sd-codemap__section + .sd-codemap__section {
+	padding-block-start: 20px;
+	border-block-start: 1px solid var(--sd-gray-300);
+}
+
 .sd-app .sd-codemap__head {
 	display: flex;
 	align-items: baseline;

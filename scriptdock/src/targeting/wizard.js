@@ -50,6 +50,7 @@ const STEPS = [ 'placement', 'content', 'audience', 'schedule', 'review' ];
  * @param {string}   props.type      Code type, which decides what is available.
  * @param {boolean}  props.canPhp    Whether this user may use PHP conditions.
  * @param {string}   props.phpReason Why not, when they may not.
+ * @param {string}   props.shortcode The snippet's shortcode, once saved.
  * @param {Function} props.onSave    Called with the finished targeting.
  * @param {Function} props.onClose   Closes the wizard.
  * @return {Element} The wizard.
@@ -60,6 +61,7 @@ export default function TargetingWizard( {
 	type = 'html',
 	canPhp = true,
 	phpReason = '',
+	shortcode = '',
 	onSave,
 	onClose,
 } ) {
@@ -219,6 +221,7 @@ export default function TargetingWizard( {
 		type,
 		canPhp,
 		phpReason,
+		shortcode,
 	};
 
 	return (

@@ -124,6 +124,14 @@
 	box-shadow: var(--sd-focus-ring);
 }
 
+/* The code editor's typing area carries no ring: the caret shows where you
+   are. Being editable, it counts as keyboard focus even after a click, and
+   the editor clips the ring's sides, so it showed as two stray lines above
+   and below the code. */
+.sd-app .CodeMirror-code:focus-visible {
+	box-shadow: none;
+}
+
 /* Type roles ----------------------------------------------------------- */
 
 .sd-app .sd-display {

@@ -237,6 +237,11 @@
 	font: 400 12px/18px var(--sd-font-mono);
 }
 
+/* The shortcode, for a snippet placed by hand: as wide as it reads. */
+.sd-app .sd-where__placement > .sd-copy-chip {
+	align-self: flex-start;
+}
+
 .sd-app .sd-where__pages,
 .sd-app .sd-where__module:not([hidden]) {
 	display: flex;

@@ -235,8 +235,12 @@
 	--sd-shadow-md: 0 8px 24px rgba(17, 17, 17, 0.06); /* top bar, hover */
 	--sd-shadow-lg: 0 24px 48px rgba(17, 17, 17, 0.1); /* modals, drawers */
 	--sd-shadow-glow: 0 12px 32px rgba(255, 100, 0, 0.18);
-	--sd-shadow-lift: 0 8px 24px rgba(17, 17, 17, 0.14); /* added: primary button hover */
 	--sd-shadow-dot: 0 4px 12px rgba(255, 100, 0, 0.3); /* added: brand dot in the top bar */
+
+	/* Hover on the filled buttons: a soft border round the pill. Nothing
+	   moves or grows. */
+	--sd-hover-ring: 0 0 0 3px var(--sd-gray-200);
+	--sd-hover-ring-on-ink: 0 0 0 3px var(--sd-on-ink-divider);
 
 	/* Focus. 2px ink plus a 2px ember-200 halo on every interactive element.
 	   The inset form is for items inside containers that clip overflow. */

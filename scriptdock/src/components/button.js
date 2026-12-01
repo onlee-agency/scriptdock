@@ -165,19 +165,21 @@ export function SplitButton( {
 
 /**
  * A value you can copy, such as a shortcode. Shows "Copied" for two
- * seconds and tells screen readers.
+ * seconds, over the value so the chip keeps its width, and tells screen
+ * readers.
  *
  * @param {Object}   props           Props.
  * @param {string}   props.value     Text to copy.
  * @param {string}   props.text      What the chip reads, when showing the
  *                                   whole value would only repeat something
  *                                   already on the screen.
+ * @param {boolean}  props.action    Also says "Copy" beside the value.
  * @param {string}   props.label     Accessible name.
  * @param {string}   props.className Extra classes.
  * @param {Function} props.onCopy    Called once the value is copied.
  * @return {Element} The chip.
  */
-export function CopyChip( { value, text, label, className, onCopy } ) {
+export function CopyChip( { value, text, action, label, className, onCopy } ) {
 	const [ copied, setCopied ] = useState( false );
 	const timer = useRef();
 	useEffect( () => () => clearTimeout( timer.current ), [] );
@@ -202,16 +204,25 @@ export function CopyChip( { value, text, label, className, onCopy } ) {
 			type="button"
 			className={ cx( 'sd-copy-chip', copied && 'is-copied', className ) }
 			onClick={ copy }
+			title={ value }
 			aria-label={
 				label ||
 				/* translators: %s: the text that will be copied, such as a shortcode. */
 				sprintf( __( 'Copy %s', 'scriptdock' ), value )
 			}
 		>
-			<span className="sd-copy-chip__value">
-				{ copied ? __( 'Copied ✓', 'scriptdock' ) : text || value }
-			</span>
-			{ ! copied && <Icon name="copy" size={ 14 } /> }
+			<span className="sd-copy-chip__value">{ text || value }</span>
+			{ action && (
+				<span className="sd-copy-chip__action">
+					{ __( 'Copy', 'scriptdock' ) }
+				</span>
+			) }
+			<Icon name="copy" size={ 14 } />
+			{ copied && (
+				<span className="sd-copy-chip__done">
+					{ __( 'Copied ✓', 'scriptdock' ) }
+				</span>
+			) }
 		</button>
 	);
 }

@@ -229,17 +229,13 @@
 	color: var(--sd-ink-900);
 	text-align: start;
 	text-decoration: none;
-	transition:
-		border-color var(--sd-duration-base) var(--sd-ease),
-		transform var(--sd-duration-base) var(--sd-ease),
-		box-shadow var(--sd-duration-base) var(--sd-ease);
+	transition: border-color var(--sd-duration-base) var(--sd-ease);
 }
 
+/* Hover darkens the border. The tile never moves. */
 .sd-app a.sd-stat:hover,
 .sd-app button.sd-stat:hover {
-	transform: translateY(-2px);
 	border-color: var(--sd-ink-900);
-	box-shadow: var(--sd-shadow-md);
 	color: var(--sd-ink-900);
 	text-decoration: none;
 }

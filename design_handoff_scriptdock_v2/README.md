@@ -38,7 +38,7 @@ When you build:
    - Never put white text on orange.
 4. **WCAG 2.2 AA.**
    - Text ≥ 4.5:1, controls ≥ 3:1.
-   - Focus ring is `0 0 0 2px #111111, 0 0 0 4px #FFCDA8` on every interactive element.
+   - Focus ring is `0 0 0 2px #111111, 0 0 0 4px #FFCDA8` on every interactive element. The one exception is the code editor's typing area, where the caret shows focus (2.0.0 review: the clipped ring read as two stray lines).
    - Colour is never the only signal.
 5. **Never dim with `opacity`.** Show disabled and skipped states with gray tokens and a dashed border.
 6. **WordPress-owned surfaces** (Gutenberg sidebar, admin list tables, Plugins screen, admin bar) use WordPress styling: system font, `#DDDDDD`/`#E0E0E0` borders, 2–4px radii, 13px text. They take only our dot, type chips and switches.
@@ -116,6 +116,7 @@ Contents, top to bottom:
   - The gutter is gray-700 on gray-50. The error line has red text in the gutter and a `#FCF0F1` wash.
 - **Where it runs card:**
   - Placement on the left (230–270px): radio cards, then "More placements…", then Priority, then the hook line.
+    - For "Shortcode or block only" the hook line is the snippet's own shortcode as a copy chip (`[scriptdock id="12"]` · Copy · icon). A click shows "Copied ✓" over it for two seconds, at the same width. Before the first save it reads "You place this one by hand. The shortcode appears once the snippet is saved."
   - Pages & content on the right: Everywhere / Only these / All except.
   - The list has Pages · Posts · Products · Categories tabs with picked counts, search, tick rows, and the selected pages as chips with Clear all.
   - With modules on, it gains tabs: Audience, Devices, Schedule, URL rules.
@@ -142,7 +143,7 @@ Contents, top to bottom:
 - Jump pills: Head · Body open · Content · Footer, each with its count. The active pill is ink, and a dot shows unsaved changes.
 - Switches: **Show skipped** (off by default, the user's call in the 2.0.0 review; a row turned off on the page stays in view until the page changes, and the block editor's "Change in Pages" link opens with it on) · **Show code** (off = compact rows).
 
-**Sections.** No gray panels and no black labels.
+**Sections.** No gray panels and no black labels. A `1px solid #D9D8D4` line with 20px of space below it separates each section from the one before; Head has none.
 - **Section header:** mono index `01` (11px `#8F8E8A`) · LABEL (13px 800, +0.06em, uppercase) · mono tag (12px `#6B6C69`) · "N blocks" on the right.
 - **Body:** one white card, `1px solid #E7E5E1`, radius 16px.
   - **Header row:** 34px tall, background `#F9F8F6`, 10px 700 uppercase +0.08em `#6B6C69` labels, bottom border `#E7E5E1`, top radius 16px.
@@ -464,7 +465,7 @@ Full tables are in `reference/ORIGINAL HANDOFF README.md`.
   - text `#111111`
 - **Type scale:** 40/44 800 · 28/34 800 · 20/28 700 · 16/24 700 · 14/22 · 13/20 · 12/16 · 11/16 700 +0.08em uppercase · mono 12–13/22.
 - **Spacing:** 4px base. Cards pad 18–22px. Table rows are 48px (Pages) and 64px (Snippets).
-- **Motion:** 120 / 200 / 300ms, `cubic-bezier(.2,.8,.2,1)`. Card hover is `translateY(-2px)` with a stronger shadow. The toast enters over 180ms.
+- **Motion:** 120 / 200 / 300ms, `cubic-bezier(.2,.8,.2,1)`. Nothing moves or grows on hover (2.0.0 review). Cards darken their border to ink. Filled buttons (primary, accent, destructive) get a soft `0 0 0 3px #E7E5E1` ring, and the white button on ink a `rgba(255,255,255,.22)` one. Pressed buttons change colour only. The toast enters over 180ms.
 - **Colours outside the token set are allowed only on WordPress-owned surfaces:**
   - `#1E1E1E`, `#2C3338`, `#3C434A`
   - `#F0F0F1`, `#C3C4C7`, `#A7AAAD`, `#50575E`

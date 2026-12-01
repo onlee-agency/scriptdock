@@ -15,7 +15,7 @@
 	display: inline-block;
 	width: 14px;
 	height: 14px;
-	margin-top: 4px;
+	margin-top: 9px; /* (32px toolbar - 14px dot) / 2: level with the label */
 	margin-inline-end: 8px;
 	border-radius: 50%;
 	background: linear-gradient(135deg, #fb8e01, #c2410c);

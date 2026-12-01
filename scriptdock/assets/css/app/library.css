@@ -63,14 +63,13 @@
 	border: 1px solid var(--sd-gray-200);
 	border-radius: var(--sd-radius-card);
 	background: var(--sd-white);
-	transition: transform 200ms var(--sd-ease), box-shadow 200ms var(--sd-ease), border-color 200ms var(--sd-ease);
+	transition: border-color 200ms var(--sd-ease);
 }
 
+/* Hover darkens the border. The card never moves. */
 .sd-app .sd-libcard:not(.is-blocked):hover,
 .sd-app .sd-libcard:has(.sd-libcard__open:focus-visible) {
 	border-color: var(--sd-ink-900);
-	box-shadow: 0 8px 24px rgb(17 17 17 / 8%);
-	transform: translateY(-2px);
 }
 
 /* Not available here: a dashed edge and the reason, never faded. */

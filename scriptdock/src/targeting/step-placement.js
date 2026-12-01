@@ -39,9 +39,16 @@ const SPOTS = {
  * @param {Function} props.patch     Changes the draft.
  * @param {Array}    props.locations Placements.
  * @param {string}   props.type      Code type.
+ * @param {string}   props.shortcode The snippet's shortcode, once saved.
  * @return {Element} The step.
  */
-export default function PlacementStep( { draft, patch, locations, type } ) {
+export default function PlacementStep( {
+	draft,
+	patch,
+	locations,
+	type,
+	shortcode = '',
+} ) {
 	const groups = [];
 	locations.forEach( ( place ) => {
 		const group = groups.find( ( entry ) => entry.key === place.groupKey );
@@ -104,6 +111,7 @@ export default function PlacementStep( { draft, patch, locations, type } ) {
 										place={ place }
 										draft={ draft }
 										patch={ patch }
+										shortcode={ shortcode }
 									/>
 								</SelectCard>
 							);
@@ -155,13 +163,14 @@ function tabStop( draft, group, place ) {
  * chosen: the paragraph number, how often between posts, the hook name, the
  * shortcode to copy, and the priority every placement has.
  *
- * @param {Object}   props       Props.
- * @param {Object}   props.place Placement.
- * @param {Object}   props.draft Draft.
- * @param {Function} props.patch Changes the draft.
+ * @param {Object}   props           Props.
+ * @param {Object}   props.place     Placement.
+ * @param {Object}   props.draft     Draft.
+ * @param {Function} props.patch     Changes the draft.
+ * @param {string}   props.shortcode The snippet's shortcode, once saved.
  * @return {Element} The extras.
  */
-function Extras( { place, draft, patch } ) {
+function Extras( { place, draft, patch, shortcode } ) {
 	const args = draft.locationArgs || {};
 	const setArg = ( key, value ) =>
 		patch( { locationArgs: { ...args, [ key ]: value } } );
@@ -198,7 +207,7 @@ function Extras( { place, draft, patch } ) {
 				/>
 			) }
 
-			{ place.value === 'shortcode' && draft.id !== 0 && (
+			{ place.value === 'shortcode' && ! shortcode && (
 				<p className="sd-step__hint">
 					{ __(
 						'You place this one by hand. The shortcode appears once the snippet is saved.',
@@ -207,8 +216,8 @@ function Extras( { place, draft, patch } ) {
 				</p>
 			) }
 
-			{ draft.shortcode && place.value === 'shortcode' && (
-				<CopyChip value={ draft.shortcode } />
+			{ shortcode && place.value === 'shortcode' && (
+				<CopyChip value={ shortcode } />
 			) }
 
 			<NumberStepper

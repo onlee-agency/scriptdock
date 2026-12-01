@@ -433,9 +433,12 @@ export default function App( { boot } ) {
 							.insetBlockStart
 					) || 0 ) + box.height
 				: stuckBottom();
+			// The heading, not the section: sections after the first start
+			// with a divider and some space above their heading.
+			const heading = node.querySelector( '.sd-codemap__head' ) || node;
 			window.scrollTo( {
 				top:
-					node.getBoundingClientRect().top +
+					heading.getBoundingClientRect().top +
 					window.scrollY -
 					offset -
 					8,

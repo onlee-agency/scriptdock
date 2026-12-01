@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Icon, SegmentedControl, cx } from '../components';
+import { CopyChip, Icon, SegmentedControl, cx } from '../components';
 import { counts, toConditions, toDraft } from '../targeting/model';
 import { getContent, getTerms } from '../targeting/api';
 import { moduleList } from '../targeting/modules';
@@ -96,6 +96,7 @@ function pickedCount( content ) {
  * @param {string}   props.modulesUrl The Addon Modules screen.
  * @param {boolean}  props.readOnly   Nothing can change.
  * @param {Function} props.onAdvanced Opens Advanced rules (the wizard).
+ * @param {string}   props.shortcode  This snippet's shortcode, once saved.
  * @param {boolean}  props.setup      The Library's setup modal: just
  *                                    placement and pages, without the card,
  *                                    module tabs or a priority box.
@@ -114,6 +115,7 @@ export default function WhereRuns( {
 	modulesUrl,
 	readOnly,
 	onAdvanced,
+	shortcode = '',
 	setup = false,
 	noPages = false,
 } ) {
@@ -271,6 +273,7 @@ export default function WhereRuns( {
 				locations={ locations }
 				readOnly={ readOnly }
 				showPriority={ ! setup }
+				shortcode={ shortcode }
 			/>
 			{ ! noPages && (
 				<div className="sd-where__pages">
@@ -400,6 +403,7 @@ function HeaderLinks( { modulesUrl, modulesLabel, onAdvanced } ) {
  * @param {Array}    props.locations    Placements.
  * @param {boolean}  props.readOnly     Nothing can change.
  * @param {boolean}  props.showPriority Offer the priority box.
+ * @param {string}   props.shortcode    This snippet's shortcode, once saved.
  * @return {Element} The column.
  */
 function Placement( {
@@ -408,6 +412,7 @@ function Placement( {
 	locations,
 	readOnly,
 	showPriority = true,
+	shortcode = '',
 } ) {
 	const isPhp = draft.type === 'php';
 	const radios = ( isPhp ? PHP_PLACES : OUTPUT_PLACES )
@@ -643,7 +648,18 @@ function Placement( {
 					</span>
 				</label>
 			) }
-			{ hook && (
+			{ draft.location === 'shortcode' && shortcode && (
+				<CopyChip value={ shortcode } action />
+			) }
+			{ draft.location === 'shortcode' && ! shortcode && (
+				<span className="sd-where__muted">
+					{ __(
+						'You place this one by hand. The shortcode appears once the snippet is saved.',
+						'scriptdock'
+					) }
+				</span>
+			) }
+			{ hook && draft.location !== 'shortcode' && (
 				<span className="sd-where__hook" dir="ltr">
 					{ sprintf(
 						/* translators: 1: hook name, 2: priority number. */
