@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ScriptDock 2.0.0\n"
+"Project-Id-Version: ScriptDock 2.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/onlee-agency/scriptdock/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-09T05:56:14+00:00\n"
+"POT-Creation-Date: 2026-12-02T11:48:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: scriptdock\n"
@@ -169,8 +169,8 @@ msgstr ""
 
 #: includes/admin/class-admin.php:312
 #: includes/class-global-scripts.php:144
-#: includes/class-page-code-migration.php:370
-#: includes/class-page-code-migration.php:445
+#: includes/class-page-code-migration.php:363
+#: includes/class-page-code-migration.php:438
 #: build/block-editor.js:2
 #: build/editor.js:7
 #: build/files.js:2
@@ -197,8 +197,8 @@ msgstr ""
 
 #: includes/admin/class-admin.php:342
 #: includes/class-global-scripts.php:152
-#: includes/class-page-code-migration.php:378
-#: includes/class-page-code-migration.php:453
+#: includes/class-page-code-migration.php:371
+#: includes/class-page-code-migration.php:446
 #: includes/class-safe-mode.php:213
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
@@ -216,7 +216,7 @@ msgid "The snippet editor needs JavaScript. Turn it on in your browser to edit s
 msgstr ""
 
 #: includes/admin/class-editor-app.php:192
-#: includes/class-page-plan.php:84
+#: includes/class-page-plan.php:101
 #: includes/rest/class-pages-controller.php:245
 #: build/library.js:26
 msgid "Categories"
@@ -1379,7 +1379,7 @@ msgid "Your custom order for %l no longer applies."
 msgstr ""
 
 #: includes/class-global-scripts.php:143
-#: includes/class-page-code-migration.php:444
+#: includes/class-page-code-migration.php:437
 msgid "Check Pages to see the new order."
 msgstr ""
 
@@ -1559,36 +1559,36 @@ msgstr ""
 msgid "“%1$s” loaded in more than one area (for example the site and the admin), so it came across as %2$d snippets, one for each."
 msgstr ""
 
-#: includes/class-page-code-migration.php:228
-#: includes/class-page-plan.php:427
+#: includes/class-page-code-migration.php:223
+#: includes/class-page-plan.php:454
 msgid "safe mode is on"
 msgstr ""
 
 #. translators: %s: page title.
-#: includes/class-page-code-migration.php:310
+#: includes/class-page-code-migration.php:303
 #, php-format
 msgid "%s · before content"
 msgstr ""
 
-#: includes/class-page-code-migration.php:311
+#: includes/class-page-code-migration.php:304
 msgid "Moved from this page’s “Before content” code when ScriptDock 2.0 combined the page code slots."
 msgstr ""
 
-#: includes/class-page-code-migration.php:357
+#: includes/class-page-code-migration.php:350
 msgid "ScriptDock 2.0 combined the page code slots."
 msgstr ""
 
-#: includes/class-page-code-migration.php:358
+#: includes/class-page-code-migration.php:351
 msgid "Each page now has one Content slot, before or after the content. These pages used both, so their after-content code stayed and their before-content code moved to a snippet that runs only on that page:"
 msgstr ""
 
-#: includes/class-page-code-migration.php:367
+#: includes/class-page-code-migration.php:360
 msgid "Open the snippet"
 msgstr ""
 
 #. translators: %d: number of pages.
 #. translators: %d: number of page code slots in use.
-#: includes/class-page-code-migration.php:417
+#: includes/class-page-code-migration.php:410
 #: includes/class-targeting-summary.php:211
 #: includes/class-targeting-summary.php:742
 #: build/pages.js:19
@@ -1599,54 +1599,54 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:421
+#: includes/class-page-code-migration.php:414
 #, php-format
 msgid "On %s, it now runs after some snippets."
 msgstr ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:423
+#: includes/class-page-code-migration.php:416
 #, php-format
 msgid "On %s, it now runs before some snippets."
 msgstr ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:425
+#: includes/class-page-code-migration.php:418
 #, php-format
 msgid "On %s, it now runs before some snippets and after others."
 msgstr ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:430
+#: includes/class-page-code-migration.php:423
 #, php-format
 msgid "On %s, it now runs after your Header & Footer code."
 msgstr ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:432
+#: includes/class-page-code-migration.php:425
 #, php-format
 msgid "On %s, it now runs before your Header & Footer code."
 msgstr ""
 
 #. translators: %s: number of pages, for example "3 pages".
-#: includes/class-page-code-migration.php:434
+#: includes/class-page-code-migration.php:427
 #, php-format
 msgid "On %s, it now runs before some of your Header & Footer code and after the rest."
 msgstr ""
 
-#: includes/class-page-code-migration.php:439
+#: includes/class-page-code-migration.php:432
 msgid "Page code now prints at a fixed point in each area."
 msgstr ""
 
-#: includes/class-page-code-migration.php:442
+#: includes/class-page-code-migration.php:435
 msgid "Header & Footer code is affected too."
 msgstr ""
 
-#: includes/class-page-plan.php:82
+#: includes/class-page-plan.php:99
 msgid "Archive"
 msgstr ""
 
-#: includes/class-page-plan.php:106
+#: includes/class-page-plan.php:123
 #: includes/class-targeting-summary.php:767
 #: includes/rest/class-pages-controller.php:334
 #: includes/rest/class-targeting-controller.php:347
@@ -1656,138 +1656,138 @@ msgstr ""
 msgid "(no title)"
 msgstr ""
 
-#: includes/class-page-plan.php:160
+#: includes/class-page-plan.php:177
 msgid "Global header"
 msgstr ""
 
-#: includes/class-page-plan.php:161
+#: includes/class-page-plan.php:178
 msgid "Global body opening"
 msgstr ""
 
-#: includes/class-page-plan.php:162
+#: includes/class-page-plan.php:179
 msgid "Global footer"
 msgstr ""
 
-#: includes/class-page-plan.php:174
-#: includes/class-page-plan.php:341
+#: includes/class-page-plan.php:191
+#: includes/class-page-plan.php:358
 msgid "site-wide code is off on this page"
 msgstr ""
 
-#: includes/class-page-plan.php:176
-#: includes/class-page-plan.php:235
+#: includes/class-page-plan.php:193
+#: includes/class-page-plan.php:252
 msgid "it changed outside ScriptDock"
 msgstr ""
 
-#: includes/class-page-plan.php:176
+#: includes/class-page-plan.php:193
 msgid "Approve it in Header & Footer."
 msgstr ""
 
-#: includes/class-page-plan.php:187
+#: includes/class-page-plan.php:204
 msgid "Global · every page"
 msgstr ""
 
-#: includes/class-page-plan.php:235
+#: includes/class-page-plan.php:252
 msgid "Saving it here approves it."
 msgstr ""
 
-#: includes/class-page-plan.php:238
+#: includes/class-page-plan.php:255
 msgid "Head code"
 msgstr ""
 
-#: includes/class-page-plan.php:239
+#: includes/class-page-plan.php:256
 msgid "Body open code"
 msgstr ""
 
-#: includes/class-page-plan.php:240
+#: includes/class-page-plan.php:257
 msgid "Content code"
 msgstr ""
 
-#: includes/class-page-plan.php:241
+#: includes/class-page-plan.php:258
 msgid "Footer code"
 msgstr ""
 
-#: includes/class-page-plan.php:253
-#: includes/class-page-plan.php:379
+#: includes/class-page-plan.php:270
+#: includes/class-page-plan.php:396
 msgid "Only this page"
 msgstr ""
 
-#: includes/class-page-plan.php:330
+#: includes/class-page-plan.php:347
 msgid "a rule excludes this page"
 msgstr ""
 
 #. translators: %s: page titles.
-#: includes/class-page-plan.php:332
+#: includes/class-page-plan.php:349
 #, php-format
 msgid "It skips %s."
 msgstr ""
 
 #. translators: %s: page titles.
-#: includes/class-page-plan.php:332
+#: includes/class-page-plan.php:349
 #: includes/class-targeting-summary.php:202
 #: includes/class-targeting-summary.php:626
 msgctxt "separator between page titles"
 msgid ", "
 msgstr ""
 
-#: includes/class-page-plan.php:335
+#: includes/class-page-plan.php:352
 msgid "it is paused for review"
 msgstr ""
 
-#: includes/class-page-plan.php:335
+#: includes/class-page-plan.php:352
 msgid "Its code changed outside ScriptDock."
 msgstr ""
 
-#: includes/class-page-plan.php:337
+#: includes/class-page-plan.php:354
 msgid "the snippet is turned off"
 msgstr ""
 
-#: includes/class-page-plan.php:337
+#: includes/class-page-plan.php:354
 msgid "Turn it on in the snippet to run it here."
 msgstr ""
 
-#: includes/class-page-plan.php:339
+#: includes/class-page-plan.php:356
 msgid "turned off on this page"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-page-plan.php:344
+#: includes/class-page-plan.php:361
 msgid "its schedule has ended"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-page-plan.php:344
+#: includes/class-page-plan.php:361
 #, php-format
 msgid "It ended %s."
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-page-plan.php:347
+#: includes/class-page-plan.php:364
 msgid "it has not started yet"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-page-plan.php:347
+#: includes/class-page-plan.php:364
 #, php-format
 msgid "It starts %s."
 msgstr ""
 
-#: includes/class-page-plan.php:349
+#: includes/class-page-plan.php:366
 msgid "PHP is switched off on this site"
 msgstr ""
 
-#: includes/class-page-plan.php:360
+#: includes/class-page-plan.php:377
 msgid "Admins only (test mode)"
 msgstr ""
 
-#: includes/class-page-plan.php:373
+#: includes/class-page-plan.php:390
 msgid "Site-wide · every page"
 msgstr ""
 
-#: includes/class-page-plan.php:375
+#: includes/class-page-plan.php:392
 msgid "Site-wide, with exceptions"
 msgstr ""
 
-#: includes/class-page-plan.php:377
+#: includes/class-page-plan.php:394
 #: includes/class-targeting-summary.php:145
 #: includes/class-targeting-summary.php:1349
 #: includes/class-targeting-summary.php:1403
@@ -1797,7 +1797,7 @@ msgid "Custom rules"
 msgstr ""
 
 #. translators: %d: number of other pages.
-#: includes/class-page-plan.php:382
+#: includes/class-page-plan.php:399
 #, php-format
 msgid "Used on %d more page"
 msgid_plural "Used on %d more pages"
@@ -1805,18 +1805,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: paragraph number.
-#: includes/class-page-plan.php:389
+#: includes/class-page-plan.php:406
 #, php-format
 msgid "the_content · before paragraph %d"
 msgstr ""
 
 #. translators: %d: paragraph number.
-#: includes/class-page-plan.php:389
+#: includes/class-page-plan.php:406
 #, php-format
 msgid "the_content · after paragraph %d"
 msgstr ""
 
-#: includes/class-page-plan.php:427
+#: includes/class-page-plan.php:454
 msgid "Turn off safe mode to run snippets again."
 msgstr ""
 
@@ -5173,6 +5173,23 @@ msgid "Points the login logo at your home page and uses your site title as its t
 msgstr ""
 
 #: build/block-editor.js:1
+#: build/editor.js:1
+#: build/files.js:1
+#: build/global.js:1
+#: build/library.js:1
+#: build/modules.js:1
+#: build/onboarding.js:1
+#: build/overview.js:1
+#: build/pages.js:1
+#: build/palette.js:1
+#: build/settings.js:1
+#: build/snippets.js:1
+#: build/tools.js:1
+#: build/wp-list.js:1
+msgid "The site took too long to answer, so ScriptDock stopped waiting. The change may not have been saved: reload the page to check, then try again."
+msgstr ""
+
+#: build/block-editor.js:1
 #: build/editor.js:2
 #: build/files.js:1
 #: build/global.js:1
@@ -5204,6 +5221,23 @@ msgstr ""
 #: build/wp-list.js:2
 #, js-format
 msgid "Copy %s"
+msgstr ""
+
+#: build/block-editor.js:2
+#: build/editor.js:3
+#: build/editor.js:57
+#: build/files.js:2
+#: build/global.js:2
+#: build/library.js:2
+#: build/modules.js:2
+#: build/onboarding.js:2
+#: build/overview.js:2
+#: build/pages.js:2
+#: build/settings.js:2
+#: build/snippets.js:2
+#: build/tools.js:2
+#: build/wp-list.js:2
+msgid "Copy"
 msgstr ""
 
 #: build/block-editor.js:2
@@ -6176,6 +6210,8 @@ msgid "Hook name"
 msgstr ""
 
 #: build/editor.js:19
+#: build/editor.js:45
+#: build/library.js:11
 msgid "You place this one by hand. The shortcode appears once the snippet is saved."
 msgstr ""
 
@@ -7700,10 +7736,6 @@ msgstr ""
 
 #: build/editor.js:57
 msgid "Output copied."
-msgstr ""
-
-#: build/editor.js:57
-msgid "Copy"
 msgstr ""
 
 #: build/editor.js:57
