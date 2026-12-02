@@ -291,20 +291,23 @@
 	--sd-code-light-review-text: #8a6100; /* warning-text, 5.6:1 on the wash */
 	--sd-code-light-selection: #ffe6d5; /* not drawn; ember-100 */
 
-	/* Code editor, dark theme. */
-	--sd-code-dark-bg: #141210;
-	--sd-code-dark-chrome: #1b1916;
-	--sd-code-dark-border: #2a2520;
-	--sd-code-dark-text: #f5f1ec;
-	--sd-code-dark-gutter: #8a847b;
-	--sd-code-dark-gutter-bg: #1b1916;
-	--sd-code-dark-keyword: #ff8a1f;
-	--sd-code-dark-string: #f9c98b;
-	--sd-code-dark-function: #e6d5c3;
-	--sd-code-dark-variable: #9fd3c7;
-	--sd-code-dark-number: #ffb86b;
-	--sd-code-dark-constant: #ffb86b; /* true, false, null: same as numbers */
-	--sd-code-dark-comment: #8a847b;
+	/* Code editor, dark theme: neutral grey with blue keywords, orange
+	   strings, light-blue variables and green comments, after the QA
+	   reference. Contrast on the background: text 11.2:1, keyword 5.7:1,
+	   string 6.3:1, comment 5.0:1, gutter 4.5:1. */
+	--sd-code-dark-bg: #1e1e1e;
+	--sd-code-dark-chrome: #252526;
+	--sd-code-dark-border: #333;
+	--sd-code-dark-text: #d4d4d4;
+	--sd-code-dark-gutter: #858585;
+	--sd-code-dark-gutter-bg: #1e1e1e;
+	--sd-code-dark-keyword: #569cd6; /* keywords and HTML tags */
+	--sd-code-dark-string: #ce9178;
+	--sd-code-dark-function: #d4d4d4; /* function names read as plain code */
+	--sd-code-dark-variable: #9cdcfe; /* variables, HTML attributes, CSS properties */
+	--sd-code-dark-number: #b5cea8;
+	--sd-code-dark-constant: #569cd6; /* true, false, null: like keywords */
+	--sd-code-dark-comment: #6a9955;
 	--sd-code-dark-error-bg: #3b1414;
 	--sd-code-dark-error-edge: #d63638;
 	--sd-code-dark-error-text: #ff9a9b;
@@ -312,5 +315,5 @@
 	--sd-code-dark-review-text: #f2c94c;
 	--sd-code-dark-success-text: #7ee2a8;
 	--sd-code-dark-type-php: #9d8cf5; /* the PHP file marker on dark chrome */
-	--sd-code-dark-selection: #3a2a1c; /* not drawn; warm, 1.5:1 on the dark bg */
+	--sd-code-dark-selection: #2c3e55; /* 1.5:1 on the dark bg; every token keeps 3.3:1 or more on it */
 }

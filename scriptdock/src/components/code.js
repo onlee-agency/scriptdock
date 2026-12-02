@@ -28,7 +28,7 @@ import { tokens } from './highlight';
  * No problems · Line 3: … · Checking… · Read-only.
  *
  * @param {Object}   props         Props.
- * @param {string}   props.state   ok, error, checking or readonly.
+ * @param {string}   props.state   ok, error, warning, checking or readonly.
  * @param {string}   props.text    Label override (the error message).
  * @param {Function} props.onClick Makes the error jump to its line.
  * @param {string}   props.size    md (26) or lg (28).
@@ -42,8 +42,12 @@ export function LintStatus( { state = 'ok', text, onClick, size = 'md' } ) {
 			checking: __( 'Checking…', 'scriptdock' ),
 			readonly: __( 'Read-only', 'scriptdock' ),
 			error: __( 'Syntax error', 'scriptdock' ),
+			warning: __( 'Warning', 'scriptdock' ),
 		}[ state ];
-	const Tag = onClick && state === 'error' ? 'button' : 'span';
+	const Tag =
+		onClick && ( state === 'error' || state === 'warning' )
+			? 'button'
+			: 'span';
 	return (
 		<Tag
 			className={ cx(
@@ -56,7 +60,7 @@ export function LintStatus( { state = 'ok', text, onClick, size = 'md' } ) {
 				: { role: 'status' } ) }
 		>
 			{ state === 'ok' && <Icon name="check" size={ 13 } stroke={ 3 } /> }
-			{ state === 'error' && (
+			{ ( state === 'error' || state === 'warning' ) && (
 				<Icon name="alert" size={ 13 } stroke={ 2 } />
 			) }
 			{ state === 'readonly' && (
@@ -114,6 +118,26 @@ const FILE_EXTENSION = {
 // One empty list for every editor without errors or marks, so a default
 // does not count as a change on each render (onLint would fire every time).
 const NONE = [];
+
+/**
+ * The warnings the linter has underlined, read from CodeMirror's own marks.
+ * WordPress hands only errors on (and older versions pass the lint callback
+ * its arguments shuffled), so the marks are the one reliable source.
+ *
+ * @param {Object} cm CodeMirror instance.
+ * @return {Array} { line, message }, by line.
+ */
+function lintWarnings( cm ) {
+	const marked = ( cm && cm.state.lint && cm.state.lint.marked ) || [];
+	return marked
+		.map( ( mark ) => mark.__annotation )
+		.filter( ( note ) => note && note.severity === 'warning' )
+		.map( ( note ) => ( {
+			line: note.from.line + 1,
+			message: note.message,
+		} ) )
+		.sort( ( a, b ) => a.line - b.line );
+}
 
 /**
  * The code editor: toolbar, CodeMirror and status bar.
@@ -185,6 +209,7 @@ function CodeEditor(
 	const [ cursor, setCursor ] = useState( { line: 1, ch: 1 } );
 	const [ lines, setLines ] = useState( 1 );
 	const [ lintErrors, setLintErrors ] = useState( [] );
+	const [ warnings, setWarnings ] = useState( NONE );
 	const [ checking, setChecking ] = useState( false );
 	const [ fullscreen, setFullscreen ] = useState( false );
 	const [ paletteOpen, setPaletteOpen ] = useState( false );
@@ -255,6 +280,17 @@ function CodeEditor(
 									? base.codemirror.lint
 									: {} ),
 								tooltips: false,
+								// Underlined warnings show in the status too,
+								// so "No problems" never sits beside one.
+								onUpdateLinting: () => {
+									const found = lintWarnings( cmRef.current );
+									setWarnings( ( previous ) =>
+										JSON.stringify( previous ) ===
+										JSON.stringify( found )
+											? previous
+											: found
+									);
+								},
 							}
 						: false,
 				extraKeys: {
@@ -541,7 +577,9 @@ function CodeEditor(
 		setPaletteOpen( false );
 	};
 
-	const first = allErrors[ 0 ];
+	// An error comes first; a warning shows only when there is none. Neither
+	// blocks saving on its own: errors do that through onLint.
+	const first = allErrors[ 0 ] || warnings[ 0 ];
 	let lintState = 'ok';
 	let lintText;
 	if ( readOnly ) {
@@ -549,7 +587,7 @@ function CodeEditor(
 	} else if ( checking ) {
 		lintState = 'checking';
 	} else if ( first ) {
-		lintState = 'error';
+		lintState = allErrors.length ? 'error' : 'warning';
 		lintText = sprintf(
 			/* translators: 1: line number, 2: error message. */
 			__( 'Line %1$d: %2$s', 'scriptdock' ),
@@ -762,6 +800,20 @@ function CodeEditor(
 								'scriptdock'
 							),
 							allErrors.length
+						) }
+					</span>
+				) }
+				{ ! allErrors.length && warnings.length > 0 && (
+					<span className="sd-editor__status-warnings">
+						{ sprintf(
+							/* translators: %d: number of warnings. */
+							_n(
+								'%d warning',
+								'%d warnings',
+								warnings.length,
+								'scriptdock'
+							),
+							warnings.length
 						) }
 					</span>
 				) }

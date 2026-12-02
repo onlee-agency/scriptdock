@@ -253,6 +253,12 @@ final class Admin {
 						'indentWithTabs' => true,
 						'lineWrapping'   => (bool) Settings::get( 'line_wrap' ),
 					),
+					// WordPress asks HTML to be indented with tabs only, so
+					// code pasted with spaces got a warning underline on every
+					// indented line. How code is indented is not a problem.
+					'htmlhint'   => array(
+						'space-tab-mixed-disabled' => false,
+					),
 				)
 			);
 			if ( false === $result ) {

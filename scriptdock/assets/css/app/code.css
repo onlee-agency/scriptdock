@@ -68,7 +68,7 @@
 	--sd-editor-variable: var(--sd-code-dark-variable);
 	--sd-editor-identifier: var(--sd-code-dark-text);
 	--sd-editor-tag: var(--sd-code-dark-keyword);
-	--sd-editor-attribute: var(--sd-code-dark-function);
+	--sd-editor-attribute: var(--sd-code-dark-variable);
 	--sd-editor-number: var(--sd-code-dark-number);
 	--sd-editor-constant: var(--sd-code-dark-constant);
 	--sd-editor-comment: var(--sd-code-dark-comment);
@@ -232,6 +232,10 @@
 	color: var(--sd-editor-danger);
 }
 
+.sd-app .sd-editor__status-warnings {
+	color: var(--sd-editor-review-text);
+}
+
 .sd-app .sd-editor__status-end {
 	margin-inline-start: auto;
 }
@@ -319,10 +323,20 @@
 	border-inline-start: 2px solid var(--sd-editor-cursor);
 }
 
+/* Every level of a line: the line, its wrapper span and each token span
+   inside it. CodeMirror's own sheet colours the token spans #d7d4f0, which
+   left coloured code pale lavender and unreadable when selected. */
 .sd-app .sd-editor .CodeMirror-selected,
 .sd-app .sd-editor .CodeMirror-focused .CodeMirror-selected,
 .sd-app .sd-editor .CodeMirror-line::selection,
-.sd-app .sd-editor .CodeMirror-line > span::selection {
+.sd-app .sd-editor .CodeMirror-line > span::selection,
+.sd-app .sd-editor .CodeMirror-line > span > span::selection {
+	background: var(--sd-editor-selection);
+}
+
+.sd-app .sd-editor .CodeMirror-line::-moz-selection,
+.sd-app .sd-editor .CodeMirror-line > span::-moz-selection,
+.sd-app .sd-editor .CodeMirror-line > span > span::-moz-selection {
 	background: var(--sd-editor-selection);
 }
 
@@ -510,8 +524,15 @@
 	color: var(--sd-danger-text);
 }
 
-.sd-app .sd-lint--error svg {
+.sd-app .sd-lint--error svg,
+.sd-app .sd-lint--warning svg {
 	stroke-width: 2;
+}
+
+/* A warning: something worth a look that does not stop a save. */
+.sd-app .sd-lint--warning {
+	background: var(--sd-warning-bg);
+	color: var(--sd-warning-text);
 }
 
 .sd-app button.sd-lint {
@@ -543,6 +564,12 @@
 	border-color: var(--sd-code-dark-error-edge);
 	background: var(--sd-code-dark-error-bg);
 	color: var(--sd-code-dark-error-text);
+}
+
+.sd-app .sd-editor--dark .sd-lint--warning {
+	border-color: var(--sd-warning);
+	background: var(--sd-code-dark-review-bg);
+	color: var(--sd-code-dark-review-text);
 }
 
 .sd-app .sd-editor--dark .sd-lint--checking {

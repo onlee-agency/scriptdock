@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ScriptDock 2.0.1\n"
+"Project-Id-Version: ScriptDock 2.0.2\n"
 "Report-Msgid-Bugs-To: https://github.com/onlee-agency/scriptdock/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T11:48:50+00:00\n"
+"POT-Creation-Date: 2026-12-02T12:28:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: scriptdock\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: includes/admin/class-admin.php:82
 #: includes/admin/class-admin.php:83
 #: includes/admin/class-shell.php:350
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "ScriptDock"
 msgstr ""
 
@@ -44,32 +44,32 @@ msgid "Overview"
 msgstr ""
 
 #: includes/admin/class-admin.php:94
-#: includes/admin/class-admin.php:487
+#: includes/admin/class-admin.php:493
 #: includes/admin/class-shell.php:197
 #: includes/class-post-type.php:43
 #: includes/class-post-type.php:53
-#: build/onboarding.js:13
-#: build/palette.js:9
-#: build/snippets.js:25
-#: build/snippets.js:27
-#: build/snippets.js:37
+#: build/onboarding.js:14
+#: build/palette.js:10
+#: build/snippets.js:26
+#: build/snippets.js:28
+#: build/snippets.js:38
 msgid "Snippets"
 msgstr ""
 
 #: includes/admin/class-admin.php:95
 #: includes/admin/class-shell.php:202
 #: includes/class-targeting-summary.php:1411
-#: build/editor.js:24
-#: build/onboarding.js:13
-#: build/palette.js:9
+#: build/editor.js:25
+#: build/onboarding.js:14
+#: build/palette.js:10
 #: build/snippets.js:3
 msgid "Pages"
 msgstr ""
 
 #: includes/admin/class-admin.php:96
 #: includes/admin/class-shell.php:207
-#: build/global.js:12
-#: build/overview.js:13
+#: build/global.js:13
+#: build/overview.js:14
 msgid "Header & Footer"
 msgstr ""
 
@@ -79,26 +79,26 @@ msgstr ""
 
 #: includes/admin/class-admin.php:97
 #: includes/admin/class-shell.php:213
-#: build/library.js:26
+#: build/library.js:27
 msgid "Library"
 msgstr ""
 
 #: includes/admin/class-admin.php:98
 #: includes/admin/class-shell.php:218
-#: build/files.js:11
+#: build/files.js:12
 msgid "Site files"
 msgstr ""
 
 #: includes/admin/class-admin.php:99
 #: includes/admin/class-shell.php:224
-#: build/tools.js:10
+#: build/tools.js:11
 msgid "Import & Export"
 msgstr ""
 
 #: includes/admin/class-admin.php:100
 #: includes/admin/class-shell.php:230
-#: build/editor.js:54
-#: build/modules.js:10
+#: build/editor.js:55
+#: build/modules.js:11
 msgid "Addon Modules"
 msgstr ""
 
@@ -107,67 +107,67 @@ msgid "ScriptDock Settings"
 msgstr ""
 
 #: includes/admin/class-admin.php:101
-#: includes/admin/class-admin.php:488
+#: includes/admin/class-admin.php:494
 #: includes/admin/class-shell.php:236
 #: includes/class-import-export.php:217
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Settings"
 msgstr ""
 
 #: includes/admin/class-admin.php:107
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Edit snippet"
 msgstr ""
 
-#: includes/admin/class-admin.php:288
+#: includes/admin/class-admin.php:294
 msgid "ScriptDock safe mode is on."
 msgstr ""
 
-#: includes/admin/class-admin.php:290
+#: includes/admin/class-admin.php:296
 msgid "No snippets run anywhere on the site. Remove SCRIPTDOCK_SAFE_MODE from wp-config.php to turn it off."
 msgstr ""
 
-#: includes/admin/class-admin.php:292
+#: includes/admin/class-admin.php:298
 msgid "No snippets run anywhere on the site, for any visitor."
 msgstr ""
 
-#: includes/admin/class-admin.php:294
+#: includes/admin/class-admin.php:300
 msgid "Turn it off in Settings"
 msgstr ""
 
-#: includes/admin/class-admin.php:297
+#: includes/admin/class-admin.php:303
 msgid "No snippets run for your browser, so you can fix a broken snippet. Visitors are not affected."
 msgstr ""
 
-#: includes/admin/class-admin.php:298
+#: includes/admin/class-admin.php:304
 #: includes/admin/class-safe-mode-banner.php:97
 #: includes/admin/class-shell.php:465
 #: includes/class-admin-bar.php:301
 #: includes/rest/class-overview-controller.php:222
-#: build/editor.js:44
-#: build/palette.js:9
+#: build/editor.js:45
+#: build/palette.js:10
 msgid "Exit safe mode"
 msgstr ""
 
 #. translators: 1: snippet title, 2: error message
-#: includes/admin/class-admin.php:308
+#: includes/admin/class-admin.php:314
 #, php-format
 msgid "ScriptDock deactivated the snippet “%1$s” because it caused a fatal error: %2$s"
 msgstr ""
 
 #. translators: %d: line number
-#: includes/admin/class-admin.php:310
+#: includes/admin/class-admin.php:316
 #, php-format
 msgid "line %d"
 msgstr ""
 
-#: includes/admin/class-admin.php:312
+#: includes/admin/class-admin.php:318
 #: includes/rest/class-overview-controller.php:178
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Fix it"
 msgstr ""
 
-#: includes/admin/class-admin.php:312
+#: includes/admin/class-admin.php:318
 #: includes/class-global-scripts.php:144
 #: includes/class-page-code-migration.php:363
 #: includes/class-page-code-migration.php:438
@@ -176,26 +176,26 @@ msgstr ""
 #: build/files.js:2
 #: build/global.js:2
 #: build/overview.js:3
-#: build/overview.js:13
+#: build/overview.js:14
 #: build/settings.js:5
 #: build/snippets.js:4
 msgid "Dismiss"
 msgstr ""
 
 #. translators: %d: number of snippets
-#: includes/admin/class-admin.php:323
+#: includes/admin/class-admin.php:329
 #, php-format
 msgid "%d active snippet was changed outside ScriptDock and is paused until you review it. This protects your site from code injected directly into the database."
 msgid_plural "%d active snippets were changed outside ScriptDock and are paused until you review them. This protects your site from code injected directly into the database."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-admin.php:332
+#: includes/admin/class-admin.php:338
 #: includes/class-site-health.php:111
 msgid "Review snippets"
 msgstr ""
 
-#: includes/admin/class-admin.php:342
+#: includes/admin/class-admin.php:348
 #: includes/class-global-scripts.php:152
 #: includes/class-page-code-migration.php:371
 #: includes/class-page-code-migration.php:446
@@ -203,11 +203,11 @@ msgstr ""
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/admin/class-admin.php:425
+#: includes/admin/class-admin.php:431
 msgid "Restoring is not available"
 msgstr ""
 
-#: includes/admin/class-admin.php:437
+#: includes/admin/class-admin.php:443
 msgid "You can look through these revisions, but not restore them."
 msgstr ""
 
@@ -218,7 +218,7 @@ msgstr ""
 #: includes/admin/class-editor-app.php:192
 #: includes/class-page-plan.php:101
 #: includes/rest/class-pages-controller.php:245
-#: build/library.js:26
+#: build/library.js:27
 msgid "Categories"
 msgstr ""
 
@@ -315,7 +315,7 @@ msgid "Code"
 msgstr ""
 
 #: includes/admin/class-page-column.php:96
-#: build/wp-list.js:16
+#: build/wp-list.js:17
 msgid "None"
 msgstr ""
 
@@ -327,22 +327,22 @@ msgstr ""
 
 #: includes/admin/class-page-column.php:118
 #: includes/admin/class-page-meta-box.php:125
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Page code"
 msgstr ""
 
 #. translators: %d: number of page code slots with code.
 #: includes/admin/class-page-column.php:154
-#: build/wp-list.js:15
+#: build/wp-list.js:16
 #, php-format,js-format
 msgid "%d page code"
 msgstr ""
 
 #. translators: %d: number of snippets.
 #: includes/admin/class-page-column.php:158
-#: build/pages.js:20
-#: build/snippets.js:33
-#: build/wp-list.js:16
+#: build/pages.js:21
+#: build/snippets.js:34
+#: build/wp-list.js:17
 #, php-format,js-format
 msgid "%d snippet"
 msgid_plural "%d snippets"
@@ -357,7 +357,7 @@ msgstr ""
 #: includes/admin/class-page-meta-box.php:108
 #: includes/class-admin-bar.php:218
 #: includes/class-page-scripts.php:97
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "Head"
 msgstr ""
 
@@ -368,7 +368,7 @@ msgstr ""
 #: includes/admin/class-page-meta-box.php:109
 #: includes/class-admin-bar.php:219
 #: includes/class-page-scripts.php:98
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "Body open"
 msgstr ""
 
@@ -379,10 +379,10 @@ msgstr ""
 #: includes/admin/class-page-meta-box.php:110
 #: includes/class-admin-bar.php:220
 #: includes/class-page-scripts.php:99
-#: build/editor.js:47
-#: build/library.js:13
-#: build/pages.js:10
-#: build/pages.js:18
+#: build/editor.js:48
+#: build/library.js:14
+#: build/pages.js:11
+#: build/pages.js:19
 msgid "Content"
 msgstr ""
 
@@ -396,7 +396,7 @@ msgstr ""
 #: includes/class-import-export.php:222
 #: includes/class-page-scripts.php:100
 #: includes/rest/class-content-controller.php:231
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "Footer"
 msgstr ""
 
@@ -430,26 +430,26 @@ msgid "(some are switched off on this page)"
 msgstr ""
 
 #: includes/admin/class-page-meta-box.php:157
-#: build/block-editor.js:12
-#: build/block-editor.js:15
-#: build/pages.js:11
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/block-editor.js:16
+#: build/pages.js:12
+#: build/wp-list.js:13
 msgid "Position"
 msgstr ""
 
 #: includes/admin/class-page-meta-box.php:159
-#: build/block-editor.js:12
-#: build/block-editor.js:15
-#: build/pages.js:11
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/block-editor.js:16
+#: build/pages.js:12
+#: build/wp-list.js:13
 msgid "Before content"
 msgstr ""
 
 #: includes/admin/class-page-meta-box.php:160
-#: build/block-editor.js:12
-#: build/block-editor.js:15
-#: build/pages.js:11
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/block-editor.js:16
+#: build/pages.js:12
+#: build/wp-list.js:13
 msgid "After content"
 msgstr ""
 
@@ -542,11 +542,11 @@ msgstr ""
 #: includes/admin/class-shell.php:377
 #: includes/admin/class-shell.php:378
 #: includes/admin/class-shell.php:386
-#: build/editor.js:71
-#: build/library.js:27
-#: build/overview.js:13
-#: build/palette.js:9
-#: build/snippets.js:37
+#: build/editor.js:72
+#: build/library.js:28
+#: build/overview.js:14
+#: build/palette.js:10
+#: build/snippets.js:38
 msgid "New snippet"
 msgstr ""
 
@@ -561,18 +561,18 @@ msgstr ""
 
 #: includes/admin/class-shell.php:401
 #: includes/admin/class-shell.php:443
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Search"
 msgstr ""
 
 #: includes/admin/class-shell.php:444
-#: build/palette.js:9
+#: build/palette.js:10
 msgctxt "keyboard shortcut on macOS"
 msgid "⌘K"
 msgstr ""
 
 #: includes/admin/class-shell.php:444
-#: build/palette.js:9
+#: build/palette.js:10
 msgctxt "keyboard shortcut on Windows and Linux"
 msgid "Ctrl K"
 msgstr ""
@@ -604,39 +604,39 @@ msgid "Snippets per page"
 msgstr ""
 
 #: includes/admin/class-snippets-page.php:78
-#: build/pages.js:11
-#: build/snippets.js:24
-#: build/snippets.js:28
+#: build/pages.js:12
+#: build/snippets.js:25
+#: build/snippets.js:29
 msgid "Type"
 msgstr ""
 
 #: includes/admin/class-snippets-page.php:79
-#: build/editor.js:19
-#: build/editor.js:44
+#: build/editor.js:20
 #: build/editor.js:45
-#: build/library.js:10
+#: build/editor.js:46
 #: build/library.js:11
-#: build/library.js:24
-#: build/snippets.js:24
+#: build/library.js:12
+#: build/library.js:25
+#: build/snippets.js:25
 msgid "Where it runs"
 msgstr ""
 
 #: includes/admin/class-snippets-page.php:80
-#: build/snippets.js:24
+#: build/snippets.js:25
 msgid "Badges"
 msgstr ""
 
 #: includes/admin/class-snippets-page.php:81
-#: build/editor.js:19
-#: build/editor.js:45
-#: build/library.js:11
-#: build/snippets.js:24
-#: build/snippets.js:30
+#: build/editor.js:20
+#: build/editor.js:46
+#: build/library.js:12
+#: build/snippets.js:25
+#: build/snippets.js:31
 msgid "Priority"
 msgstr ""
 
 #: includes/admin/class-snippets-page.php:82
-#: build/snippets.js:24
+#: build/snippets.js:25
 msgid "Updated"
 msgstr ""
 
@@ -695,7 +695,7 @@ msgstr[1] ""
 #: includes/class-admin-bar.php:237
 #: build/block-editor.js:6
 #: build/editor.js:12
-#: build/editor.js:33
+#: build/editor.js:34
 #: build/files.js:7
 #: build/global.js:6
 #: build/library.js:7
@@ -769,7 +769,7 @@ msgstr ""
 #. translators: %d: number of lines added.
 #. translators: %d: number of lines.
 #: includes/class-changes.php:246
-#: build/editor.js:34
+#: build/editor.js:35
 #, php-format,js-format
 msgid "%d line added"
 msgid_plural "%d lines added"
@@ -779,7 +779,7 @@ msgstr[1] ""
 #. translators: %d: number of lines removed.
 #. translators: %d: number of lines.
 #: includes/class-changes.php:249
-#: build/editor.js:35
+#: build/editor.js:36
 #, php-format,js-format
 msgid "%d line removed"
 msgid_plural "%d lines removed"
@@ -836,8 +836,8 @@ msgstr ""
 #: includes/class-conditions.php:81
 #: includes/class-conditions.php:220
 #: includes/class-crash-email.php:146
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Page"
 msgstr ""
 
@@ -919,23 +919,23 @@ msgid "My account"
 msgstr ""
 
 #: includes/class-conditions.php:110
-#: build/editor.js:23
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Logged in"
 msgstr ""
 
 #: includes/class-conditions.php:111
-#: build/editor.js:23
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Logged out"
 msgstr ""
 
 #: includes/class-conditions.php:114
 #: includes/class-targeting-summary.php:871
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Desktop"
 msgstr ""
 
@@ -1127,7 +1127,7 @@ msgid "URL path"
 msgstr ""
 
 #: includes/class-conditions.php:239
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Referrer"
 msgstr ""
 
@@ -1136,7 +1136,7 @@ msgid "URL parameter"
 msgstr ""
 
 #: includes/class-conditions.php:241
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Cookie"
 msgstr ""
 
@@ -1181,7 +1181,7 @@ msgid "Date & time"
 msgstr ""
 
 #: includes/class-conditions.php:267
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Date"
 msgstr ""
 
@@ -1190,7 +1190,7 @@ msgid "Day of week"
 msgstr ""
 
 #: includes/class-conditions.php:269
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Time of day"
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 
 #: includes/class-conditions.php:293
 #: includes/class-smart-tags.php:417
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Cart total"
 msgstr ""
 
@@ -1233,18 +1233,18 @@ msgid "Cart contains a product from a category"
 msgstr ""
 
 #: includes/class-conditions.php:312
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Customer has ordered before"
 msgstr ""
 
 #: includes/class-conditions.php:317
-#: build/editor.js:23
-#: build/settings.js:13
+#: build/editor.js:24
+#: build/settings.js:14
 msgid "Advanced"
 msgstr ""
 
 #: includes/class-conditions.php:321
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "PHP function returns true"
 msgstr ""
 
@@ -1399,11 +1399,11 @@ msgstr ""
 #: includes/rest/class-tools-controller.php:168
 #: build/block-editor.js:3
 #: build/editor.js:9
-#: build/editor.js:37
-#: build/editor.js:57
-#: build/editor.js:65
-#: build/editor.js:72
+#: build/editor.js:38
+#: build/editor.js:58
+#: build/editor.js:66
 #: build/editor.js:73
+#: build/editor.js:74
 #: build/files.js:4
 #: build/global.js:3
 #: build/library.js:4
@@ -1591,7 +1591,7 @@ msgstr ""
 #: includes/class-page-code-migration.php:410
 #: includes/class-targeting-summary.php:211
 #: includes/class-targeting-summary.php:742
-#: build/pages.js:19
+#: build/pages.js:20
 #, php-format,js-format
 msgid "%d page"
 msgid_plural "%d pages"
@@ -1650,9 +1650,9 @@ msgstr ""
 #: includes/class-targeting-summary.php:767
 #: includes/rest/class-pages-controller.php:334
 #: includes/rest/class-targeting-controller.php:347
-#: build/block-editor.js:10
-#: build/block-editor.js:13
-#: build/wp-list.js:10
+#: build/block-editor.js:11
+#: build/block-editor.js:14
+#: build/wp-list.js:11
 msgid "(no title)"
 msgstr ""
 
@@ -1791,8 +1791,8 @@ msgstr ""
 #: includes/class-targeting-summary.php:145
 #: includes/class-targeting-summary.php:1349
 #: includes/class-targeting-summary.php:1403
-#: build/editor.js:46
-#: build/library.js:12
+#: build/editor.js:47
+#: build/library.js:13
 msgid "Custom rules"
 msgstr ""
 
@@ -1825,12 +1825,12 @@ msgid "inside <head>"
 msgstr ""
 
 #: includes/class-page-scripts.php:104
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "right after <body>"
 msgstr ""
 
 #: includes/class-page-scripts.php:105
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "before </body>"
 msgstr ""
 
@@ -1847,8 +1847,8 @@ msgid "Code added to this page only, and site-wide snippets switched off on it."
 msgstr ""
 
 #: includes/class-post-type.php:44
-#: build/pages.js:11
-#: build/snippets.js:24
+#: build/pages.js:12
+#: build/snippets.js:25
 msgid "Snippet"
 msgstr ""
 
@@ -1905,7 +1905,7 @@ msgid "New Tag Name"
 msgstr ""
 
 #: includes/class-post-type.php:104
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "Tags"
 msgstr ""
 
@@ -1932,7 +1932,7 @@ msgstr ""
 #: includes/class-registry.php:177
 #: build/block-editor.js:2
 #: build/editor.js:7
-#: build/editor.js:18
+#: build/editor.js:19
 #: build/files.js:2
 #: build/global.js:2
 #: build/library.js:2
@@ -2265,7 +2265,7 @@ msgid "PHP snippets enabled"
 msgstr ""
 
 #: includes/class-site-health.php:56
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Tamper protection"
 msgstr ""
 
@@ -2346,8 +2346,8 @@ msgid "Current locale, e.g. en_US"
 msgstr ""
 
 #: includes/class-smart-tags.php:361
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Post"
 msgstr ""
 
@@ -2500,29 +2500,29 @@ msgid "Store currency code"
 msgstr ""
 
 #: includes/class-snippet.php:524
-#: build/editor.js:16
-#: build/library.js:25
+#: build/editor.js:17
+#: build/library.js:26
 msgid "Statistics"
 msgstr ""
 
 #: includes/class-snippet.php:525
-#: build/editor.js:16
+#: build/editor.js:17
 msgid "Anonymous statistics"
 msgstr ""
 
 #: includes/class-snippet.php:526
-#: build/editor.js:16
-#: build/library.js:25
+#: build/editor.js:17
+#: build/library.js:26
 msgid "Marketing"
 msgstr ""
 
 #: includes/class-snippet.php:527
-#: build/editor.js:16
+#: build/editor.js:17
 msgid "Preferences"
 msgstr ""
 
 #: includes/class-snippet.php:528
-#: build/editor.js:16
+#: build/editor.js:17
 msgid "Functional"
 msgstr ""
 
@@ -2561,7 +2561,7 @@ msgstr ""
 #. translators: %s: snippet title
 #. translators: %s: snippet title.
 #: includes/class-snippets.php:372
-#: build/editor.js:65
+#: build/editor.js:66
 #, php-format,js-format
 msgid "%s (copy)"
 msgstr ""
@@ -2584,8 +2584,8 @@ msgstr ""
 
 #: includes/class-targeting-summary.php:74
 #: includes/class-targeting-summary.php:153
-#: build/editor.js:19
-#: build/snippets.js:18
+#: build/editor.js:20
+#: build/snippets.js:19
 msgid "Entire site"
 msgstr ""
 
@@ -2796,8 +2796,8 @@ msgid "Runs on the %s action"
 msgstr ""
 
 #: includes/class-targeting-summary.php:305
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "(no hook chosen)"
 msgstr ""
 
@@ -3549,10 +3549,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-targeting-summary.php:1390
-#: build/editor.js:24
-#: build/editor.js:28
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:25
+#: build/editor.js:29
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Placement"
 msgstr ""
 
@@ -3561,40 +3561,40 @@ msgid "Rules"
 msgstr ""
 
 #: includes/class-targeting-summary.php:1418
-#: build/editor.js:24
-#: build/editor.js:28
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:25
+#: build/editor.js:29
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Audience"
 msgstr ""
 
 #: includes/class-targeting-summary.php:1419
-#: build/editor.js:23
-#: build/editor.js:25
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:26
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Everyone"
 msgstr ""
 
 #: includes/class-targeting-summary.php:1430
-#: build/editor.js:24
-#: build/editor.js:28
-#: build/editor.js:44
-#: build/editor.js:49
-#: build/library.js:10
-#: build/library.js:15
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:25
+#: build/editor.js:29
+#: build/editor.js:45
+#: build/editor.js:50
+#: build/library.js:11
+#: build/library.js:16
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Schedule"
 msgstr ""
 
 #: includes/class-targeting-summary.php:1431
-#: build/editor.js:23
-#: build/editor.js:25
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:26
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Always"
 msgstr ""
 
@@ -3742,7 +3742,7 @@ msgid "Add the snippets switched off with any missing values left as placeholder
 msgstr ""
 
 #: includes/rest/class-library-controller.php:121
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "All"
 msgstr ""
 
@@ -3907,8 +3907,8 @@ msgid "%1$s. %2$s"
 msgstr ""
 
 #: includes/rest/class-overview-controller.php:288
-#: build/block-editor.js:19
-#: build/pages.js:15
+#: build/block-editor.js:20
+#: build/pages.js:16
 msgid "Running"
 msgstr ""
 
@@ -3917,9 +3917,9 @@ msgid "snippets on the front end"
 msgstr ""
 
 #: includes/rest/class-overview-controller.php:295
-#: build/editor.js:37
-#: build/palette.js:9
-#: build/snippets.js:37
+#: build/editor.js:38
+#: build/palette.js:10
+#: build/snippets.js:38
 msgid "Inactive"
 msgstr ""
 
@@ -3928,7 +3928,7 @@ msgid "saved but switched off"
 msgstr ""
 
 #: includes/rest/class-overview-controller.php:302
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Errors"
 msgstr ""
 
@@ -3949,7 +3949,7 @@ msgid "pages with their own code"
 msgstr ""
 
 #: includes/rest/class-overview-controller.php:360
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "Save your safe mode link"
 msgstr ""
 
@@ -4366,33 +4366,33 @@ msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1401
 #: includes/rest/class-tags-controller.php:335
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Enter a tag name."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1840
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Only CSS and JavaScript can load as a file."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1842
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "This placement prints into the page, so it cannot use a file. Files work in the site header and footer, the admin, the login page and the block editor."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1844
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Loading as files is turned off in Settings."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1894
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Error"
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1900
-#: build/overview.js:15
-#: build/snippets.js:37
+#: build/overview.js:16
+#: build/snippets.js:38
 msgid "Needs review"
 msgstr ""
 
@@ -4405,7 +4405,7 @@ msgid "Changed outside ScriptDock. Review the code before approving it."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1908
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Test mode"
 msgstr ""
 
@@ -4415,8 +4415,8 @@ msgstr ""
 
 #. translators: %s: start date.
 #: includes/rest/class-snippets-controller.php:1912
-#: build/editor.js:20
-#: build/editor.js:22
+#: build/editor.js:21
+#: build/editor.js:23
 msgid "Scheduled"
 msgstr ""
 
@@ -4444,7 +4444,7 @@ msgid "Waits for %s consent."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1925
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "On interaction"
 msgstr ""
 
@@ -4453,7 +4453,7 @@ msgid "Loads after the first scroll, tap, click or key press."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1926
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "When idle"
 msgstr ""
 
@@ -4470,9 +4470,9 @@ msgid "Loads from a cached file."
 msgstr ""
 
 #: includes/rest/class-snippets-controller.php:1937
-#: build/block-editor.js:19
-#: build/pages.js:11
-#: build/pages.js:15
+#: build/block-editor.js:20
+#: build/pages.js:12
+#: build/pages.js:16
 msgid "Conditional"
 msgstr ""
 
@@ -4623,7 +4623,7 @@ msgid "your file"
 msgstr ""
 
 #: includes/rest/class-tools-controller.php:237
-#: build/tools.js:10
+#: build/tools.js:11
 msgid "That file is too large (5 MB is the limit)."
 msgstr ""
 
@@ -5225,7 +5225,7 @@ msgstr ""
 
 #: build/block-editor.js:2
 #: build/editor.js:3
-#: build/editor.js:57
+#: build/editor.js:58
 #: build/files.js:2
 #: build/global.js:2
 #: build/library.js:2
@@ -5340,7 +5340,7 @@ msgstr ""
 #: build/block-editor.js:2
 #: build/editor.js:7
 #: build/library.js:2
-#: build/palette.js:9
+#: build/palette.js:10
 #: build/snippets.js:4
 #: build/tools.js:2
 #: build/wp-list.js:2
@@ -5415,20 +5415,37 @@ msgstr ""
 msgid "Syntax error"
 msgstr ""
 
+#: build/block-editor.js:2
+#: build/editor.js:8
+#: build/files.js:2
+#: build/global.js:2
+#: build/library.js:2
+#: build/modules.js:2
+#: build/onboarding.js:2
+#: build/overview.js:3
+#: build/pages.js:2
+#: build/palette.js:1
+#: build/settings.js:5
+#: build/snippets.js:4
+#: build/tools.js:2
+#: build/wp-list.js:2
+msgid "Warning"
+msgstr ""
+
 #. translators: 1: line number, 2: error message.
 #. translators: 1: line number, 2: what is wrong.
 #: build/block-editor.js:3
-#: build/block-editor.js:18
+#: build/block-editor.js:19
 #: build/editor.js:9
 #: build/files.js:4
 #: build/global.js:3
-#: build/global.js:16
+#: build/global.js:17
 #: build/library.js:4
 #: build/modules.js:4
 #: build/onboarding.js:4
 #: build/overview.js:5
 #: build/pages.js:4
-#: build/pages.js:14
+#: build/pages.js:15
 #: build/palette.js:3
 #: build/settings.js:7
 #: build/snippets.js:6
@@ -5582,7 +5599,7 @@ msgid_plural "%d problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %s: the save shortcut, ⌘S or Ctrl+S.
+#. translators: %d: number of warnings.
 #: build/block-editor.js:8
 #: build/editor.js:14
 #: build/files.js:9
@@ -5597,64 +5614,85 @@ msgstr[1] ""
 #: build/snippets.js:11
 #: build/tools.js:9
 #: build/wp-list.js:8
+#, js-format
+msgid "%d warning"
+msgid_plural "%d warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the save shortcut, ⌘S or Ctrl+S.
+#: build/block-editor.js:9
+#: build/editor.js:15
+#: build/files.js:10
+#: build/global.js:9
+#: build/library.js:10
+#: build/modules.js:10
+#: build/onboarding.js:10
+#: build/overview.js:11
+#: build/pages.js:10
+#: build/palette.js:9
+#: build/settings.js:13
+#: build/snippets.js:12
+#: build/tools.js:10
+#: build/wp-list.js:9
 #, js-format
 msgid "%s to save · Esc to exit"
 msgstr ""
 
-#: build/block-editor.js:8
 #: build/block-editor.js:9
-#: build/editor.js:14
+#: build/block-editor.js:10
 #: build/editor.js:15
-#: build/files.js:9
+#: build/editor.js:16
 #: build/files.js:10
-#: build/global.js:8
+#: build/files.js:11
 #: build/global.js:9
-#: build/library.js:9
+#: build/global.js:10
 #: build/library.js:10
-#: build/modules.js:9
+#: build/library.js:11
 #: build/modules.js:10
-#: build/onboarding.js:9
+#: build/modules.js:11
 #: build/onboarding.js:10
-#: build/overview.js:10
+#: build/onboarding.js:11
 #: build/overview.js:11
-#: build/pages.js:9
+#: build/overview.js:12
 #: build/pages.js:10
-#: build/palette.js:8
+#: build/pages.js:11
 #: build/palette.js:9
-#: build/settings.js:12
+#: build/palette.js:10
 #: build/settings.js:13
-#: build/snippets.js:11
+#: build/settings.js:14
 #: build/snippets.js:12
-#: build/tools.js:9
+#: build/snippets.js:13
 #: build/tools.js:10
-#: build/wp-list.js:8
+#: build/tools.js:11
 #: build/wp-list.js:9
+#: build/wp-list.js:10
 msgid "Ctrl+S"
 msgstr ""
 
 #. translators: %s: the save shortcut, ⌘S or Ctrl+S.
-#: build/block-editor.js:9
-#: build/editor.js:15
-#: build/files.js:10
-#: build/global.js:9
-#: build/library.js:10
-#: build/modules.js:10
-#: build/onboarding.js:10
-#: build/overview.js:11
-#: build/pages.js:10
-#: build/palette.js:9
-#: build/settings.js:13
-#: build/snippets.js:12
-#: build/tools.js:10
-#: build/wp-list.js:9
+#: build/block-editor.js:10
+#: build/editor.js:16
+#: build/files.js:11
+#: build/global.js:10
+#: build/library.js:11
+#: build/modules.js:11
+#: build/onboarding.js:11
+#: build/overview.js:12
+#: build/pages.js:11
+#: build/palette.js:10
+#: build/settings.js:14
+#: build/snippets.js:13
+#: build/tools.js:11
+#: build/wp-list.js:10
 #, js-format
 msgid "%s to save"
 msgstr ""
 
-#: build/block-editor.js:9
-#: build/editor.js:15
+#: build/block-editor.js:10
+#: build/editor.js:16
 #: build/files.js:2
-#: build/global.js:9
+#: build/global.js:10
 #: build/library.js:2
 #: build/modules.js:2
 #: build/onboarding.js:2
@@ -5664,14 +5702,14 @@ msgstr ""
 #: build/settings.js:5
 #: build/snippets.js:4
 #: build/tools.js:2
-#: build/wp-list.js:9
+#: build/wp-list.js:10
 msgid "Search smart tags"
 msgstr ""
 
-#: build/block-editor.js:9
-#: build/editor.js:15
+#: build/block-editor.js:10
+#: build/editor.js:16
 #: build/files.js:2
-#: build/global.js:9
+#: build/global.js:10
 #: build/library.js:2
 #: build/modules.js:2
 #: build/onboarding.js:2
@@ -5681,14 +5719,14 @@ msgstr ""
 #: build/settings.js:5
 #: build/snippets.js:4
 #: build/tools.js:2
-#: build/wp-list.js:9
+#: build/wp-list.js:10
 msgid "Search smart tags…"
 msgstr ""
 
-#: build/block-editor.js:9
-#: build/editor.js:15
+#: build/block-editor.js:10
+#: build/editor.js:16
 #: build/files.js:2
-#: build/global.js:9
+#: build/global.js:10
 #: build/library.js:2
 #: build/modules.js:2
 #: build/onboarding.js:2
@@ -5698,15 +5736,15 @@ msgstr ""
 #: build/settings.js:5
 #: build/snippets.js:4
 #: build/tools.js:2
-#: build/wp-list.js:9
+#: build/wp-list.js:10
 msgid "Insert"
 msgstr ""
 
 #. translators: %s: what the user searched for.
-#: build/block-editor.js:10
-#: build/editor.js:16
+#: build/block-editor.js:11
+#: build/editor.js:17
 #: build/files.js:3
-#: build/global.js:10
+#: build/global.js:11
 #: build/library.js:3
 #: build/modules.js:3
 #: build/onboarding.js:3
@@ -5716,15 +5754,15 @@ msgstr ""
 #: build/settings.js:6
 #: build/snippets.js:5
 #: build/tools.js:3
-#: build/wp-list.js:10
+#: build/wp-list.js:11
 #, js-format
 msgid "No tag called “%s”"
 msgstr ""
 
-#: build/block-editor.js:10
-#: build/editor.js:16
+#: build/block-editor.js:11
+#: build/editor.js:17
 #: build/files.js:3
-#: build/global.js:10
+#: build/global.js:11
 #: build/library.js:3
 #: build/modules.js:3
 #: build/onboarding.js:3
@@ -5734,14 +5772,14 @@ msgstr ""
 #: build/settings.js:6
 #: build/snippets.js:5
 #: build/tools.js:3
-#: build/wp-list.js:10
+#: build/wp-list.js:11
 msgid "Smart tags are fixed — you cannot add your own. For custom values, use a PHP or Universal snippet."
 msgstr ""
 
-#: build/block-editor.js:10
-#: build/editor.js:16
+#: build/block-editor.js:11
+#: build/editor.js:17
 #: build/files.js:3
-#: build/global.js:10
+#: build/global.js:11
 #: build/library.js:3
 #: build/modules.js:3
 #: build/onboarding.js:3
@@ -5751,227 +5789,227 @@ msgstr ""
 #: build/settings.js:6
 #: build/snippets.js:5
 #: build/tools.js:3
-#: build/wp-list.js:10
+#: build/wp-list.js:11
 msgid "Always add a modifier for where it lands: <js /> in JavaScript, <url /> in links, <json /> in data layers, <raw /> for no escaping."
 msgstr ""
 
 #. translators: %s: page title.
-#: build/block-editor.js:11
-#: build/wp-list.js:11
+#: build/block-editor.js:12
+#: build/wp-list.js:12
 #, js-format
 msgid "Page code · %s"
 msgstr ""
 
-#: build/block-editor.js:11
-#: build/wp-list.js:11
+#: build/block-editor.js:12
+#: build/wp-list.js:12
 msgid "See everything that runs here"
 msgstr ""
 
 #. translators: 1: where in the page, for example "inside <head>", 2: page title.
-#: build/block-editor.js:12
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/wp-list.js:13
 #, js-format
 msgid "Runs %1$s on %2$s only"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/editor.js:73
-#: build/library.js:23
-#: build/pages.js:28
-#: build/palette.js:9
-#: build/settings.js:16
-#: build/snippets.js:30
-#: build/snippets.js:36
-#: build/snippets.js:56
-#: build/tools.js:18
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/editor.js:74
+#: build/library.js:24
+#: build/pages.js:29
+#: build/palette.js:10
+#: build/settings.js:17
+#: build/snippets.js:31
+#: build/snippets.js:37
+#: build/snippets.js:57
+#: build/tools.js:19
+#: build/wp-list.js:13
 msgid "Cancel"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/editor.js:37
-#: build/editor.js:72
-#: build/files.js:13
-#: build/global.js:10
+#: build/block-editor.js:13
+#: build/editor.js:38
+#: build/editor.js:73
+#: build/files.js:14
+#: build/global.js:11
 #: build/pages.js:3
 #: build/settings.js:6
-#: build/wp-list.js:12
+#: build/wp-list.js:13
 msgid "Saving…"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/library.js:24
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/library.js:25
+#: build/wp-list.js:13
 msgid "Done"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/pages.js:27
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/pages.js:28
+#: build/wp-list.js:13
 msgid "Save page code"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/block-editor.js:15
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/block-editor.js:16
+#: build/wp-list.js:13
 msgid "Where the code goes"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/block-editor.js:15
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/block-editor.js:16
+#: build/wp-list.js:13
 msgid "has code"
 msgstr ""
 
-#: build/block-editor.js:12
-#: build/wp-list.js:12
+#: build/block-editor.js:13
+#: build/wp-list.js:13
 msgid "Prints above or below the page content."
 msgstr ""
 
 #. translators: 1: slot, for example "Head", 2: page title.
-#: build/block-editor.js:13
-#: build/block-editor.js:16
-#: build/wp-list.js:13
+#: build/block-editor.js:14
+#: build/block-editor.js:17
+#: build/wp-list.js:14
 #, js-format
 msgid "%1$s code for %2$s"
 msgstr ""
 
-#: build/block-editor.js:13
-#: build/wp-list.js:13
+#: build/block-editor.js:14
+#: build/wp-list.js:14
 msgid "Code here runs on this page only"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/block-editor.js:14
+#: build/block-editor.js:15
 #, js-format
 msgid "Runs on %s only"
 msgstr ""
 
 #. translators: %d: number of unsaved changes.
-#: build/block-editor.js:15
+#: build/block-editor.js:16
 #, js-format
 msgid "%d unsaved"
 msgstr ""
 
-#: build/block-editor.js:15
+#: build/block-editor.js:16
 msgid "The code on this page was changed outside ScriptDock, so it is not running. Look it over — updating the page approves it."
 msgstr ""
 
 #. translators: %s: page title.
-#: build/block-editor.js:17
+#: build/block-editor.js:18
 #, js-format
 msgid "Code here runs on %s only"
 msgstr ""
 
 #. translators: %d: number of unsaved changes.
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 #, js-format
 msgid "%d unsaved page code change. Update the page to save."
 msgid_plural "%d unsaved page code changes. Update the page to save."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Page code saves when you update the page."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Larger editor"
 msgstr ""
 
-#: build/block-editor.js:19
-#: build/pages.js:11
-#: build/pages.js:15
+#: build/block-editor.js:20
+#: build/pages.js:12
+#: build/pages.js:16
 msgid "Skipped"
 msgstr ""
 
-#: build/block-editor.js:19
-#: build/pages.js:15
+#: build/block-editor.js:20
+#: build/pages.js:16
 msgid "Editable"
 msgstr ""
 
-#: build/block-editor.js:19
-#: build/pages.js:11
+#: build/block-editor.js:20
+#: build/pages.js:12
 msgid "Runs"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Edit page code"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Runs on this page, in order"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "This page’s run order could not be loaded."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Nothing runs on this page."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Change in Pages"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Off on this page"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "This page’s own code is in the ScriptDock box under the content."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Full code map in ScriptDock"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "This snippet was deleted or switched off"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Nothing will show on the published page."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Choose another"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Shown on the published page"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Edit snippet ↗"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "ScriptDock Snippet"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Pick a snippet set to “Shortcode or block only”."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Snippet to show"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Choose a snippet…"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "No snippets available yet"
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Only snippets set to “Shortcode or block only” appear here."
 msgstr ""
 
-#: build/block-editor.js:19
+#: build/block-editor.js:20
 msgid "Create a snippet ↗"
 msgstr ""
 
@@ -6031,8 +6069,8 @@ msgid "Increase %s"
 msgstr ""
 
 #: build/editor.js:7
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "From"
 msgstr ""
 
@@ -6041,16 +6079,16 @@ msgid "to"
 msgstr ""
 
 #: build/editor.js:7
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "To"
 msgstr ""
 
 #: build/editor.js:7
-#: build/editor.js:21
 #: build/editor.js:22
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:23
+#: build/editor.js:48
+#: build/library.js:14
 #: build/snippets.js:2
 msgid "Loading…"
 msgstr ""
@@ -6075,7 +6113,7 @@ msgid "(needs a look)"
 msgstr ""
 
 #: build/editor.js:7
-#: build/overview.js:14
+#: build/overview.js:15
 msgid "(done)"
 msgstr ""
 
@@ -6083,1307 +6121,1307 @@ msgstr ""
 #. translators: 1: current step, 2: how many steps.
 #. translators: 1: this step, 2: how many steps there are.
 #: build/editor.js:8
-#: build/editor.js:28
-#: build/onboarding.js:13
+#: build/editor.js:29
+#: build/onboarding.js:14
 #, js-format
 msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: build/editor.js:15
-#: build/library.js:24
+#: build/editor.js:16
+#: build/library.js:25
 msgid "Read-only preview"
 msgstr ""
 
-#: build/editor.js:15
+#: build/editor.js:16
 msgid "Locked"
 msgstr ""
 
-#: build/editor.js:16
-#: build/files.js:10
-#: build/global.js:10
-#: build/library.js:16
-#: build/modules.js:13
-#: build/overview.js:13
-#: build/pages.js:10
-#: build/settings.js:13
-#: build/snippets.js:12
-#: build/tools.js:10
+#: build/editor.js:17
+#: build/files.js:11
+#: build/global.js:11
+#: build/library.js:17
+#: build/modules.js:14
+#: build/overview.js:14
+#: build/pages.js:11
+#: build/settings.js:14
+#: build/snippets.js:13
+#: build/tools.js:11
 msgid "Something went wrong. Check your connection and try again."
 msgstr ""
 
-#: build/editor.js:16
-#: build/library.js:25
+#: build/editor.js:17
+#: build/library.js:26
 msgid "Not required"
 msgstr ""
 
-#: build/editor.js:16
-#: build/editor.js:72
+#: build/editor.js:17
+#: build/editor.js:73
 msgid "Summary"
 msgstr ""
 
-#: build/editor.js:16
-#: build/editor.js:51
+#: build/editor.js:17
+#: build/editor.js:52
 msgid "In plain language"
 msgstr ""
 
-#: build/editor.js:16
+#: build/editor.js:17
 msgid "Selected"
 msgstr ""
 
-#: build/editor.js:16
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:17
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Clear all"
 msgstr ""
 
-#: build/editor.js:16
+#: build/editor.js:17
 msgid "Nothing narrowed yet — steps 2 to 4 are optional."
 msgstr ""
 
 #. translators: %d: how much content the site has.
-#: build/editor.js:17
+#: build/editor.js:18
 #, js-format
 msgid "page of %d will run this snippet"
 msgid_plural "pages of %d will run this snippet"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:17
+#: build/editor.js:18
 msgid "pages match right now"
 msgstr ""
 
-#: build/editor.js:17
+#: build/editor.js:18
 msgid "Some rules are checked as each page loads, so the real number varies."
 msgstr ""
 
 #. translators: %s: what was picked.
 #. translators: %s: page title.
-#: build/editor.js:18
-#: build/editor.js:23
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:19
+#: build/editor.js:24
+#: build/editor.js:50
+#: build/library.js:16
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
-#: build/editor.js:18
+#: build/editor.js:19
 msgid "This place runs PHP. Change the code type to PHP to use it."
 msgstr ""
 
-#: build/editor.js:18
+#: build/editor.js:19
 msgid "The block editor canvas only takes CSS and JavaScript."
 msgstr ""
 
-#: build/editor.js:18
+#: build/editor.js:19
 msgid "CSS is added as a stylesheet in the head, so it cannot sit inside a page."
 msgstr ""
 
-#: build/editor.js:18
+#: build/editor.js:19
 msgid "JavaScript is added as a script, so it cannot sit inside the text of a post."
 msgstr ""
 
 #. translators: %s: code type, for example "HTML".
-#: build/editor.js:19
+#: build/editor.js:20
 #, js-format
 msgid "%s cannot be used here."
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgctxt "stands for a paragraph number"
 msgid "N"
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:20
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Paragraph"
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "Every N posts"
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:20
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Hook name"
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:20
+#: build/editor.js:46
+#: build/library.js:12
 msgid "You place this one by hand. The shortcode appears once the snippet is saved."
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:20
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Lower runs first"
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "Every page, now and later."
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "Only on selected content"
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "Pick the pages and posts yourself."
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "Everywhere except"
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "All pages but the ones you pick."
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:30
+#: build/editor.js:20
+#: build/editor.js:31
 msgid "Categories & tags"
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:22
-#: build/editor.js:30
+#: build/editor.js:20
+#: build/editor.js:23
+#: build/editor.js:31
 msgid "Special pages"
 msgstr ""
 
-#: build/editor.js:19
-#: build/editor.js:30
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:20
+#: build/editor.js:31
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "URL rules"
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "The snippet runs on every page of the site. Pick one of the other two to narrow it down."
 msgstr ""
 
-#: build/editor.js:19
+#: build/editor.js:20
 msgid "What to pick from"
 msgstr ""
 
 #. translators: 1: content type, 2: how many there are.
-#: build/editor.js:20
+#: build/editor.js:21
 #, js-format
 msgid "Select all %1$s (%2$d)"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Includes the ones you add later. You can still pick single pages to exclude on the \"Everywhere except\" scope."
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Includes pages you add later."
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Search by title…"
 msgstr ""
 
-#: build/editor.js:20
-#: build/pages.js:11
-#: build/snippets.js:24
+#: build/editor.js:21
+#: build/pages.js:12
+#: build/snippets.js:25
 msgid "Status"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Any status"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Published"
 msgstr ""
 
-#: build/editor.js:20
-#: build/editor.js:22
-#: build/editor.js:47
-#: build/library.js:13
-#: build/pages.js:20
+#: build/editor.js:21
+#: build/editor.js:23
+#: build/editor.js:48
+#: build/library.js:14
+#: build/pages.js:21
 msgid "Draft"
 msgstr ""
 
-#: build/editor.js:20
-#: build/editor.js:22
+#: build/editor.js:21
+#: build/editor.js:23
 msgid "Pending"
 msgstr ""
 
-#: build/editor.js:20
-#: build/editor.js:22
+#: build/editor.js:21
+#: build/editor.js:23
 msgid "Private"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Author"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Any author"
 msgstr ""
 
-#: build/editor.js:20
-#: build/files.js:13
+#: build/editor.js:21
+#: build/files.js:14
 msgid "View"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "Grid"
 msgstr ""
 
-#: build/editor.js:20
+#: build/editor.js:21
 msgid "List"
 msgstr ""
 
-#: build/editor.js:20
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:21
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Nothing matches that search."
 msgstr ""
 
 #. translators: 1: how many are shown, 2: how many there are.
-#: build/editor.js:21
+#: build/editor.js:22
 #, js-format
 msgid "Showing %1$d of %2$d"
 msgstr ""
 
-#: build/editor.js:21
+#: build/editor.js:22
 msgid "Load more"
 msgstr ""
 
 #. translators: %d: how many child pages.
-#: build/editor.js:22
+#: build/editor.js:23
 #, js-format
 msgid "Include %d child page"
 msgid_plural "Include %d child pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Taxonomy"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Search terms"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Search…"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Apply to"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Posts in these terms"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Archive pages"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Both"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Match"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "URL or path"
 msgstr ""
 
-#: build/editor.js:22
 #: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "Remove this rule"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Add rule"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Test a URL"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "Matches"
 msgstr ""
 
-#: build/editor.js:22
+#: build/editor.js:23
 msgid "No match"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:25
-#: build/snippets.js:30
+#: build/editor.js:24
+#: build/editor.js:26
+#: build/snippets.js:31
 msgid "Name"
 msgstr ""
 
-#: build/editor.js:23
-#: build/overview.js:15
+#: build/editor.js:24
+#: build/overview.js:16
 msgid "Add"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "Comparison"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "Value"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Visitors"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "User roles"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Specific users"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Search people…"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:44
-#: build/editor.js:49
-#: build/library.js:10
-#: build/library.js:15
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:24
+#: build/editor.js:45
+#: build/editor.js:50
+#: build/library.js:11
+#: build/library.js:16
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Devices"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "More: browsers, operating systems"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Browsers"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Operating systems"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Language"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Languages"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Traffic source"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Came from"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Separate several with commas. Any of them matching is enough."
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "URL parameters"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Parameter"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Add a URL parameter"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Cookies"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Add a cookie"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "Amount"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Cart contains"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:24
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Search products…"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Cart contains a product from"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Search product categories…"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Either way"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Has ordered"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Has not ordered"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Custom fields, user fields and a PHP check"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Custom field on the page"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Field name"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Add a custom field"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Field on the user"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Add a user field"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "The name of a function that takes no arguments."
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "May not work with full-page caching"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "When it runs"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "No start or end."
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Custom schedule"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Pick dates, days and hours."
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Start and end"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Starts"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Ends"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Leave a box empty for no start or no end."
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:24
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Days"
 msgstr ""
 
-#: build/editor.js:23
+#: build/editor.js:24
 msgid "Days of the week"
 msgstr ""
 
-#: build/editor.js:23
-#: build/editor.js:25
+#: build/editor.js:24
+#: build/editor.js:26
 msgid "Between"
 msgstr ""
 
 #. translators: %s: the site's timezone, for example "Europe/Berlin".
 #. translators: %s: timezone name, for example "Europe/London".
-#: build/editor.js:24
-#: build/editor.js:50
-#: build/library.js:16
+#: build/editor.js:25
+#: build/editor.js:51
+#: build/library.js:17
 #, js-format
 msgid "Site timezone: %s"
 msgstr ""
 
-#: build/editor.js:24
+#: build/editor.js:25
 msgid "Every highlighted part jumps back to its step."
 msgstr ""
 
-#: build/editor.js:24
-#: build/snippets.js:42
+#: build/editor.js:25
+#: build/snippets.js:43
 msgid "Edit"
 msgstr ""
 
 #. translators: %d: priority number.
-#: build/editor.js:25
+#: build/editor.js:26
 #, js-format
 msgid "Priority %d"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "no end date"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Some pages"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Every page"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "What the rules do"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Show"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Hide"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Show this snippet when any group matches. Inside a group, every rule must match."
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Hide this snippet when any group matches. Inside a group, every rule must match."
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "OR"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "No rules in this group yet."
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "AND"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Add rule (AND)"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Add rule group"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Rules set here show as \"Custom rules\" on the review card: they cannot always be drawn as a plain sentence."
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Clear them and use the steps"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "Rule"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "not available"
 msgstr ""
 
-#: build/editor.js:25
+#: build/editor.js:26
 msgid "One per line"
 msgstr ""
 
 #. translators: 1: step number, 2: step name.
-#: build/editor.js:26
+#: build/editor.js:27
 #, js-format
 msgid "Step %1$d of 5, %2$s"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:27
+#: build/editor.js:28
 #, js-format
 msgid "Where should %s run?"
 msgstr ""
 
-#: build/editor.js:27
+#: build/editor.js:28
 msgid "this snippet"
 msgstr ""
 
-#: build/editor.js:27
+#: build/editor.js:28
 msgid "Targeting steps"
 msgstr ""
 
-#: build/editor.js:27
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:28
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Advanced rules"
 msgstr ""
 
-#: build/editor.js:27
+#: build/editor.js:28
 msgid "Back"
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Skip to review"
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Save targeting"
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Next"
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "The footer is the fastest place for tracking scripts — the page is already visible when they load."
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Picking a whole post type covers the posts you add later; picking single pages does not."
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Rules about the visitor are checked as the page is built, so they need caching to be off for those pages."
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Times follow the site timezone, not the visitor’s."
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "Leave without saving the targeting?"
 msgstr ""
 
-#: build/editor.js:28
-#: build/editor.js:72
-#: build/files.js:13
-#: build/global.js:16
-#: build/pages.js:27
-#: build/settings.js:16
+#: build/editor.js:29
+#: build/editor.js:73
+#: build/files.js:14
+#: build/global.js:17
+#: build/pages.js:28
+#: build/settings.js:17
 msgid "Keep editing"
 msgstr ""
 
-#: build/editor.js:28
-#: build/editor.js:72
-#: build/files.js:13
-#: build/global.js:16
-#: build/pages.js:27
-#: build/settings.js:16
+#: build/editor.js:29
+#: build/editor.js:73
+#: build/files.js:14
+#: build/global.js:17
+#: build/pages.js:28
+#: build/settings.js:17
 msgid "Discard changes"
 msgstr ""
 
-#: build/editor.js:28
+#: build/editor.js:29
 msgid "The changes you made here are not saved yet."
 msgstr ""
 
-#: build/editor.js:28
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:29
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Pages & content"
 msgstr ""
 
-#: build/editor.js:28
-#: build/overview.js:17
-#: build/settings.js:14
+#: build/editor.js:29
+#: build/overview.js:18
+#: build/settings.js:15
 msgid "Review"
 msgstr ""
 
 #. translators: %d: how many things are picked.
-#: build/editor.js:29
+#: build/editor.js:30
 #, js-format
 msgid "%d picked"
 msgstr ""
 
 #. translators: %d: how many rules.
-#: build/editor.js:30
+#: build/editor.js:31
 #, js-format
 msgid "%d rule"
 msgid_plural "%d rules"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "set"
 msgstr ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "Pages & posts"
 msgstr ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "with children"
 msgstr ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "Whole post types"
 msgstr ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "Rules about the visitor may not work with full-page caching. Leave these pages out of the cache, or check in JavaScript instead."
 msgstr ""
 
-#: build/editor.js:30
+#: build/editor.js:31
 msgid "This snippet has rules written in Advanced rules, so the steps cannot show them."
 msgstr ""
 
 #. translators: %s: consent category, for example "Statistics".
-#: build/editor.js:31
+#: build/editor.js:32
 #, js-format
 msgid "It also waits for %s consent, which is set on the editor’s loading card."
 msgstr ""
 
-#: build/editor.js:31
-#: build/editor.js:53
-#: build/editor.js:72
+#: build/editor.js:32
+#: build/editor.js:54
+#: build/editor.js:73
 msgid "History"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "How to compare"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Split"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Inline"
 msgstr ""
 
-#: build/editor.js:31
-#: build/editor.js:44
-#: build/global.js:12
+#: build/editor.js:32
+#: build/editor.js:45
+#: build/global.js:13
 msgid "Restoring…"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Restore this version"
 msgstr ""
 
-#: build/editor.js:31
-#: build/editor.js:39
+#: build/editor.js:32
+#: build/editor.js:40
 msgid "Approving…"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Approve the current code"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Code copied."
 msgstr ""
 
-#: build/editor.js:31
-#: build/editor.js:57
+#: build/editor.js:32
+#: build/editor.js:58
 msgid "Copied"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Copy this code"
 msgstr ""
 
-#: build/editor.js:31
-#: build/global.js:14
+#: build/editor.js:32
+#: build/global.js:15
 msgid "This code changed outside ScriptDock"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Putting back the last version you saved is the safe way out. Approve the current code only if you made the change yourself."
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Working out what changed…"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "This version"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Code now"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "What changed between this version and the code now"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Restore this version?"
 msgstr ""
 
-#: build/editor.js:31
+#: build/editor.js:32
 msgid "Keep the current code"
 msgstr ""
 
-#: build/editor.js:31
-#: build/editor.js:44
-#: build/snippets.js:41
-#: build/snippets.js:47
+#: build/editor.js:32
+#: build/editor.js:45
+#: build/snippets.js:42
+#: build/snippets.js:48
 msgid "Restore"
 msgstr ""
 
 #. translators: %s: when the version was saved, for example "2 days ago".
-#: build/editor.js:32
+#: build/editor.js:33
 #, js-format
 msgid "The code from %s replaces the code the snippet has now. The current code stays in the history, so this can be undone."
 msgstr ""
 
-#: build/editor.js:32
+#: build/editor.js:33
 msgid "Saved versions"
 msgstr ""
 
-#: build/editor.js:32
+#: build/editor.js:33
 msgid "Current"
 msgstr ""
 
-#: build/editor.js:32
+#: build/editor.js:33
 msgid "Approved after review"
 msgstr ""
 
-#: build/editor.js:32
+#: build/editor.js:33
 msgid "Same as now"
 msgstr ""
 
-#: build/editor.js:32
+#: build/editor.js:33
 msgid "No earlier versions yet. Saving the snippet keeps one."
 msgstr ""
 
-#: build/editor.js:33
+#: build/editor.js:34
 msgid "Nothing changed between this version and the code now."
 msgstr ""
 
 #. translators: 1: for example "2 lines added", 2: for example "1 line removed".
-#: build/editor.js:36
+#: build/editor.js:37
 #, js-format
 msgid "Since this version: %1$s and %2$s."
 msgstr ""
 
 #. translators: %s: for example "2 lines added".
-#: build/editor.js:37
+#: build/editor.js:38
 #, js-format
 msgid "Since this version: %s."
 msgstr ""
 
-#: build/editor.js:37
-#: build/global.js:14
+#: build/editor.js:38
+#: build/global.js:15
 msgid "Unsaved"
 msgstr ""
 
-#: build/editor.js:37
-#: build/editor.js:70
-#: build/files.js:10
-#: build/files.js:12
-#: build/settings.js:16
+#: build/editor.js:38
+#: build/editor.js:71
+#: build/files.js:11
+#: build/files.js:13
+#: build/settings.js:17
 msgid "Unsaved changes"
 msgstr ""
 
-#: build/editor.js:37
-#: build/palette.js:9
-#: build/snippets.js:37
+#: build/editor.js:38
+#: build/palette.js:10
+#: build/snippets.js:38
 msgid "Active"
 msgstr ""
 
-#: build/editor.js:37
+#: build/editor.js:38
 msgid "Code type"
 msgstr ""
 
-#: build/editor.js:37
-#: build/editor.js:63
+#: build/editor.js:38
+#: build/editor.js:64
 msgid "Back to snippets"
 msgstr ""
 
-#: build/editor.js:37
-#: build/editor.js:72
+#: build/editor.js:38
+#: build/editor.js:73
 msgid "Snippet name"
 msgstr ""
 
-#: build/editor.js:37
-#: build/editor.js:73
-#: build/snippets.js:44
-#: build/snippets.js:48
+#: build/editor.js:38
+#: build/editor.js:74
+#: build/snippets.js:45
+#: build/snippets.js:49
 msgid "Move to trash"
 msgstr ""
 
-#: build/editor.js:37
+#: build/editor.js:38
 msgid "More actions"
 msgstr ""
 
-#: build/editor.js:37
-#: build/editor.js:72
+#: build/editor.js:38
+#: build/editor.js:73
 msgid "Save snippet"
 msgstr ""
 
-#: build/editor.js:37
-#: build/global.js:10
+#: build/editor.js:38
+#: build/global.js:11
 #: build/pages.js:3
 #: build/settings.js:6
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Save"
 msgstr ""
 
-#: build/editor.js:37
+#: build/editor.js:38
 msgid "This code changed outside ScriptDock."
 msgstr ""
 
 #. translators: %s: time since, for example "2 hours ago".
-#: build/editor.js:38
+#: build/editor.js:39
 #, js-format
 msgid "This code changed outside ScriptDock %s."
 msgstr ""
 
 #. translators: 1: line number, 2: web address.
-#: build/editor.js:39
+#: build/editor.js:40
 #, js-format
 msgid "Line %1$d was added and loads a script from %2$s, a domain this snippet did not use before."
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "The snippet is paused until you approve it."
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "It stays switched off until you approve it."
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "Paused for review"
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "Approve and turn on"
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "Remove the added line"
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "Keep paused"
 msgstr ""
 
-#: build/editor.js:39
-#: build/snippets.js:13
+#: build/editor.js:40
+#: build/snippets.js:14
 msgid "Switched off after a fatal error"
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "This snippet is switched off after an error"
 msgstr ""
 
-#: build/editor.js:39
+#: build/editor.js:40
 msgid "This snippet ran into an error"
 msgstr ""
 
 #. translators: %d: line number. <message /> is the error message and <url /> the page that was loading.
-#: build/editor.js:40
+#: build/editor.js:41
 #, js-format
 msgid "<message /> on line %d, while loading <url />."
 msgstr ""
 
 #. translators: %d: line number. <message /> is the error message.
-#: build/editor.js:41
+#: build/editor.js:42
 #, js-format
 msgid "<message /> on line %d."
 msgstr ""
 
-#: build/editor.js:41
+#: build/editor.js:42
 msgid "<message />, while loading <url />."
 msgstr ""
 
-#: build/editor.js:41
+#: build/editor.js:42
 msgid "<message />."
 msgstr ""
 
 #. translators: %d: line number.
-#: build/editor.js:42
+#: build/editor.js:43
 #, js-format
 msgid "Jump to line %d"
 msgstr ""
 
-#: build/editor.js:42
+#: build/editor.js:43
 msgid "Fix the code and save, then turn it back on."
 msgstr ""
 
 #. translators: %s: library template name, for example "Google Tag Manager".
-#: build/editor.js:43
+#: build/editor.js:44
 #, js-format
 msgid "Part of %s"
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "These were added together from the library and share the same ID. Changes to one do not change the other."
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "Fill in the highlighted values."
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "Replace <tokens /> with your own ID before turning this on."
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "Test mode is on."
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "Only admins see this snippet, so you can check it on the live site first."
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "Turn off test mode"
 msgstr ""
 
-#: build/editor.js:43
+#: build/editor.js:44
 msgid "You can read this code but not change it."
 msgstr ""
 
 #. translators: %s: why PHP cannot be edited.
-#: build/editor.js:44
+#: build/editor.js:45
 #, js-format
 msgid "%s You can still switch it off."
 msgstr ""
 
-#: build/editor.js:44
+#: build/editor.js:45
 msgid "<strong>Safe mode is on for everyone.</strong> SCRIPTDOCK_SAFE_MODE is set in wp-config.php, so no snippets run anywhere while you work."
 msgstr ""
 
-#: build/editor.js:44
+#: build/editor.js:45
 msgid "<strong>Safe mode is on.</strong> Snippets are paused in your browser, so you will not see this one on the front end while you work."
 msgstr ""
 
-#: build/editor.js:44
+#: build/editor.js:45
 msgid "This snippet is in the trash. Restore it to edit it; it comes back switched off."
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Show code only to logged-in or logged-out visitors."
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Run code only on desktop, or on mobile and tablet."
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Run code on certain days of the week."
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
-#: build/modules.js:10
-#: build/snippets.js:28
+#: build/editor.js:45
+#: build/library.js:11
+#: build/modules.js:11
+#: build/snippets.js:29
 msgid "Also match pages by URL, including ones outside WordPress."
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
+#: build/editor.js:45
+#: build/library.js:11
 msgid "Pick at least one page, or choose Everywhere"
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
+#: build/editor.js:45
+#: build/library.js:11
 msgid "Targeting"
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
+#: build/editor.js:45
+#: build/library.js:11
 msgid "has a rule"
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
+#: build/editor.js:45
+#: build/library.js:11
 msgid "Manage modules"
 msgstr ""
 
-#: build/editor.js:44
-#: build/library.js:10
+#: build/editor.js:45
+#: build/library.js:11
 msgid "More targeting in Addon Modules"
 msgstr ""
 
 #. translators: %s: module names, for example "Audience, Devices".
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 #, js-format
 msgid "Rules from modules that are off still apply: %s. Turn the module back on in Addon Modules to change them, or use Advanced rules."
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Where in the page the code goes"
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "This code type cannot go here."
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "More placements"
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "More placements…"
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "Every"
 msgstr ""
 
-#: build/editor.js:45
-#: build/library.js:11
+#: build/editor.js:46
+#: build/library.js:12
 msgid "posts"
 msgstr ""
 
 #. translators: 1: hook name, 2: priority number.
-#: build/editor.js:46
-#: build/library.js:12
+#: build/editor.js:47
+#: build/library.js:13
 #, js-format
 msgid "%1$s · priority %2$d"
 msgstr ""
 
-#: build/editor.js:46
-#: build/library.js:12
+#: build/editor.js:47
+#: build/library.js:13
 msgid "These rules were set up in Advanced rules, so they are changed there. Placement and priority still work here."
 msgstr ""
 
-#: build/editor.js:46
-#: build/library.js:12
+#: build/editor.js:47
+#: build/library.js:13
 msgid "Edit advanced rules"
 msgstr ""
 
 #. translators: %d: number of other rules.
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 #, js-format
 msgid "%d more rule is set in Advanced rules. It is kept as it is."
 msgid_plural "%d more rules are set in Advanced rules. They are kept as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Scope"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Everywhere"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Only these"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "All except"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Runs on every page of the site, including pages you add later."
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Tick where it should run"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Tick where it should not run"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Product"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Search pages…"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Search posts…"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
+#: build/editor.js:48
+#: build/library.js:14
 msgid "Search categories…"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
-#: build/pages.js:16
+#: build/editor.js:48
+#: build/library.js:14
+#: build/pages.js:17
 msgid "Content type"
 msgstr ""
 
-#: build/editor.js:47
-#: build/library.js:13
-#: build/pages.js:16
+#: build/editor.js:48
+#: build/library.js:14
+#: build/pages.js:17
 msgid "Search content"
 msgstr ""
 
 #. translators: %d: number of pages picked.
 #. translators: %d: number of selected snippets.
-#: build/editor.js:48
-#: build/library.js:14
+#: build/editor.js:49
+#: build/library.js:15
 #: build/snippets.js:3
 #, js-format
 msgid "%d selected"
@@ -7391,696 +7429,696 @@ msgid_plural "%d selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:48
-#: build/library.js:14
+#: build/editor.js:49
+#: build/library.js:15
 msgid "Nothing selected yet"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Who sees it"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Mobile and tablet"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Caching:"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "device rules may not work if your site uses full-page caching."
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Mon"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Tue"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Wed"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Thu"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Fri"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Sat"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Sun"
 msgstr ""
 
-#: build/editor.js:49
-#: build/library.js:15
+#: build/editor.js:50
+#: build/library.js:16
 msgid "Certain days"
 msgstr ""
 
-#: build/editor.js:50
-#: build/library.js:16
+#: build/editor.js:51
+#: build/library.js:17
 msgid "Also match URLs starting with"
 msgstr ""
 
-#: build/editor.js:50
-#: build/library.js:16
+#: build/editor.js:51
+#: build/library.js:17
 msgid "URL starts with"
 msgstr ""
 
-#: build/editor.js:50
-#: build/library.js:16
+#: build/editor.js:51
+#: build/library.js:17
 msgid "It already runs everywhere. Choose Only these or All except under Where it runs for this to count."
 msgstr ""
 
-#: build/editor.js:50
+#: build/editor.js:51
 msgid "Only admins see it while test mode is on."
 msgstr ""
 
-#: build/editor.js:50
+#: build/editor.js:51
 msgid "It is switched off."
 msgstr ""
 
 #. translators: %d: estimated number of pages.
-#: build/editor.js:51
+#: build/editor.js:52
 #, js-format
 msgid "≈ %d"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "page matches today"
 msgid_plural "pages match today"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "pages match today"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Not shown on front-end pages"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "See in Pages"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Only for JavaScript loaded as a file."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Loading"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Output"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "A cached file can be reused between pages."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Inline in the page"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "As a cached file"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Load strategy"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Normal"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Loads in place, in order."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Defer"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Waits until the page is parsed."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Async"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Loads alongside the page."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "After everything else is done."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Faster"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "After the first scroll or tap."
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Fastest"
 msgstr ""
 
-#: build/editor.js:51
+#: build/editor.js:52
 msgid "Cookie consent"
 msgstr ""
 
 #. translators: %s: consent plugin name, for example "Complianz".
-#: build/editor.js:52
+#: build/editor.js:53
 #, js-format
 msgid "%s detected — categories map automatically"
 msgstr ""
 
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "Your consent plugin decides when it loads."
 msgstr ""
 
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "No consent plugin found, so code that waits for consent loads right away."
 msgstr ""
 
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "Details"
 msgstr ""
 
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "Description"
 msgstr ""
 
-#: build/editor.js:52
+#: build/editor.js:53
 msgid "What this snippet does, for your future self"
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/editor.js:53
+#: build/editor.js:54
 #, js-format
 msgid "Remove tag %s"
 msgstr ""
 
-#: build/editor.js:53
-#: build/snippets.js:31
+#: build/editor.js:54
+#: build/snippets.js:32
 msgid "Add tag"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Add a tag, press Enter"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Only admins see the snippet on the live site."
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Signed · unchanged"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Needs review · changed outside ScriptDock"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Signed when you save"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Tamper protection is off"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Needs review · imported"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Runs the saved code once and shows what it prints."
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Save your changes first: Run now uses the saved code."
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Run now"
 msgstr ""
 
-#: build/editor.js:53
+#: build/editor.js:54
 msgid "Running…"
 msgstr ""
 
 #. translators: %d: number of saved versions.
-#: build/editor.js:54
+#: build/editor.js:55
 #, js-format
 msgid "%d version"
 msgid_plural "%d versions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "No versions yet"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Open history"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Modules on"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "None yet. Placement and pages are always available."
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Options"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Replace smart tags"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Swap {{page_title}} and other tags for their real values"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Run shortcodes in this HTML"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Other plugins’ shortcodes will work"
 msgstr ""
 
-#: build/editor.js:54
+#: build/editor.js:55
 msgid "Ran"
 msgstr ""
 
 #. translators: %d: milliseconds.
-#: build/editor.js:55
+#: build/editor.js:56
 #, js-format
 msgid "Ran in %d ms"
 msgstr ""
 
 #. translators: %s: seconds, for example "1.4".
-#: build/editor.js:56
+#: build/editor.js:57
 #, js-format
 msgid "Ran in %ss"
 msgstr ""
 
-#: build/editor.js:56
+#: build/editor.js:57
 msgid "(no output)"
 msgstr ""
 
-#: build/editor.js:56
+#: build/editor.js:57
 msgid "Run output"
 msgstr ""
 
-#: build/editor.js:56
+#: build/editor.js:57
 msgid "It stopped with an error"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:57
+#: build/editor.js:58
 #, js-format
 msgid "%s · on demand"
 msgstr ""
 
-#: build/editor.js:57
+#: build/editor.js:58
 msgid "Output copied."
 msgstr ""
 
-#: build/editor.js:57
+#: build/editor.js:58
 msgid "Close the output"
 msgstr ""
 
-#: build/editor.js:57
-#: build/snippets.js:18
+#: build/editor.js:58
+#: build/snippets.js:19
 msgid "Just now"
 msgstr ""
 
 #. translators: %d: number of minutes.
-#: build/editor.js:59
-#: build/snippets.js:20
+#: build/editor.js:60
+#: build/snippets.js:21
 #, js-format
 msgid "%d min ago"
 msgstr ""
 
 #. translators: %d: number of hours.
-#: build/editor.js:60
-#: build/snippets.js:21
+#: build/editor.js:61
+#: build/snippets.js:22
 #, js-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/editor.js:60
-#: build/snippets.js:21
+#: build/editor.js:61
+#: build/snippets.js:22
 msgid "Yesterday"
 msgstr ""
 
 #. translators: %d: number of days.
-#: build/editor.js:62
-#: build/snippets.js:23
+#: build/editor.js:63
+#: build/snippets.js:24
 #, js-format
 msgid "%d days ago"
 msgstr ""
 
 #. translators: %d: number of weeks.
-#: build/editor.js:63
-#: build/snippets.js:24
+#: build/editor.js:64
+#: build/snippets.js:25
 #, js-format
 msgid "%d weeks ago"
 msgstr ""
 
-#: build/editor.js:63
+#: build/editor.js:64
 msgid "This snippet does not exist"
 msgstr ""
 
-#: build/editor.js:63
+#: build/editor.js:64
 msgid "It may have been deleted permanently, or the link is wrong."
 msgstr ""
 
 #. translators: %d: line number.
-#: build/editor.js:64
+#: build/editor.js:65
 #, js-format
 msgid "Fix the problem on line %d before saving"
 msgstr ""
 
-#: build/editor.js:64
+#: build/editor.js:65
 msgid "Give the snippet a name first"
 msgstr ""
 
-#: build/editor.js:65
+#: build/editor.js:66
 msgid "Saved as a copy. The original is unchanged."
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:66
+#: build/editor.js:67
 #, js-format
 msgid "“%s” created"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:67
+#: build/editor.js:68
 #, js-format
 msgid "“%s” saved"
 msgstr ""
 
-#: build/editor.js:67
+#: build/editor.js:68
 msgid "Saved, but left switched off: it crashed when ScriptDock tested it."
 msgstr ""
 
-#: build/editor.js:67
-#: build/pages.js:22
-#: build/snippets.js:37
+#: build/editor.js:68
+#: build/pages.js:23
+#: build/snippets.js:38
 msgid "Retry"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:68
+#: build/editor.js:69
 #, js-format
 msgid "Approved. “%s” is running again"
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Save & deactivate"
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Save as copy"
 msgstr ""
 
-#: build/editor.js:68
-#: build/snippets.js:42
+#: build/editor.js:69
+#: build/snippets.js:43
 msgid "Duplicate"
 msgstr ""
 
-#: build/editor.js:68
-#: build/snippets.js:48
-#: build/tools.js:14
+#: build/editor.js:69
+#: build/snippets.js:49
+#: build/tools.js:15
 msgid "Export"
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Copy shortcode"
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Shortcode copied."
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Couldn’t copy. Select the shortcode and copy it yourself."
 msgstr ""
 
-#: build/editor.js:68
+#: build/editor.js:69
 msgid "Switched off."
 msgstr ""
 
 #. translators: 1: line number, 2: what is wrong.
-#: build/editor.js:69
+#: build/editor.js:70
 #, js-format
 msgid "line %1$d: %2$s"
 msgstr ""
 
 #. translators: %s: why it cannot be saved, such as which line has a problem.
-#: build/editor.js:70
+#: build/editor.js:71
 #, js-format
 msgid "Can’t save: %s"
 msgstr ""
 
-#: build/editor.js:70
+#: build/editor.js:71
 msgid "Not saved yet"
 msgstr ""
 
 #. translators: %s: when, for example "2 min ago".
-#: build/editor.js:71
+#: build/editor.js:72
 #, js-format
 msgid "Saved %s"
 msgstr ""
 
-#: build/editor.js:71
+#: build/editor.js:72
 msgid "Save the snippet first."
 msgstr ""
 
-#: build/editor.js:71
+#: build/editor.js:72
 msgid "It changed outside ScriptDock. Approve the code before you run it."
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:72
+#: build/editor.js:73
 #, js-format
 msgid "Edit snippet: %s"
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Restored. It is switched off."
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Line removed. Approve to save and turn it on."
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Paste your HTML here. For example:"
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Smart tags work here too:"
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Paste your CSS here. For example:"
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Runs in a <script> tag, so no wrapper is needed."
 msgstr ""
 
-#: build/editor.js:72
+#: build/editor.js:73
 msgid "Example: shorter excerpts."
 msgstr ""
 
-#: build/editor.js:72
-#: build/files.js:13
-#: build/global.js:16
-#: build/pages.js:27
-#: build/settings.js:16
+#: build/editor.js:73
+#: build/files.js:14
+#: build/global.js:17
+#: build/pages.js:28
+#: build/settings.js:17
 msgid "Discard unsaved changes?"
 msgstr ""
 
-#: build/editor.js:72
-#: build/files.js:13
-#: build/global.js:16
-#: build/pages.js:27
-#: build/settings.js:16
+#: build/editor.js:73
+#: build/files.js:14
+#: build/global.js:17
+#: build/pages.js:28
+#: build/settings.js:17
 msgid "You have changes that are not saved yet. If you leave now, they are lost."
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/editor.js:73
+#: build/editor.js:74
 #, js-format
 msgid "Move “%s” to trash?"
 msgstr ""
 
-#: build/editor.js:73
+#: build/editor.js:74
 msgid "It stops running right away. You can restore it from Trash."
 msgstr ""
 
-#: build/editor.js:73
+#: build/editor.js:74
 msgid "Restored."
 msgstr ""
 
-#: build/files.js:10
+#: build/files.js:11
 msgid "Off. Turn it on to serve this file."
 msgstr ""
 
-#: build/files.js:10
+#: build/files.js:11
 msgid "A file on the server is answering instead."
 msgstr ""
 
 #. translators: %s: where the file is served, for example "lumen.coffee/ads.txt".
-#: build/files.js:11
+#: build/files.js:12
 #, js-format
 msgid "Live at %s"
 msgstr ""
 
-#: build/files.js:11
+#: build/files.js:12
 msgid "Plain-text files served from the root of your site, without FTP."
 msgstr ""
 
-#: build/files.js:11
+#: build/files.js:12
 msgid "WordPress is in a subfolder"
 msgstr ""
 
 #. translators: %s: the folder WordPress is installed in, for example "/blog".
-#: build/files.js:12
+#: build/files.js:13
 #, js-format
 msgid "This site runs from %s, so crawlers look for these files at the domain root, where ScriptDock cannot serve them. Put real files there instead."
 msgstr ""
 
-#: build/files.js:12
+#: build/files.js:13
 msgid "Files"
 msgstr ""
 
-#: build/files.js:12
+#: build/files.js:13
 msgid "Live"
 msgstr ""
 
-#: build/files.js:12
+#: build/files.js:13
 msgid "Server file"
 msgstr ""
 
-#: build/files.js:12
-#: build/modules.js:13
-#: build/settings.js:14
+#: build/files.js:13
+#: build/modules.js:14
+#: build/settings.js:15
 msgid "Off"
 msgstr ""
 
-#: build/files.js:12
+#: build/files.js:13
 msgid "Serve this file"
 msgstr ""
 
 #. translators: %s: the file's path, for example "/ads.txt".
-#: build/files.js:13
+#: build/files.js:14
 #, js-format
 msgid "A real file already sits at %s on the server, and that one is served. Remove it to use this one."
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "WordPress is set to ask search engines not to index this site, so robots.txt says so too."
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "How these rules are used"
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "Add to WordPress rules"
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "Replace them"
 msgstr ""
 
-#: build/files.js:13
-#: build/pages.js:27
+#: build/files.js:14
+#: build/pages.js:28
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "Insert example"
 msgstr ""
 
-#: build/files.js:13
-#: build/global.js:10
+#: build/files.js:14
+#: build/global.js:11
 #: build/pages.js:3
 #: build/settings.js:6
 msgid "Discard"
 msgstr ""
 
-#: build/files.js:13
+#: build/files.js:14
 msgid "Save file"
 msgstr ""
 
-#: build/global.js:10
+#: build/global.js:11
 #: build/pages.js:3
 #: build/settings.js:6
 msgid "⌘S to save"
 msgstr ""
 
-#: build/global.js:10
+#: build/global.js:11
 #: build/pages.js:3
 #: build/settings.js:6
 msgid "Ctrl+S to save"
 msgstr ""
 
-#: build/global.js:10
+#: build/global.js:11
 msgid "Save or discard your changes first"
 msgstr ""
 
-#: build/global.js:10
+#: build/global.js:11
 msgid "Fix the problems before saving"
 msgstr ""
 
-#: build/global.js:10
+#: build/global.js:11
 msgid "All global code saved"
 msgstr ""
 
 #. translators: %d: number of problems.
-#: build/global.js:11
-#: build/pages.js:21
-#: build/pages.js:25
+#: build/global.js:12
+#: build/pages.js:22
+#: build/pages.js:26
 #, js-format
 msgid "Fix %d problem before saving"
 msgid_plural "Fix %d problems before saving"
@@ -8088,297 +8126,297 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of unsaved changes.
-#: build/global.js:12
-#: build/pages.js:26
+#: build/global.js:13
+#: build/pages.js:27
 #, js-format
 msgid "%d unsaved change"
 msgid_plural "%d unsaved changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/global.js:12
+#: build/global.js:13
 msgid "Code here runs on every page of the site, before or after your snippets. To see it next to page code, open a page in Pages."
 msgstr ""
 
-#: build/global.js:12
+#: build/global.js:13
 msgid "See it in Pages"
 msgstr ""
 
-#: build/global.js:12
+#: build/global.js:13
 msgid "An import replaced this code"
 msgstr ""
 
-#: build/global.js:12
+#: build/global.js:13
 msgid "Restore the code from before"
 msgstr ""
 
-#: build/global.js:12
+#: build/global.js:13
 msgid "Keep the imported code"
 msgstr ""
 
 #. translators: 1: time since, for example "2 minutes ago", 2: person's name.
-#: build/global.js:13
+#: build/global.js:14
 #, js-format
 msgid "%1$s, by %2$s. The code from before was kept, so you can put it back."
 msgstr ""
 
 #. translators: %s: time since, for example "2 minutes ago".
-#: build/global.js:14
+#: build/global.js:15
 #, js-format
 msgid "%s. The code from before was kept, so you can put it back."
 msgstr ""
 
-#: build/global.js:14
+#: build/global.js:15
 msgid "It is not being printed until you look at it. Saving here approves the code as it stands."
 msgstr ""
 
 #. translators: %s: area name, for example "Header".
-#: build/global.js:15
+#: build/global.js:16
 #, js-format
 msgid "%s code"
 msgstr ""
 
-#: build/global.js:15
-#: build/overview.js:13
+#: build/global.js:16
+#: build/overview.js:14
 msgid "Nothing here yet"
 msgstr ""
 
-#: build/global.js:16
+#: build/global.js:17
 msgid "Save global code"
 msgstr ""
 
 #. translators: 1: placements, for example "Site header + After opening body", 2: pages, for example "entire site".
-#: build/library.js:17
+#: build/library.js:18
 #, js-format
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: build/library.js:17
+#: build/library.js:18
 msgid "no pages picked yet"
 msgstr ""
 
-#: build/library.js:17
+#: build/library.js:18
 msgid "entire site"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/library.js:18
+#: build/library.js:19
 #, js-format
 msgid "every page except %s"
 msgstr ""
 
 #. translators: %d: number of pages.
-#: build/library.js:19
+#: build/library.js:20
 #, js-format
 msgid "every page except %d pages"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/library.js:20
+#: build/library.js:21
 #, js-format
 msgid "only %s"
 msgstr ""
 
 #. translators: %d: number of pages.
-#: build/library.js:21
+#: build/library.js:22
 #, js-format
 msgid "only %d pages"
 msgstr ""
 
-#: build/library.js:21
+#: build/library.js:22
 msgid "The recommended setup"
 msgstr ""
 
-#: build/library.js:21
+#: build/library.js:22
 msgid "Customized"
 msgstr ""
 
 #. translators: %s: library category, for example "Analytics & pixels".
-#: build/library.js:22
+#: build/library.js:23
 #, js-format
 msgid "From the library · %s"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/library.js:23
+#: build/library.js:24
 #, js-format
 msgid "This adds %d snippet."
 msgid_plural "This adds %d snippets."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/library.js:23
+#: build/library.js:24
 msgid "Open both in the editor instead"
 msgstr ""
 
-#: build/library.js:23
+#: build/library.js:24
 msgid "Open in the editor instead"
 msgstr ""
 
-#: build/library.js:23
+#: build/library.js:24
 msgid "Adding…"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/library.js:24
+#: build/library.js:25
 #, js-format
 msgid "Add %d snippets"
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Add snippet"
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "The code it adds"
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Highlighted parts are filled in from the fields on the right. You can edit the whole snippet after adding it."
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Nothing to fill in. You can still change the code after adding it."
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Use recommended"
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Snippet part"
 msgstr ""
 
-#: build/library.js:24
+#: build/library.js:25
 msgid "Customize"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/library.js:25
+#: build/library.js:26
 #, js-format
 msgid "This adds %d snippets:"
 msgstr ""
 
-#: build/library.js:25
+#: build/library.js:26
 msgid "Ready to go. No IDs needed."
 msgstr ""
 
-#: build/library.js:25
+#: build/library.js:26
 msgid "Wait for cookie consent"
 msgstr ""
 
-#: build/library.js:25
+#: build/library.js:26
 msgid "Activate now"
 msgstr ""
 
-#: build/library.js:25
+#: build/library.js:26
 msgid "Starts running as soon as you add it"
 msgstr ""
 
-#: build/library.js:25
+#: build/library.js:26
 msgid "Added switched off. Turn it on later."
 msgstr ""
 
 #. translators: %s: an example of the format, for example "G-XXXXXXXXXX".
-#: build/library.js:26
+#: build/library.js:27
 #, js-format
 msgid "Use the format %s"
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Waits until the visitor accepts marketing cookies in your consent plugin."
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Waits until the visitor accepts statistics cookies in your consent plugin."
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "No consent plugin with the WP Consent API was found, so code runs straight away."
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Runs for every visitor, without waiting for consent."
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Ready-made snippets. Fill in your IDs, pick where it runs, and add it in one step."
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Search the library"
 msgstr ""
 
-#: build/library.js:26
+#: build/library.js:27
 msgid "Search the library…"
 msgstr ""
 
 #. translators: %s: what was searched for.
-#: build/library.js:27
+#: build/library.js:28
 #, js-format
 msgid "Nothing matches “%s”"
 msgstr ""
 
-#: build/library.js:27
+#: build/library.js:28
 msgid "The library covers the most common needs. For anything else, write it yourself. A blank HTML snippet takes a minute."
 msgstr ""
 
-#: build/library.js:27
+#: build/library.js:28
 msgid "Clear search"
 msgstr ""
 
-#: build/library.js:27
+#: build/library.js:28
 msgid "Templates"
 msgstr ""
 
-#: build/library.js:27
+#: build/library.js:28
 #: build/overview.js:4
-#: build/overview.js:15
+#: build/overview.js:16
 msgid "Added"
 msgstr ""
 
 #. translators: %s: template name.
-#: build/library.js:28
+#: build/library.js:29
 #, js-format
 msgid "Use %s"
 msgstr ""
 
-#: build/library.js:28
+#: build/library.js:29
 msgid "Use"
 msgstr ""
 
-#: build/modules.js:10
+#: build/modules.js:11
 msgid "Placement and pages are always there. Turn on a module to add its tab under the code editor. Changes apply straight away."
 msgstr ""
 
 #. translators: 1: modules on, 2: all modules.
-#: build/modules.js:11
+#: build/modules.js:12
 #, js-format
 msgid "%1$d of %2$d on"
 msgstr ""
 
-#: build/modules.js:11
+#: build/modules.js:12
 msgid "Open a snippet to see the tabs"
 msgstr ""
 
 #. translators: %s: module name, for example "Audience".
-#: build/modules.js:12
+#: build/modules.js:13
 #, js-format
 msgid "%s turned on. Open a snippet to see its tab."
 msgstr ""
 
 #. translators: %s: module name, for example "Audience".
-#: build/modules.js:13
+#: build/modules.js:14
 #, js-format
 msgid "%s turned off"
 msgstr ""
 
-#: build/modules.js:13
+#: build/modules.js:14
 msgid "On · adds a tab in the editor"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/modules.js:14
+#: build/modules.js:15
 #, js-format
 msgid "Rules in <a>%d snippet</a> keep running."
 msgid_plural "Rules in <a>%d snippets</a> keep running."
@@ -8386,148 +8424,148 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 #, js-format
 msgid "%d snippet found on this site"
 msgid_plural "%d snippets found on this site"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "A file from another site"
 msgstr ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "JSON export from ScriptDock, WPCode or Code Snippets"
 msgstr ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "Start fresh"
 msgstr ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "Skip importing for now"
 msgstr ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "Start with a blank snippet or pick one from the library."
 msgstr ""
 
-#: build/onboarding.js:11
+#: build/onboarding.js:12
 msgid "Create your first snippet"
 msgstr ""
 
 #. translators: 1: number of snippets, 2: plugin name, for example "WPCode".
-#: build/onboarding.js:12
+#: build/onboarding.js:13
 #, js-format
 msgid "Your %1$d %2$s snippet is ready to review. It comes in switched off, so nothing changes until you turn it on."
 msgid_plural "Your %1$d %2$s snippets are ready to review. They come in switched off, so nothing changes until you turn them on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/onboarding.js:12
+#: build/onboarding.js:13
 msgid "Review imported snippets"
 msgstr ""
 
-#: build/onboarding.js:12
+#: build/onboarding.js:13
 msgid "Pick your export file on the Import & Export screen. Everything comes in switched off."
 msgstr ""
 
-#: build/onboarding.js:12
+#: build/onboarding.js:13
 msgid "Choose a file"
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "Welcome to ScriptDock"
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "Every tracking tag, style tweak and PHP hook on your site lives here. ScriptDock checks code before it goes live and switches off anything that breaks the site."
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "Code that runs site-wide or on pages you pick."
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "Everything that runs on one page, in load order."
 msgstr ""
 
-#: build/onboarding.js:13
-#: build/settings.js:13
+#: build/onboarding.js:14
+#: build/settings.js:14
 msgid "Safe mode"
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "One switch that stops all snippets at once."
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "If a snippet ever locks you out of the admin, open this link. It turns on safe mode so you can log in and fix things. Keep it in your password manager."
 msgstr ""
 
-#: build/onboarding.js:13
-#: build/settings.js:13
+#: build/onboarding.js:14
+#: build/settings.js:14
 msgid "Safe mode link copied"
 msgstr ""
 
-#: build/onboarding.js:13
-#: build/settings.js:13
+#: build/onboarding.js:14
+#: build/settings.js:14
 msgid "The link could not be copied. Select it and copy it yourself."
 msgstr ""
 
-#: build/onboarding.js:13
-#: build/settings.js:13
+#: build/onboarding.js:14
+#: build/settings.js:14
 msgid "Copy link"
 msgstr ""
 
-#: build/onboarding.js:13
+#: build/onboarding.js:14
 msgid "The email could not be sent."
 msgstr ""
 
 #. translators: %s: email address.
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 #, js-format
 msgid "Email it to me at %s"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Bring your snippets"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Copy code over from another plugin. It arrives switched off."
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Import from"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "You’re ready"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Skip setup"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Get started"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "I’ve saved it"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Continue"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Go to Overview"
 msgstr ""
 
-#: build/onboarding.js:14
+#: build/onboarding.js:15
 msgid "Finishing…"
 msgstr ""
 
@@ -8546,757 +8584,757 @@ msgid "Open snippet"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/overview.js:12
+#: build/overview.js:13
 #, js-format
 msgid "“%s” is running."
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/overview.js:13
+#: build/overview.js:14
 #, js-format
 msgid "“%s” is switched off."
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Your site’s code,"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "in control"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Needs attention"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Snippets at a glance"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Add your first snippet, or start from one of the ready-made ones. Nothing is downloaded: the library ships with the plugin."
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Browse library"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Recently edited"
 msgstr ""
 
-#: build/overview.js:13
-#: build/tools.js:15
+#: build/overview.js:14
+#: build/tools.js:16
 msgid "All snippets"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Recent problems"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Quick actions"
 msgstr ""
 
-#: build/overview.js:13
-#: build/snippets.js:37
-#: build/tools.js:10
+#: build/overview.js:14
+#: build/snippets.js:38
+#: build/tools.js:11
 msgid "Import"
 msgstr ""
 
-#: build/overview.js:13
+#: build/overview.js:14
 msgid "Getting started"
 msgstr ""
 
 #. translators: 1: steps done, 2: steps in all.
-#: build/overview.js:14
+#: build/overview.js:15
 #, js-format
 msgid "%1$d of %2$d done"
 msgstr ""
 
-#: build/overview.js:14
+#: build/overview.js:15
 msgid "Speed tip"
 msgstr ""
 
-#: build/overview.js:14
+#: build/overview.js:15
 msgid "From the library"
 msgstr ""
 
 #. translators: %d: number of templates.
-#: build/overview.js:15
+#: build/overview.js:16
 #, js-format
 msgid "%d ready-made snippet ships with the plugin. Nothing is downloaded."
 msgid_plural "%d ready-made snippets ship with the plugin. Nothing is downloaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/overview.js:15
+#: build/overview.js:16
 msgid "Browse all"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/overview.js:16
+#: build/overview.js:17
 #, js-format
 msgid "Switch “%s” on or off"
 msgstr ""
 
 #. translators: %s: how long ago, for example "1 hour ago".
-#: build/overview.js:17
+#: build/overview.js:18
 #, js-format
 msgid "Code changed outside ScriptDock · %s"
 msgstr ""
 
-#: build/overview.js:17
+#: build/overview.js:18
 msgid "Fix"
 msgstr ""
 
 #. translators: %d: line number.
-#: build/overview.js:18
+#: build/overview.js:19
 #, js-format
 msgid "Fatal error on line %d"
 msgstr ""
 
-#: build/overview.js:18
+#: build/overview.js:19
 msgid "Fatal error"
 msgstr ""
 
 #. translators: 1: what went wrong, 2: how long ago.
-#: build/overview.js:19
+#: build/overview.js:20
 #, js-format
 msgid "%1$s · switched off %2$s"
 msgstr ""
 
 #. translators: %d: how many steps are left.
-#: build/overview.js:20
+#: build/overview.js:21
 #, js-format
 msgid "%d step left."
 msgid_plural "%d steps left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/pages.js:10
+#: build/pages.js:11
 msgid "around the page content"
 msgstr ""
 
 #. translators: %d: number of blocks.
-#: build/pages.js:11
+#: build/pages.js:12
 #, js-format
 msgid "%d block"
 msgid_plural "%d blocks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Nothing here"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Block"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Source"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Page content renders here"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "No head code for this page"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "No body open code for this page"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "No content code for this page"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "No footer code for this page"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "+ Add code"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Global"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "This page"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Edit it in Header & Footer."
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Edit in Header & Footer"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Saves with this page."
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Only used on this page, so you can edit it here. Saving updates the snippet."
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Snippet settings"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Edit it in the snippet."
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "unsaved"
 msgstr ""
 
-#: build/pages.js:11
+#: build/pages.js:12
 msgid "Turn off on this page"
 msgstr ""
 
 #. translators: %s: why the block does not run, for example "the snippet is turned off".
-#: build/pages.js:12
+#: build/pages.js:13
 #, js-format
 msgid "Not running here: %s."
 msgstr ""
 
-#: build/pages.js:12
+#: build/pages.js:13
 msgid "Turn back on"
 msgstr ""
 
-#: build/pages.js:12
+#: build/pages.js:13
 msgid "Runs only for:"
 msgstr ""
 
 #. translators: %s: block name, for example "Head code".
-#: build/pages.js:13
+#: build/pages.js:14
 #, js-format
 msgid "<!-- %s for this page -->"
 msgstr ""
 
 #. translators: %d: number of conditional blocks.
-#: build/pages.js:15
+#: build/pages.js:16
 #, js-format
 msgid "Includes %d conditional"
 msgstr ""
 
-#: build/pages.js:15
+#: build/pages.js:16
 msgid "Choose content"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/pages.js:16
+#: build/pages.js:17
 #, js-format
 msgid "On %s"
 msgstr ""
 
 #. translators: %s: content type, for example "pages".
-#: build/pages.js:17
+#: build/pages.js:18
 #, js-format
 msgid "Search %s…"
 msgstr ""
 
-#: build/pages.js:17
+#: build/pages.js:18
 msgid "Only with code"
 msgstr ""
 
 #. translators: 1: items with code, 2: all items.
-#: build/pages.js:18
+#: build/pages.js:19
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: build/pages.js:18
+#: build/pages.js:19
 msgid "Counts page code and targeted snippets. Global and site-wide code runs everywhere, so it isn’t counted."
 msgstr ""
 
-#: build/pages.js:20
+#: build/pages.js:21
 msgid "Nothing matches"
 msgstr ""
 
-#: build/pages.js:20
+#: build/pages.js:21
 msgid "Try another word, or turn off “Only with code”."
 msgstr ""
 
 #. translators: %s: page title.
-#: build/pages.js:22
-#: build/wp-list.js:17
+#: build/pages.js:23
+#: build/wp-list.js:18
 #, js-format
 msgid "Page code saved on %s"
 msgstr ""
 
 #. translators: 1: snippet title, 2: page title.
-#: build/pages.js:23
+#: build/pages.js:24
 #, js-format
 msgid "“%1$s” turned off on %2$s"
 msgstr ""
 
 #. translators: 1: snippet title, 2: page title.
-#: build/pages.js:24
+#: build/pages.js:25
 #, js-format
 msgid "“%1$s” turned back on on %2$s"
 msgstr ""
 
-#: build/pages.js:24
+#: build/pages.js:25
 msgid "All page code saved"
 msgstr ""
 
-#: build/pages.js:26
+#: build/pages.js:27
 msgid "Everything that runs on this page"
 msgstr ""
 
 #. translators: %s: content type, for example "Page".
-#: build/pages.js:27
+#: build/pages.js:28
 #, js-format
 msgid "%s · Draft"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Edit in WordPress"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "View page"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Jump to position"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "unsaved changes"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Show skipped"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Show code"
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Safe mode is on, so nothing below runs for you right now."
 msgstr ""
 
-#: build/pages.js:27
+#: build/pages.js:28
 msgid "Test as me"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/pages.js:28
+#: build/pages.js:29
 #, js-format
 msgid "Turn off “%s” on this page?"
 msgstr ""
 
-#: build/pages.js:28
-#: build/snippets.js:47
+#: build/pages.js:29
+#: build/snippets.js:48
 msgid "Turn off"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/pages.js:29
+#: build/pages.js:30
 #, js-format
 msgid "It stops running on %s and keeps running everywhere else. You can turn it back on here at any time."
 msgstr ""
 
-#: build/pages.js:29
+#: build/pages.js:30
 msgid "There is nothing to show yet. Pages, posts and products appear here once page code is switched on for them in Settings."
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Go to"
 msgstr ""
 
-#: build/palette.js:9
-#: build/snippets.js:24
+#: build/palette.js:10
+#: build/snippets.js:25
 msgid "Actions"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Screen"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Turn off safe mode"
 msgstr ""
 
-#: build/palette.js:9
-#: build/settings.js:16
+#: build/palette.js:10
+#: build/settings.js:17
 msgid "Turn on safe mode"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "this browser"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Export snippets"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Search snippets and commands"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Search screens, snippets and pages…"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Results"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Searching…"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "Nothing matches that. Try a snippet or page name, or “library”, “export”, “safe mode”."
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgctxt "keyboard keys"
 msgid "↑↓"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "navigate"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgctxt "the enter key"
 msgid "↵"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "open"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgctxt "the escape key"
 msgid "esc"
 msgstr ""
 
-#: build/palette.js:9
+#: build/palette.js:10
 msgid "close"
 msgstr ""
 
-#: build/palette.js:9
-#: build/settings.js:16
+#: build/palette.js:10
+#: build/settings.js:17
 msgid "Stop all snippets for every visitor?"
 msgstr ""
 
-#: build/palette.js:9
-#: build/settings.js:16
+#: build/palette.js:10
+#: build/settings.js:17
 msgid "Analytics and other tracking stop too."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Settings saved"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Small"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Medium"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Large"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "How ScriptDock protects your site and who can use it."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Safety"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Forced on for everyone by SCRIPTDOCK_SAFE_MODE in wp-config.php."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Stops snippets for every visitor until you turn it off."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Secret safe mode link"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Opens the site with snippets off for your browser only, so you can fix it. Keep it somewhere outside the site."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Try the link"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Switch off snippets that cause a fatal error"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "The site stays up and the snippet is flagged on Overview."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Auto disable"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Email me when something breaks"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Send a test"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Alert email"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Email alerts"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Editor"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Start new snippets in test mode"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Only admins see them until you turn test mode off."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Test mode default"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Wrap long lines"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Code size"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Access"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Settings and Addon Modules stay with administrators."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Administrators"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Always have full access."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Always on"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Editors"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Can edit HTML, CSS and JavaScript. Never PHP."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Shop managers"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "The same as editors: HTML, CSS and JavaScript. Never PHP."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Data"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Keep snippets if ScriptDock is deleted"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Turn off to remove every snippet and setting on uninstall."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Keep data"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Welcome tour"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Show the four setup steps again."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Start again"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Admin bar, page code, performance, editor theme, history, and how the site is protected."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Admin bar inspector"
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Shows which snippets ran on the page you are looking at, for admins only."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Which content types get their own page code, in Pages and when editing them."
 msgstr ""
 
-#: build/settings.js:13
+#: build/settings.js:14
 msgid "Serve CSS and JS as files"
 msgstr ""
 
 #. translators: %s: folder the files are written to.
-#: build/settings.js:14
+#: build/settings.js:15
 #, js-format
 msgid "Files load faster than inline code and can be cached by the browser. Written to %s."
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Serve as files"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Minify CSS"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Strips comments and spacing from CSS snippets as they are served."
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Editor theme"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "The default for everyone; each person can switch it in the editor."
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Light"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Dark"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Versions to keep"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Older versions stay in a snippet’s history so you can put them back."
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Versions"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "New safe mode link"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Makes a new secret link; the old one stops working. To force safe mode from wp-config.php:"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Making…"
 msgstr ""
 
-#: build/settings.js:14
-#: build/settings.js:16
+#: build/settings.js:15
+#: build/settings.js:17
 msgid "Make a new link"
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "Snippets are signed, so code changed straight in the database does not run."
 msgstr ""
 
-#: build/settings.js:14
+#: build/settings.js:15
 msgid "On"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/settings.js:15
+#: build/settings.js:16
 #, js-format
 msgid "%d snippet is waiting for review."
 msgid_plural "%d snippets are waiting for review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/settings.js:15
+#: build/settings.js:16
 msgid "PHP snippets"
 msgstr ""
 
-#: build/settings.js:15
+#: build/settings.js:16
 msgid "You can write and run PHP snippets on this site. To switch them off, or to allow them without file editing:"
 msgstr ""
 
-#: build/settings.js:15
+#: build/settings.js:16
 msgid "Available"
 msgstr ""
 
-#: build/settings.js:15
+#: build/settings.js:16
 msgid "Unavailable"
 msgstr ""
 
 #. translators: %s: version number.
-#: build/settings.js:16
+#: build/settings.js:17
 #, js-format
 msgid "ScriptDock %s"
 msgstr ""
 
-#: build/settings.js:16
+#: build/settings.js:17
 msgid "All settings saved"
 msgstr ""
 
-#: build/settings.js:16
+#: build/settings.js:17
 msgid "Save settings"
 msgstr ""
 
-#: build/settings.js:16
+#: build/settings.js:17
 msgid "Make a new safe mode link?"
 msgstr ""
 
-#: build/settings.js:16
+#: build/settings.js:17
 msgid "Keep the one I have"
 msgstr ""
 
-#: build/settings.js:16
+#: build/settings.js:17
 msgid "The link you saved stops working, so replace it wherever you keep it."
 msgstr ""
 
@@ -9327,367 +9365,367 @@ msgid "Next page"
 msgstr ""
 
 #. translators: %d: line number.
-#: build/snippets.js:13
+#: build/snippets.js:14
 #, js-format
 msgid "Switched off after a fatal error on line %d"
 msgstr ""
 
 #. translators: %d: line number.
-#: build/snippets.js:14
+#: build/snippets.js:15
 #, js-format
 msgid "Threw an error on line %d"
 msgstr ""
 
-#: build/snippets.js:14
+#: build/snippets.js:15
 msgid "Threw an error"
 msgstr ""
 
-#: build/snippets.js:14
+#: build/snippets.js:15
 msgid "Only an administrator who can edit PHP can switch it on"
 msgstr ""
 
-#: build/snippets.js:14
+#: build/snippets.js:15
 msgid "Imported · loads code from an unknown domain · paused"
 msgstr ""
 
-#: build/snippets.js:14
-msgid "Changed outside ScriptDock · paused"
-msgstr ""
-
-#. translators: %s: snippet title.
 #: build/snippets.js:15
-#, js-format
-msgid "%s, locked after an error. Opens the editor."
+msgid "Changed outside ScriptDock · paused"
 msgstr ""
 
 #. translators: %s: snippet title.
 #: build/snippets.js:16
 #, js-format
-msgid "%s, paused for review. Opens the editor."
+msgid "%s, locked after an error. Opens the editor."
 msgstr ""
 
 #. translators: %s: snippet title.
 #: build/snippets.js:17
 #, js-format
-msgid "%s, locked: only an administrator who can edit PHP can switch it on"
+msgid "%s, paused for review. Opens the editor."
 msgstr ""
 
 #. translators: %s: snippet title.
 #: build/snippets.js:18
 #, js-format
+msgid "%s, locked: only an administrator who can edit PHP can switch it on"
+msgstr ""
+
+#. translators: %s: snippet title.
+#: build/snippets.js:19
+#, js-format
 msgid "%s on or off"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:25
-#: build/snippets.js:28
+#: build/snippets.js:26
+#: build/snippets.js:29
 #, js-format
 msgid "Actions for %s"
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:26
-#: build/snippets.js:32
+#: build/snippets.js:27
+#: build/snippets.js:33
 #, js-format
 msgid "Show snippets tagged %s"
 msgstr ""
 
 #. translators: 1: date and time, 2: person's name.
-#: build/snippets.js:27
+#: build/snippets.js:28
 #, js-format
 msgid "%1$s by %2$s"
 msgstr ""
 
-#: build/snippets.js:28
+#: build/snippets.js:29
 msgid "Search snippets"
 msgstr ""
 
-#: build/snippets.js:28
+#: build/snippets.js:29
 msgid "Search snippets, code or tags…"
 msgstr ""
 
-#: build/snippets.js:28
+#: build/snippets.js:29
 msgid "All types"
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:29
+#: build/snippets.js:30
 #, js-format
 msgid "Tag: %s"
 msgstr ""
 
-#: build/snippets.js:29
+#: build/snippets.js:30
 msgid "Remove tag filter"
 msgstr ""
 
 #. translators: %s: addon module name, for example "Audience".
-#: build/snippets.js:30
+#: build/snippets.js:31
 #, js-format
 msgid "Module: %s"
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Remove module filter"
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Sort"
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Last modified"
 msgstr ""
 
-#: build/snippets.js:30
-#: build/snippets.js:55
+#: build/snippets.js:31
+#: build/snippets.js:56
 msgid "Empty trash"
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Tag renamed."
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Tag added."
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Tag name"
 msgstr ""
 
-#: build/snippets.js:30
+#: build/snippets.js:31
 msgid "Tags merged."
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:31
+#: build/snippets.js:32
 #, js-format
 msgid "Merge into “%s”"
 msgstr ""
 
-#: build/snippets.js:31
-#: build/snippets.js:37
+#: build/snippets.js:32
+#: build/snippets.js:38
 msgid "Manage tags"
 msgstr ""
 
-#: build/snippets.js:31
+#: build/snippets.js:32
 msgid "Click a tag to filter snippets by it."
 msgstr ""
 
-#: build/snippets.js:31
+#: build/snippets.js:32
 msgid "New tag"
 msgstr ""
 
-#: build/snippets.js:31
+#: build/snippets.js:32
 msgid "New tag name"
 msgstr ""
 
-#: build/snippets.js:31
+#: build/snippets.js:32
 msgid "No tags yet. Tags help you find snippets by purpose, such as analytics or design."
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:34
+#: build/snippets.js:35
 #, js-format
 msgid "Rename %s tag"
 msgstr ""
 
-#: build/snippets.js:34
+#: build/snippets.js:35
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:35
+#: build/snippets.js:36
 #, js-format
 msgid "Delete %s tag"
 msgstr ""
 
-#: build/snippets.js:35
+#: build/snippets.js:36
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: tag name.
-#: build/snippets.js:36
+#: build/snippets.js:37
 #, js-format
 msgid "Delete the “%s” tag?"
 msgstr ""
 
-#: build/snippets.js:36
+#: build/snippets.js:37
 msgid "Tag deleted."
 msgstr ""
 
-#: build/snippets.js:36
+#: build/snippets.js:37
 msgid "Delete tag"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:37
+#: build/snippets.js:38
 #, js-format
 msgid "It comes off %d snippet. The snippet itself stays."
 msgid_plural "It comes off %d snippets. The snippets themselves stay."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "No snippet uses it."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "snippets"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Every piece of code on your site, in one place."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Trash"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Snippet status"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "These snippets changed outside ScriptDock"
 msgstr ""
 
-#: build/snippets.js:37
-#: build/snippets.js:56
+#: build/snippets.js:38
+#: build/snippets.js:57
 msgid "Approve all"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Possibly by malware or a migration. They are paused until you review them. Compare the changes before approving."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Add code to your site in seconds"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Tracking pixels, custom CSS, PHP hooks. ScriptDock tests every snippet before it goes live, and switches it off if it breaks anything."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Browse the library"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Import from another plugin"
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "No snippets here yet."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "No snippets match these filters."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Trash is empty."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "Try another filter, or start a new snippet."
 msgstr ""
 
-#: build/snippets.js:37
+#: build/snippets.js:38
 msgid "The snippets could not load"
 msgstr ""
 
-#: build/snippets.js:37
-msgid "Try again"
-msgstr ""
-
-#. translators: %s: snippet title.
 #: build/snippets.js:38
-#, js-format
-msgid "“%s” turned on"
+msgid "Try again"
 msgstr ""
 
 #. translators: %s: snippet title.
 #: build/snippets.js:39
 #, js-format
+msgid "“%s” turned on"
+msgstr ""
+
+#. translators: %s: snippet title.
+#: build/snippets.js:40
+#, js-format
 msgid "“%s” turned off"
 msgstr ""
 
 #. translators: 1: snippet title, 2: why.
-#: build/snippets.js:40
+#: build/snippets.js:41
 #, js-format
 msgid "Couldn’t turn on “%1$s”: %2$s"
 msgstr ""
 
 #. translators: 1: snippet title, 2: why.
-#: build/snippets.js:41
+#: build/snippets.js:42
 #, js-format
 msgid "Couldn’t turn off “%1$s”: %2$s"
 msgstr ""
 
-#: build/snippets.js:41
+#: build/snippets.js:42
 msgid "Only an administrator who can edit PHP can switch it on."
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:42
+#: build/snippets.js:43
 #, js-format
 msgid "“%s” restored, switched off"
 msgstr ""
 
-#: build/snippets.js:42
-#: build/snippets.js:56
+#: build/snippets.js:43
+#: build/snippets.js:57
 msgid "Delete permanently"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:43
+#: build/snippets.js:44
 #, js-format
 msgid "Duplicated as “%s (copy)”, switched off"
 msgstr ""
 
-#: build/snippets.js:43
+#: build/snippets.js:44
 msgid "Open copy"
 msgstr ""
 
 #. translators: %s: page title.
-#: build/snippets.js:44
+#: build/snippets.js:45
 #, js-format
 msgid "See it on %s"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:45
+#: build/snippets.js:46
 #, js-format
 msgid "“%s” moved to trash"
 msgstr ""
 
-#: build/snippets.js:45
+#: build/snippets.js:46
 msgid "Snippets with an error or a change to review are turned on from the editor."
 msgstr ""
 
 #. translators: 1: snippet title, 2: why.
-#: build/snippets.js:46
+#: build/snippets.js:47
 #, js-format
 msgid "“%1$s”: %2$s"
 msgstr ""
 
-#: build/snippets.js:46
+#: build/snippets.js:47
 msgid "Per page"
 msgstr ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:47
+#: build/snippets.js:48
 #, js-format
 msgid "Select %s"
 msgstr ""
 
-#: build/snippets.js:47
+#: build/snippets.js:48
 msgid "Turn on"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:48
+#: build/snippets.js:49
 #, js-format
 msgid "%d snippet exported"
 msgid_plural "%d snippets exported"
@@ -9695,19 +9733,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets deleted.
-#: build/snippets.js:49
+#: build/snippets.js:50
 #, js-format
 msgid "%d snippet deleted for good."
 msgid_plural "%d snippets deleted for good."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/snippets.js:49
+#: build/snippets.js:50
 msgid "Snippet deleted"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:50
+#: build/snippets.js:51
 #, js-format
 msgid "%d snippet approved."
 msgid_plural "%d snippets approved."
@@ -9715,7 +9753,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:51
+#: build/snippets.js:52
 #, js-format
 msgid "%d snippet turned on"
 msgid_plural "%d snippets turned on"
@@ -9723,7 +9761,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:52
+#: build/snippets.js:53
 #, js-format
 msgid "%d snippet turned off"
 msgid_plural "%d snippets turned off"
@@ -9731,7 +9769,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:53
+#: build/snippets.js:54
 #, js-format
 msgid "%d snippet moved to trash"
 msgid_plural "%d snippets moved to trash"
@@ -9739,19 +9777,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:54
+#: build/snippets.js:55
 #, js-format
 msgid "%d snippet restored"
 msgid_plural "%d snippets restored"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/snippets.js:54
+#: build/snippets.js:55
 msgid "Empty the trash?"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/snippets.js:55
+#: build/snippets.js:56
 #, js-format
 msgid "%d snippet will be deleted for good. This can’t be undone."
 msgid_plural "%d snippets will be deleted for good. This can’t be undone."
@@ -9759,49 +9797,49 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: snippet title.
-#: build/snippets.js:56
+#: build/snippets.js:57
 #, js-format
 msgid "Delete “%s” for good?"
 msgstr ""
 
-#: build/snippets.js:56
+#: build/snippets.js:57
 msgid "This removes the snippet and all of its history. You can’t undo it."
 msgstr ""
 
-#: build/snippets.js:56
+#: build/snippets.js:57
 msgid "Approve every changed snippet?"
 msgstr ""
 
-#: build/snippets.js:56
+#: build/snippets.js:57
 msgid "Their current code becomes trusted and paused snippets start running again. Only approve code you have compared and recognise."
 msgstr ""
 
-#: build/tools.js:10
+#: build/tools.js:11
 msgid "Move snippets between sites, or bring them in from another plugin. Imported snippets always arrive switched off."
 msgstr ""
 
-#: build/tools.js:10
+#: build/tools.js:11
 msgid "Choose an export file"
 msgstr ""
 
-#: build/tools.js:10
-msgid "JSON from ScriptDock, WPCode or Code Snippets"
-msgstr ""
-
-#. translators: %s: plugin name, for example "WPCode".
 #: build/tools.js:11
-#, js-format
-msgid "%s is installed on this site"
+msgid "JSON from ScriptDock, WPCode or Code Snippets"
 msgstr ""
 
 #. translators: %s: plugin name, for example "WPCode".
 #: build/tools.js:12
 #, js-format
+msgid "%s is installed on this site"
+msgstr ""
+
+#. translators: %s: plugin name, for example "WPCode".
+#: build/tools.js:13
+#, js-format
 msgid "Snippets from %s are still on this site"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/tools.js:13
+#: build/tools.js:14
 #, js-format
 msgid "%d snippet can be copied over."
 msgid_plural "%d snippets can be copied over."
@@ -9809,39 +9847,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: plugin name, for example "WPCode".
-#: build/tools.js:14
+#: build/tools.js:15
 #, js-format
 msgid "%s keeps working until you remove it."
 msgstr ""
 
-#: build/tools.js:14
+#: build/tools.js:15
 msgid "Reading…"
 msgstr ""
 
-#: build/tools.js:14
+#: build/tools.js:15
 msgid "Copy them over"
 msgstr ""
 
-#: build/tools.js:14
+#: build/tools.js:15
 msgid "No file to hand? Try a sample export"
 msgstr ""
 
 #. translators: 1: snippets ticked, 2: all snippets.
-#: build/tools.js:15
+#: build/tools.js:16
 #, js-format
 msgid "%1$d of %2$d selected"
 msgstr ""
 
-#: build/tools.js:15
+#: build/tools.js:16
 msgid "Include settings and Header & Footer code"
 msgstr ""
 
-#: build/tools.js:15
+#: build/tools.js:16
 msgid "Preparing…"
 msgstr ""
 
 #. translators: 1: number of snippets, 2: file name.
-#: build/tools.js:16
+#: build/tools.js:17
 #, js-format
 msgid "Exported %1$d snippet to %2$s"
 msgid_plural "Exported %1$d snippets to %2$s"
@@ -9849,58 +9887,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of snippets.
-#: build/tools.js:17
+#: build/tools.js:18
 #, js-format
 msgid "Download %d snippet"
 msgid_plural "Download %d snippets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/tools.js:17
+#: build/tools.js:18
 msgid "From the command line:"
 msgstr ""
 
-#: build/tools.js:17
+#: build/tools.js:18
 msgid "Ready to import"
 msgstr ""
 
 #. translators: 1: file or plugin name, 2: ready, 3: needing review, 4: skipped.
-#: build/tools.js:18
+#: build/tools.js:19
 #, js-format
 msgid "From %1$s · %2$d ready · %3$d need review · %4$d skipped"
 msgstr ""
 
-#: build/tools.js:18
+#: build/tools.js:19
 msgid "Everything comes in switched off."
 msgstr ""
 
-#: build/tools.js:18
+#: build/tools.js:19
 msgid "Importing…"
 msgstr ""
 
 #. translators: %d: number of snippets.
-#: build/tools.js:19
+#: build/tools.js:20
 #, js-format
 msgid "Add %d snippet"
 msgid_plural "Add %d snippets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/tools.js:19
+#: build/tools.js:20
 msgid "Also apply settings and Header & Footer code from this file"
 msgstr ""
 
 #. translators: %s: what would be replaced, for example "Settings, Header, Footer".
-#: build/tools.js:20
+#: build/tools.js:21
 #, js-format
 msgid "Replaces: %s"
 msgstr ""
 
-#: build/wp-list.js:13
+#: build/wp-list.js:14
 msgid "The page code could not be opened."
 msgstr ""
 
-#: build/wp-list.js:17
+#: build/wp-list.js:18
 msgid "The page code could not be saved."
 msgstr ""
 
