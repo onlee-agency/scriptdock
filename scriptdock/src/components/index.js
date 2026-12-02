@@ -1,6 +1,9 @@
 /**
  * ScriptDock's shared components. Screens import from here.
  */
+// Puts a time limit on every screen's saves (see time-limit.js).
+import './time-limit';
+
 export { default as Icon } from './icon';
 export { default as Diff } from './diff';
 export { default as Illustration } from './illustrations';

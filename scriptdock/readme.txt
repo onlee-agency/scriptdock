@@ -4,7 +4,7 @@ Tags: code snippets, header footer, custom css, custom javascript, php
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,10 @@ Only to check for updates: WordPress asks GitHub's releases API whether github.c
 ScriptDock's screens use two fonts that ship with the plugin, so the admin never loads anything from a font service: Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and JetBrains Mono (The JetBrains Mono Project Authors). Both are licensed under the SIL Open Font License 1.1; the licence texts are in assets/fonts/.
 
 == Changelog ==
+
+= 2.0.1 =
+* Fixed: when the site stopped answering, a save could spin for minutes, and a module switch could stay stuck mid-way. Saves now stop waiting after 30 seconds (two minutes for imports, bulk actions, exports and test emails) and say so, with Retry, and the switch goes back to where it was.
+* A site that installed an early copy of 2.0.0 also gets the finishing touches of the 2.0.0 release: no lines around the code when you click into the editor, no buttons or cards that move on hover, dividers between the sections on Pages, a level dot in the admin bar, and the snippet's own shortcode with a Copy button in the editor.
 
 = 2.0.0 =
 A redesigned admin, a Pages screen that shows the load order of any page, Addon Modules, and a Library that sets templates up in one step. Before upgrading, read the three "Changed" notes on page code and Header & Footer: code that prints in the same place as your snippets may now print in a different order.
