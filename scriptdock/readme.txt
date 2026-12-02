@@ -4,7 +4,7 @@ Tags: code snippets, header footer, custom css, custom javascript, php
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,11 @@ Only to check for updates: WordPress asks GitHub's releases API whether github.c
 ScriptDock's screens use two fonts that ship with the plugin, so the admin never loads anything from a font service: Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and JetBrains Mono (The JetBrains Mono Project Authors). Both are licensed under the SIL Open Font License 1.1; the licence texts are in assets/fonts/.
 
 == Changelog ==
+
+= 2.0.2 =
+* Changed: the code editor's dark theme has new colours: a neutral grey background with blue keywords and HTML tags, orange strings, light-blue variables and attributes, and green comments.
+* Fixed: selected code was hard to read, because coloured code turned pale lavender when selected. Selected code now keeps its colours on a blue-grey highlight, in both themes.
+* Fixed: HTML indented with spaces got a yellow warning underline while the editor said "No problems". Indentation is no longer flagged, and real warnings, such as an image without alt text, now show in the status as "Line N: …" in amber with a warning count. Warnings never stop a save; errors still do.
 
 = 2.0.1 =
 * Fixed: when the site stopped answering, a save could spin for minutes, and a module switch could stay stuck mid-way. Saves now stop waiting after 30 seconds (two minutes for imports, bulk actions, exports and test emails) and say so, with Retry, and the switch goes back to where it was.

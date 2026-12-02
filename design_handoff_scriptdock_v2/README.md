@@ -114,6 +114,8 @@ Contents, top to bottom:
 - **Code card:**
   - Toolbar: file name, lint status, `{ } Smart tags` popover, History.
   - The gutter is gray-700 on gray-50. The error line has red text in the gutter and a `#FCF0F1` wash.
+  - Lint status: **No problems** (green), **Line N: message** (red, an error, blocks saving), or **Line N: message** (amber, a warning such as a missing `alt`, does not block saving). Errors win over warnings. Both are buttons that jump to the line, and the status bar adds "N problems" or "N warnings". An underline in the code always has a matching status; HTML indentation with spaces is not a warning.
+  - **Dark theme (QA round 2, replaces the warm palette in the .dc.html files):** background `#1E1E1E`, toolbar and status `#252526`, border `#333`, text `#D4D4D4`, line numbers `#858585`. Keywords and HTML tags `#569CD6`, strings `#CE9178`, variables, HTML attributes and CSS properties `#9CDCFE`, numbers `#B5CEA8`, `true`/`false`/`null` `#569CD6`, comments `#6A9955` italic, function names plain text. Selection `#2C3E55` on every token, so selected code stays readable (each colour keeps 3.3:1 or more on it). The cursor stays ember.
 - **Where it runs card:**
   - Placement on the left (230–270px): radio cards, then "More placements…", then Priority, then the hook line.
     - For "Shortcode or block only" the hook line is the snippet's own shortcode as a copy chip (`[scriptdock id="12"]` · Copy · icon). A click shows "Copied ✓" over it for two seconds, at the same width. Before the first save it reads "You place this one by hand. The shortcode appears once the snippet is saved."
